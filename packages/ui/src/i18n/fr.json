@@ -1830,7 +1830,12 @@
   },
   "podWait": {
     "asked": "Le serveur {host} a demandé à Solid Memo de ralentir. Nouvel essai dans {seconds} s.",
-    "unanswered": "Le serveur {host} ne répond pas pour le moment. Nouvel essai dans {seconds} s."
+    "unanswered": "Le serveur {host} ne répond pas pour le moment. Nouvel essai dans {seconds} s.",
+    "others": {
+      "one": "{count} autre serveur a demandé à Solid Memo de ralentir ou ne répond pas pour le moment.",
+      "many": "{count} de serveurs de plus ont demandé à Solid Memo de ralentir ou ne répondent pas pour le moment.",
+      "other": "{count} autres serveurs ont demandé à Solid Memo de ralentir ou ne répondent pas pour le moment."
+    }
   },
   "errors": {
     "cardFrontImageNotWebUrl": "L’image du recto doit être une URL http(s).",

@@ -94,6 +94,8 @@ interface Origin {
   running: number;
   /** The limited requests waiting for one under way to end, in the order they came. */
   waiting: (() => void)[];
+  /** How many requests to it are at the gate or under way, limited or not. */
+  pending: number;
 }
 
 /** What the gate is given; each has the browser's own by default, and a test gives its own. */
@@ -148,6 +150,10 @@ export interface RateLimitGate extends PodWaits {
  * longer than that. A turn is held only while the fetch paced is under
  * way, so that fetch must make no limited request to the same server on
  * its way, or it would wait on it.
+ *
+ * The gate lets go of an origin once its wait is over, its refusals no
+ * longer count (REFUSED_LATELY_MS) and no request to it is at the gate
+ * or under way, so it keeps no more origins than it is pacing.
  */
 export function createRateLimitGate({
   now = () => Date.now(),
@@ -159,9 +165,15 @@ export function createRateLimitGate({
   const origins = new Map<string, Origin>();
   const listeners = new Set<() => void>();
 
+  /**
+   * The origin of `url`, kept from before or new. Before a new one is
+   * kept, each origin with nothing left to keep is let go (forget), so
+   * the gate keeps no more origins than it is still pacing.
+   */
   function originOf(url: URL): Origin {
     let origin = origins.get(url.origin);
     if (origin === undefined) {
+      forget();
       origin = {
         host: url.host,
         until: 0,
@@ -170,10 +182,24 @@ export function createRateLimitGate({
         lately: 0,
         running: 0,
         waiting: [],
+        pending: 0,
       };
       origins.set(url.origin, origin);
     }
     return origin;
+  }
+
+  /**
+   * Lets go of each origin whose wait is over, whose refusals no longer
+   * count (Origin.lately), and with no request at the gate or under way:
+   * nothing of it is left to keep but its refusals in a row, and a
+   * refusal from it now starts the backoff again.
+   */
+  function forget(): void {
+    const at = now();
+    for (const [key, { until, lately, pending }] of origins) {
+      if (until <= at && lately <= at && pending === 0) origins.delete(key);
+    }
   }
 
   /** Pauses `origin` for `ms` from now, unless it is paused longer already, telling the listeners when it is paused longer. */
@@ -362,18 +388,24 @@ export function createRateLimitGate({
         // Whether the request is past its tries, or its origin's wait ends past its time at the gate.
         const tooLong = (tries: number) =>
           !again || tries >= GATE_TRIES || origin.until - start > GATE_WAIT_MS;
-        for (let tries = 1; ; tries++) {
-          // Each try sends a copy, so a Request's body is there to send again.
-          const sent = await send(origin, request?.clone() ?? input, init, signal, start);
-          if ("error" in sent) {
-            if (!sent.refused || !reads || tooLong(tries)) throw sent.error;
-            continue;
+        // Kept while the request is at the gate or under way, so its refusals pause the origin kept.
+        origin.pending++;
+        try {
+          for (let tries = 1; ; tries++) {
+            // Each try sends a copy, so a Request's body is there to send again.
+            const sent = await send(origin, request?.clone() ?? input, init, signal, start);
+            if ("error" in sent) {
+              if (!sent.refused || !reads || tooLong(tries)) throw sent.error;
+              continue;
+            }
+            const { response } = sent;
+            if (!isRefusal(response) || (response.status === 503 && !reads)) return response;
+            // The refusal's body is let go: the request is sent again, or fails.
+            await response.body?.cancel().catch(() => undefined);
+            if (tooLong(tries)) throw busy(origin);
           }
-          const { response } = sent;
-          if (!isRefusal(response) || (response.status === 503 && !reads)) return response;
-          // The refusal's body is let go: the request is sent again, or fails.
-          await response.body?.cancel().catch(() => undefined);
-          if (tooLong(tries)) throw busy(origin);
+        } finally {
+          origin.pending--;
         }
       };
     },

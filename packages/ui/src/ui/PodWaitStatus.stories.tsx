@@ -52,5 +52,29 @@ export const TwoServers: Story = {
   },
 };
 
+/**
+ * Many servers asked for a wait: the learner's own pod is named first,
+ * then the two waits that end soonest, and one line counts the others.
+ */
+export const ManyServers: Story = {
+  args: {
+    own: ["https://pod.example/memo/"],
+    useCases: waiting(
+      ...Array.from({ length: 30 }, (_, n) => ({
+        host: `decks${n + 1}.example.org`,
+        seconds: 5 + n,
+        asked: n % 3 !== 0,
+      })),
+      { host: "pod.example", seconds: 90, asked: true },
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const status = within(canvasElement).getByRole("status");
+    await expect(status.children).toHaveLength(4);
+    await expect(status.firstElementChild).toHaveTextContent(/pod\.example/);
+    await expect(status.lastElementChild).toHaveTextContent(/28 more servers/);
+  },
+};
+
 /** No server asked for a wait: an empty live region, ready for one. */
 export const NoWait: Story = { args: { useCases: waiting() } };
