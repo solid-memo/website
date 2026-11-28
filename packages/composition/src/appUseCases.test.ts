@@ -80,7 +80,11 @@ vi.mock("@solid-memo/solid/solidInstanceGraphReader", recorded("createSolidInsta
 const smallBudget = vi.hoisted(() => ({
   on: false,
   limits: { bytes: 1024 * 1024, quads: 30, characters: 1024 * 1024 },
-  /** The options each budget was made with. */
+  /**
+   * The options each budget was made with, in this test. A budget's scope
+   * holds its app, shape engines and all, so each test starts the list
+   * afresh: kept, it held every app the file made.
+   */
   made: [] as { scope?: unknown; total?: unknown }[],
 }));
 vi.mock("@solid-memo/solid-client/readLimits", async (importOriginal) => {
@@ -312,6 +316,7 @@ function digestWork(): () => Promise<void> {
 
 beforeEach(() => {
   altered.clear();
+  smallBudget.made.length = 0;
   requests = [];
   login.webId = undefined;
   login.sent = [];
@@ -975,7 +980,6 @@ describe("createAppUseCases", () => {
   });
 
   it("holds the reads in the instances registered elsewhere to one total over all their servers", () => {
-    smallBudget.made.length = 0;
     createAppUseCases({ ...options, indexedDB: undefined });
     expect(smallBudget.made.find(({ scope }) => scope !== undefined)?.total).toBe(
       INSTANCE_READS_TOTAL,
