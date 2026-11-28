@@ -46,7 +46,7 @@ import { pathToFileURL } from "node:url";
 import { asReleased, gitAt } from "./reverts.ts";
 import { inert } from "./workflowLog.ts";
 
-type Parser = { parse(message: string): { notes: unknown[] } };
+type Parser = { parse(message: string): { header: string | null; notes: unknown[] } };
 
 /**
  * The release's parser, set up as the release sets it up: the copy of
@@ -129,6 +129,17 @@ function linesOf(text: string): string[] {
  */
 export function saysBreaking(message: string): boolean {
   return message.trim() !== "" && PARSER.parse(message).notes.length > 0;
+}
+
+/**
+ * Whether a commit that says it breaks says so with `!` in its header,
+ * the header the release's parser finds, not only in a footer. A message
+ * whose header the parser cannot find does not.
+ */
+export function headerSaysBreaking(message: string): boolean {
+  if (!saysBreaking(message)) return false;
+  const { header } = PARSER.parse(message);
+  return header !== null && saysBreaking(header);
 }
 
 /**

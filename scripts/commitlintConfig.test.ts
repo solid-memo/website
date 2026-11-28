@@ -227,6 +227,19 @@ Refs: #1`),
     expect(await errors(`fix(app): tidy ==FIELD and END==\n\n${why}\n\nCloses: #12`)).toEqual([]);
   });
 
+  // commitlint splits git's output at this text when it reads a range,
+  // where it cannot see it; this rule sees it everywhere else.
+  it("fails the text commitlint splits git's output at", async () => {
+    const scissors = "------------------------ >8 ------------------------";
+    expect(
+      await errors(`feat(app): change the deck page\n\n${why} ${scissors} x\n\nCloses: #12`),
+    ).toEqual(["no-scissors"]);
+    expect(await errors(`fix(app): tidy\n\n${why}\n${scissors}\n\nCloses: #12`)).toEqual([
+      "no-scissors",
+    ]);
+    expect(await errors(`fix(app): tidy -- >8 --\n\n${why}\n\nCloses: #12`)).toEqual([]);
+  });
+
   // A workflow's log reads a line that starts with `::` as a command, and
   // the release and CI print messages there.
   it("fails a line that starts with `::`, after any blank space, and `##[` anywhere", async () => {

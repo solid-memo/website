@@ -156,7 +156,10 @@ seems to start would read one way to you and another to the release.
 Nor may a message hold `==FIELD==` or `==END==`, the text the release
 splits git's output at to read its commits. The release reads each
 message from git by its commit's hash as well, and stops when the two
-readings differ.
+readings differ. Nor may it hold
+`------------------------ >8 ------------------------`, the line
+commitlint splits git's output at: it would lint each part as a message
+of its own.
 Nor may a line of a message start with `::`, after any spaces, nor
 may a message hold `##[` anywhere: a workflow's log reads such text as
 a command, and the release and CI print messages there.
@@ -164,13 +167,14 @@ The merge queue refuses those keywords, comment markers and directives
 in a pull request's title too, and a title that starts as a breaking
 change's footer, as the merge commit holds the title
 ([docs/releasing.md](docs/releasing.md#what-a-merge-commit-decides)).
-A commit commitlint skips, such as a revert, may not say it breaks, and
-a revert that names a commit undoes that commit's change, as
-`git revert` makes it
+A commit commitlint skips, such as a revert, may not say it breaks, a
+commit with a `BREAKING CHANGE:` footer has the `!` in its header
+however its message is split, and a revert that names a commit undoes
+that commit's change, as `git revert` makes it
 ([docs/releasing.md](docs/releasing.md#reverts)).
 `npm run check:merges` reads every commit's whole message for a comment
-marker, a directive, such a character, the release's separators, a
-line that starts with `::` or a `##[`, as
+marker, a directive, such a character, the release's separators and
+commitlint's, a line that starts with `::` or a `##[`, as
 commitlint can miss part of one, and every commit's header and
 breaking change's footer for a link. It reads every commit's author
 and committer name and email for the release's separators and control

@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  headerSaysBreaking,
   type BreakingIo,
   type Commit,
   defaultIo,
@@ -57,6 +58,19 @@ describe("lostLines", () => {
     const base = new Map([[ROUTES, "home: #/decks\n"]]);
     const head = new Map([[PUBLISHED, "/ns/vocab/v1.ttl\n"]]);
     expect(lostLines(base, head)).toEqual([{ file: ROUTES, line: "home: #/decks" }]);
+  });
+});
+
+describe("headerSaysBreaking", () => {
+  it("is true only for a message that says it breaks with `!` in the header the parser finds", () => {
+    expect(headerSaysBreaking("feat!: drop the old hashes")).toBe(true);
+    expect(headerSaysBreaking("feat(ui)!: drop\n\nBREAKING CHANGE: links break")).toBe(true);
+    expect(headerSaysBreaking("\n\nfeat!: drop")).toBe(true);
+    expect(headerSaysBreaking("feat: drop\n\nBREAKING CHANGE: links break")).toBe(false);
+    expect(headerSaysBreaking("gpg: feat!: x\nfeat: drop\n\nBREAKING CHANGE: y")).toBe(false);
+    expect(headerSaysBreaking("feat: drop")).toBe(false);
+    expect(headerSaysBreaking("")).toBe(false);
+    expect(headerSaysBreaking("gpg: a\n\nBREAKING CHANGE: x")).toBe(false);
   });
 });
 

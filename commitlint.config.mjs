@@ -19,8 +19,10 @@
  * A breaking change says so twice (docs/releasing.md#what-counts-as-breaking):
  * `!` after its type or scope, and a `BREAKING CHANGE:` footer that
  * tells users what to do. Either one without the other is refused. A
- * commit commitlint skips, such as a revert, may not say it at all, which
- * `npm run check:merges` refuses (scripts/checkMergeMessages.ts).
+ * commit commitlint skips, such as a revert, may not say it at all, and
+ * a footer in any other needs the `!` too, which `npm run check:merges`
+ * refuses on the whole message, whatever part of it commitlint reads
+ * (scripts/checkMergeMessages.ts).
  *
  * Every commit records its decision and links its discussion (criterion
  * 6 of the Standard for Public Code, docs/standard-for-public-code.md):
@@ -265,6 +267,30 @@ function noLogSeparator({ raw }) {
 }
 
 /**
+ * The text commitlint splits git's output at when it reads a range of
+ * commits (`--from` and `--to`, as CI and `npm run lint:commits` run
+ * it): git-client, which commitlint reads its commits with, ends each
+ * commit's message with it in `git log`'s output, and splits there
+ * wherever it is followed by a line feed. A message that held it would
+ * be linted as two or more, each by its own header, so a part could
+ * escape the rules. commitlint cannot see the text where it splits, so
+ * `npm run check:merges` refuses it in every commit
+ * (scripts/checkMergeMessages.ts), and this rule wherever commitlint
+ * does see it, such as before other text on its line.
+ */
+export const SCISSORS = /------------------------ >8 ------------------------/;
+
+/**
+ * @param {{ raw: string }} commit
+ */
+function noScissors({ raw }) {
+  return [
+    !SCISSORS.test(raw),
+    "the message must not hold `------------------------ >8 ------------------------`: commitlint splits git's output at it, so it would lint another message than this one (CONTRIBUTING.md#commit-messages)",
+  ];
+}
+
+/**
  * Text that the runner of GitHub's workflows would read as a workflow
  * command were it printed into a step's log: `::` at a line's start,
  * after any blank space (U+0085 too), or `##[` anywhere, the older
@@ -339,6 +365,7 @@ export default {
         "no-changelog-link": noChangelogLink,
         "no-hidden-break": noHiddenBreak,
         "no-log-separator": noLogSeparator,
+        "no-scissors": noScissors,
         "no-workflow-command": noWorkflowCommand,
       },
     },
@@ -355,6 +382,7 @@ export default {
     "no-changelog-link": [2, "always"],
     "no-hidden-break": [2, "always"],
     "no-log-separator": [2, "always"],
+    "no-scissors": [2, "always"],
     "no-workflow-command": [2, "always"],
   },
 };

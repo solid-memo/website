@@ -66,10 +66,48 @@ describe("problemsOf", () => {
     "Merge branch 'z'",
     // commitlint reads these, and judges them by its own rules.
     "fix!: write format 8\n\nBREAKING CHANGE: an older app refuses it.",
-    "chore: x\n\nBREAKING CHANGE: no mark",
+    "fix!: write format 8",
+    "gpg: Signature made today\nfix!: write format 8\n\nBREAKING CHANGE: x",
     "chore: tidy [skip ci]",
   ])("leaves any other commit with one parent to commitlint: %j", (message) => {
     expect(problemsOf(message, false)).toEqual([]);
+  });
+
+  it.each([
+    "chore: x\n\nBREAKING CHANGE: no mark",
+    "feat: x\n\nWhy.\n\nBREAKING-CHANGE: no mark",
+    "feat(app): x !\n\nBREAKING CHANGE: no mark",
+    "gpg: feat!: x\nfeat: x\n\nBREAKING CHANGE: no mark",
+    "gpg: a\n\nBREAKING CHANGE: x",
+  ])("refuses a breaking footer in a commit whose header has no `!`: %j", (message) => {
+    expect(problemsOf(message, false)).toEqual(["says it breaks, without a `!` in its header"]);
+  });
+
+  // commitlint splits git's output at this text, and lints each part on
+  // its own, so a part that starts as a fixup would skip every rule.
+  const scissors = "------------------------ >8 ------------------------";
+  const scissored = "holds the text commitlint splits git's output at";
+
+  it("refuses a breaking footer after the text commitlint splits at", () => {
+    expect(
+      problemsOf(
+        `feat: add a thing\n\nWhy. Refs #1\n${scissors}\nfixup! nothing\n\nBREAKING CHANGE: everything changes`,
+        false,
+      ),
+    ).toEqual(["says it breaks, without a `!` in its header", scissored]);
+    expect(
+      problemsOf(
+        `${scissors}\nfixup! anything at all\n\nBREAKING CHANGE: everything changes`,
+        false,
+      ),
+    ).toEqual(["says it breaks, without a `!` in its header", scissored]);
+  });
+
+  it("refuses the text commitlint splits at in any commit, skipped or merged", () => {
+    expect(problemsOf(`fix: x\n\nWhy. ${scissors} More.\n\nRefs: #1`, false)).toEqual([scissored]);
+    expect(problemsOf(`fixup! chore: x\n\n${scissors}\n`, false)).toEqual([scissored]);
+    expect(problemsOf(merge(`fix: x ${scissors}`), true)).toEqual([scissored]);
+    expect(problemsOf("fix: x\n\nWhy. -- >8 --\n\nRefs: #1", false)).toEqual([]);
   });
 
   // The release writes a commit's subject and its footer into
@@ -111,6 +149,7 @@ describe("problemsOf", () => {
       "fix(ui)!: tidy the footer\n\nKeep it tidy.\n\nRefs: #1\n\nBREAKING CHANGE: x------------------------ >8 ------------------------\nfixup! <!-- cspell:enable --> <!-- markdownlint-enable -->";
     expect(problemsOf(message, false)).toEqual([
       "holds an HTML comment or a spell checker's directive",
+      "holds the text commitlint splits git's output at",
     ]);
   });
 
@@ -286,12 +325,13 @@ describe("main", () => {
       ["d", "e", "f"],
     );
     expect(main(args, fake)).toBe(1);
-    expect(fake.logged).toHaveLength(5);
+    expect(fake.logged).toHaveLength(6);
     expect(fake.logged[0]).toMatch(/^a \(#1\) holds a line/);
     expect(fake.logged[1]).toMatch(/^c \(#1\) holds a keyword/);
-    expect(fake.logged[2]).toMatch(/^d says it breaks/);
-    expect(fake.logged[3]).toMatch(/^f holds an HTML comment/);
-    expect(fake.logged[4]).toContain("change the title");
+    expect(fake.logged[2]).toMatch(/^d says it breaks, and commitlint skips it/);
+    expect(fake.logged[3]).toMatch(/^e says it breaks, without a `!`/);
+    expect(fake.logged[4]).toMatch(/^f holds an HTML comment/);
+    expect(fake.logged[5]).toContain("change the title");
     expect(fake.logged.join("\n")).not.toContain("the title's text");
   });
 
@@ -496,6 +536,52 @@ describe("defaultIo", () => {
     expect(log).toHaveBeenCalledWith(`${head} says it breaks, and commitlint skips it.`);
     expect(main(["node", "--base", base, "--head", head, "--queue"], defaultIo(cwd))).toBe(1);
     expect(log).toHaveBeenCalledWith(expect.stringContaining("no merge commit"));
+    log.mockRestore();
+  });
+});
+
+describe("main on a repository", () => {
+  let repo: string | undefined;
+
+  afterEach(() => {
+    if (repo) rmSync(repo, { recursive: true, force: true });
+    repo = undefined;
+  });
+
+  it("fails a commit that hides a breaking footer after the text commitlint splits at", () => {
+    repo = mkdtempSync(join(tmpdir(), "merges-"));
+    const cwd = repo;
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=t",
+          "-c",
+          "user.email=t@example.org",
+          "-c",
+          "commit.gpgsign=false",
+          ...args,
+        ],
+        { cwd, encoding: "utf8" },
+      ).trim();
+    git("init", "-q", "-b", "main");
+    git("commit", "-q", "--allow-empty", "-m", "chore: base\n\nBase. Refs #1");
+    const base = git("rev-parse", "HEAD");
+    git(
+      "commit",
+      "-q",
+      "--allow-empty",
+      "-m",
+      "feat: add a thing\n\nWhy. Refs #1\n------------------------ >8 ------------------------\nfixup! nothing\n\nBREAKING CHANGE: everything changes",
+    );
+    const head = git("rev-parse", "HEAD");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(main(["node", "--base", base, "--head", "HEAD"], defaultIo(cwd))).toBe(1);
+    expect(log.mock.calls.slice(0, 2).map(([line]) => line)).toEqual([
+      `${head} says it breaks, without a \`!\` in its header.`,
+      `${head} holds the text commitlint splits git's output at.`,
+    ]);
     log.mockRestore();
   });
 });
