@@ -183,6 +183,9 @@ export function AppShell({
 
   // The open instance, whose preferences keep the choices once it has them.
   const themeInstance = useRef<string | null>(null);
+  // The signed-in WebID and the open instance: the user's own servers, whose waits are told first.
+  const [webId, setWebId] = useState<string | null>(null);
+  const [openInstance, setOpenInstance] = useState<string | null>(null);
 
   /** Keep a choice of theme, palette or text size: on the device, and in the open instance's preferences. */
   function keepChoice(write: (instanceUrl: string | null) => Promise<void>) {
@@ -257,6 +260,7 @@ export function AppShell({
         onChoose={chooseTheme}
         onFollowInstance={(instanceUrl) => {
           themeInstance.current = instanceUrl;
+          setOpenInstance(instanceUrl);
         }}
         onAdopt={adopting(setThemeChoice)}
         palette={palette}
@@ -273,9 +277,13 @@ export function AppShell({
             <AppVersion.Provider value={source.version}>
               <DeviceValues.Provider value={useCases}>
                 <SkipLink />
-                <PodWaitStatus useCases={useCases} />
+                <PodWaitStatus
+                  useCases={useCases}
+                  own={[webId, openInstance].filter((address) => address !== null)}
+                />
                 <AppContent
                   useCases={useCases}
+                  onSession={setWebId}
                   source={source}
                   providers={providers}
                   identity={identity}
@@ -362,12 +370,15 @@ function useProfileName(
 
 function AppContent({
   useCases,
+  onSession,
   source,
   providers,
   identity,
   workspace: AppWorkspace,
 }: {
   useCases: UseCases;
+  /** Told the session's WebID each time the session changes, null without one. */
+  onSession: (webId: string | null) => void;
   source: SiteSource;
   providers: readonly PodProvider[];
   identity: AppIdentity;
@@ -377,6 +388,7 @@ function AppContent({
   const { t, tx, errorText } = useI18n();
   const [checkingSession, setCheckingSession] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
+  useEffect(() => onSession(session?.webId ?? null), [session]);
   const [connecting, setConnecting] = useState(false);
   const [returning, setReturning] = useState(false);
   // Counts the landing's home link's presses: each starts the onboarding afresh.

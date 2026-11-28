@@ -522,6 +522,95 @@ describe("createRateLimitGate", () => {
     });
   });
 
+  describe("the servers it keeps", () => {
+    it("lets a server go once its wait is over and its refusals no longer count, its backoff starting again", async () => {
+      const pod = server(() => tooMany());
+      const other = server(ok);
+      const shared = createRateLimitGate({ random: () => 0, online: () => true });
+      const failed = expect(shared.pace(pod.fetch)(`${POD}a.ttl`)).rejects.toMatchObject({
+        code: "podBusy",
+      });
+      await vi.advanceTimersByTimeAsync(GATE_WAIT_MS);
+      await failed;
+      expect(pod.sent).toHaveLength(GATE_TRIES);
+      await vi.advanceTimersByTimeAsync(REFUSED_LATELY_MS);
+      // A request to a server not kept lets go of those with nothing left to keep.
+      await shared.pace(other.fetch)("https://other.example/a.ttl");
+      const read = shared.pace(pod.fetch)(`${POD}b.ttl`);
+      const again = expect(read).rejects.toMatchObject({ code: "podBusy" });
+      await vi.advanceTimersByTimeAsync(GATE_WAIT_MS);
+      await again;
+      const [first, second] = pod.sent.slice(GATE_TRIES);
+      // Half of 1 s, at the least jitter, as from a server never refused before.
+      expect(second!.at - first!.at).toBe(500);
+    });
+
+    it("keeps none of many servers once their waits are over and their refusals no longer count", async () => {
+      const MANY = 2000;
+      const hosts = Array.from({ length: MANY }, (_, n) => `https://h${n}.example/`);
+      const refusing = server(() => tooMany());
+      const shared = createRateLimitGate({ random: () => 0, online: () => true });
+      const failed = hosts.map((host) =>
+        expect(shared.pace(refusing.fetch)(`${host}a.ttl`)).rejects.toMatchObject({
+          code: "podBusy",
+        }),
+      );
+      await vi.advanceTimersByTimeAsync(GATE_WAIT_MS);
+      await Promise.all(failed);
+      await vi.advanceTimersByTimeAsync(REFUSED_LATELY_MS);
+      expect(shared.current()).toEqual([]);
+      // A request to a server not kept lets go of every one of them.
+      await shared.pace(server(ok).fetch)("https://other.example/a.ttl");
+      // Each starts its backoff again, as a server never refused before: none of them was kept.
+      const sent: { at: number; url: string }[] = [];
+      // Each server refuses its first request, and answers the next.
+      const again = async (input: RequestInfo | URL) => {
+        const url = String(input);
+        const first = !sent.some((request) => request.url === url);
+        sent.push({ at: Date.now(), url });
+        return first ? tooMany() : ok();
+      };
+      const start = Date.now();
+      const reads = hosts.map((host) => shared.pace(again)(`${host}b.ttl`));
+      await vi.advanceTimersByTimeAsync(500);
+      await Promise.all(reads);
+      expect(sent).toHaveLength(2 * MANY);
+      // Half of 1 s, at the least jitter, for each.
+      expect(new Set(sent.slice(MANY).map(({ at }) => at - start))).toEqual(new Set([500]));
+    });
+
+    it("keeps a server while a request to it is under way, so its refusal still holds the next", async () => {
+      let answer = (_response: Response) => {};
+      const sent: { at: number; url: string }[] = [];
+      // The first request is answered only once the test says; any other at once.
+      const slow = vi.fn(
+        (input: RequestInfo | URL) =>
+          new Promise<Response>((resolve) => {
+            sent.push({ at: Date.now(), url: String(input) });
+            if (sent.length === 1) answer = resolve;
+            else resolve(ok());
+          }),
+      );
+      const other = server(ok);
+      const shared = gate();
+      const paced = shared.pace(slow);
+      const start = Date.now();
+      const first = paced(`${POD}a.ttl`);
+      await vi.advanceTimersByTimeAsync(REFUSED_LATELY_MS);
+      await shared.pace(other.fetch)("https://other.example/a.ttl");
+      answer(tooMany("20"));
+      await vi.advanceTimersByTimeAsync(0);
+      const next = paced(`${POD}b.ttl`);
+      await vi.advanceTimersByTimeAsync(20_000);
+      await Promise.all([first, next]);
+      expect(sent.map(({ at, url }) => [at - start, url])).toEqual([
+        [0, `${POD}a.ttl`],
+        [REFUSED_LATELY_MS + 20_000, `${POD}a.ttl`],
+        [REFUSED_LATELY_MS + 20_000, `${POD}b.ttl`],
+      ]);
+    });
+  });
+
   describe("requests at once", () => {
     /** A server that answers each request only when the test says, by its address. */
     function held() {

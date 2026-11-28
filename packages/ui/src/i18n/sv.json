@@ -1742,7 +1742,11 @@
   },
   "podWait": {
     "asked": "Servern {host} bad Solid Memo att sakta ner. Försöker igen om {seconds} s.",
-    "unanswered": "Servern {host} svarar inte just nu. Försöker igen om {seconds} s."
+    "unanswered": "Servern {host} svarar inte just nu. Försöker igen om {seconds} s.",
+    "others": {
+      "one": "{count} server till bad Solid Memo att sakta ner eller svarar inte just nu.",
+      "other": "{count} servrar till bad Solid Memo att sakta ner eller svarar inte just nu."
+    }
   },
   "errors": {
     "cardFrontImageNotWebUrl": "Bilden på framsidan måste vara en http(s)-adress.",

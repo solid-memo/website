@@ -1742,7 +1742,11 @@
   },
   "podWait": {
     "asked": "The server {host} asked Solid Memo to slow down. Trying again in {seconds} s.",
-    "unanswered": "The server {host} isn't answering for now. Trying again in {seconds} s."
+    "unanswered": "The server {host} isn't answering for now. Trying again in {seconds} s.",
+    "others": {
+      "one": "{count} more server asked Solid Memo to slow down or isn't answering for now.",
+      "other": "{count} more servers asked Solid Memo to slow down or aren't answering for now."
+    }
   },
   "errors": {
     "cardFrontImageNotWebUrl": "The front image must be an http(s) URL.",

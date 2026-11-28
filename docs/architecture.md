@@ -209,16 +209,23 @@ write has no deadline, and a server that never answers holds up only
 that request after that. Nothing a
 request passes on its way to the gate makes a request as the learner
 while that request holds a turn, so no request waits for a turn it
-holds itself.
+holds itself. The gate lets go of a server once its wait is over, its
+refusals no longer count, and no request to it is at the gate, so it
+keeps no more servers than it is pacing.
 
 While a server's wait lasts, every screen says so above its content
 ([PodWaitStatus.tsx](../packages/ui/src/ui/PodWaitStatus.tsx)): "The
 server pod.example asked Solid Memo to slow down. Trying again in 40
 s.", counting down. Where a failure with no status, soon after such a
 refusal, started the wait, the line says the server isn't answering for
-now. The screen goes on meanwhile. The line is a polite live region,
+now. Only three waits are named, each on its own line: those of the
+user's own servers first (their WebID's and the open instance's), then
+those that end first. One more line counts the other servers without
+naming them, so however many servers wait, the lines stay few, and
+other servers can't push the user's own out. The screen goes on
+meanwhile. The line is a polite live region,
 which tells a screen reader of each wait once, as it starts or grows
-longer. The screens learn of the waits through the `podWaits` use
+longer, and of the count of the others likewise. The screens learn of the waits through the `podWaits` use
 cases, over the `PodWaits` port the gate implements, since `ui`
 doesn't import `solid` ([boundaries.md](boundaries.md#layers)). Once
 the gate gives a request up, `podBusy` says the server is busy and
