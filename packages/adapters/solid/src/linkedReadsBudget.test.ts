@@ -363,7 +363,8 @@ describe("reads at once", () => {
 
   it("does not let a server that never answers hold up the others for good", async () => {
     vi.useFakeTimers();
-    const hanging = Array.from({ length: 4 }, (_, at) => `${HOST}slow${at}/v1.ttl`);
+    // Of hosts of their own, so that the read next has a turn of theirs to take.
+    const hanging = Array.from({ length: 4 }, (_, at) => `https://slow${at}.example/v1.ttl`);
     const asked: string[] = [];
     const answers: ((response: Response) => void)[] = [];
     const fetch = (async (input: RequestInfo | URL) => {
@@ -388,6 +389,62 @@ describe("reads at once", () => {
     // One that answers after its turn is still read, and gives up no turn twice.
     answers[0]!(turtle(hanging[0]!, releaseAt(hanging[0]!)));
     await expect(late).resolves.toMatchObject({ url: hanging[0] });
+  });
+
+  it("runs no more of a host that answers slowly than a few, those past their turn too, and another host's at once", async () => {
+    vi.useFakeTimers();
+    const asked: string[] = [];
+    const answers = new Map<string, (response: Response) => void>();
+    const fetch = (async (input: RequestInfo | URL) => {
+      const url = urlOf(input);
+      asked.push(url);
+      if (!url.startsWith(HOST)) return turtle(url, releaseAt(url));
+      return new Promise<Response>((answer) => answers.set(url, answer));
+    }) as typeof globalThis.fetch;
+    const deckLibrary = library(fetch);
+    const slow = Array.from({ length: 12 }, (_, at) => `${HOST}slow${at}/v1.ttl`);
+    const reads = slow.map((url) => deckLibrary.readRelease(url));
+    for (const read of reads) void read.catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(90_000);
+    // Each of them lost its turn long ago, and holds its place still.
+    expect(asked).toEqual(slow.slice(0, 4));
+    const other = "https://other.example/releases/deck/v1.ttl";
+    const read = deckLibrary.readRelease(other);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked).toContain(other);
+    // One that ends lets the next of its host start.
+    answers.get(slow[0]!)!(turtle(slow[0]!, releaseAt(slow[0]!)));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked).toContain(slow[4]);
+    expect(asked).not.toContain(slow[5]);
+    vi.useRealTimers();
+    await expect(read).resolves.toMatchObject({ url: other });
+    await expect(reads[0]).resolves.toMatchObject({ url: slow[0] });
+  });
+
+  it("counts the reads of one host on all its ports together", async () => {
+    vi.useFakeTimers();
+    const asked: string[] = [];
+    const answers = new Map<string, (response: Response) => void>();
+    const fetch = (async (input: RequestInfo | URL) => {
+      const url = urlOf(input);
+      asked.push(url);
+      return new Promise<Response>((answer) => answers.set(url, answer));
+    }) as typeof globalThis.fetch;
+    const deckLibrary = library(fetch);
+    const slow = [8001, 8002, 8003, 8004].flatMap((port) =>
+      Array.from({ length: 4 }, (_, at) => `https://slow.example:${port}/releases/d${at}/v1.ttl`),
+    );
+    const reads = slow.map((url) => deckLibrary.readRelease(url));
+    for (const read of reads) void read.catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(90_000);
+    // Four ports of one host, past their turns, hold no more places than one port would (LINKED_READS_AT_ONCE).
+    expect(asked).toHaveLength(4);
+    answers.get(asked[0]!)!(turtle(asked[0]!, releaseAt(asked[0]!)));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(asked).toHaveLength(5);
+    vi.useRealTimers();
+    await expect(reads[0]).resolves.toMatchObject({ url: slow[0] });
   });
 });
 

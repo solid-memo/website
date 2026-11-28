@@ -1287,7 +1287,14 @@ flowchart LR
   A slow but honest host fails with `podNoAnswer` too, as a slow pod
   does. A slow read gives up its turn after 30 seconds and goes on.
   Hosts take turns, and a read still waiting for its turn after two
-  minutes fails. So a server that answers slowly or
+  minutes fails. At most four reads of one host run at once, those
+  past their turn too, whatever its port, so a slow host holds no more
+  than four of the workers that read releases. The cap is per host:
+  many slow hosts may still hold them all, but the library's own
+  releases and the Studio's are read in workers apart. A host whose
+  reads each take over 30 seconds runs only four at once, so in a long
+  lookup on one slow host the later reads may wait their two minutes
+  and fail. So a server that answers slowly or
   not at all holds up neither the rest for long nor a screen that waits
   on it with others, such as a course's statistics or the deck's check.
   In one page session, they take in at

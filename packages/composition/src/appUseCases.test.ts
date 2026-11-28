@@ -20,7 +20,7 @@ import type { DigestRepository } from "@solid-memo/application/ports/pod";
 import { createAppUseCases, createSiteFetch } from "./appUseCases";
 import { inProcessWorker } from "@solid-memo/solid/testing/inProcessWorker";
 import { offPageJobs } from "@solid-memo/solid/offPageJobs";
-import { OFF_PAGE_WORKERS } from "@solid-memo/solid/offPage";
+import { OFF_PAGE_WORKERS, OFF_PAGE_WORKERS_IN_ALL } from "@solid-memo/solid/offPage";
 
 /**
  * What each pod adapter was made with, by its factory's name, as the
@@ -2124,6 +2124,102 @@ describe("createAppUseCases", () => {
     expect(settledReads).toBe(0);
     held.letGo();
     for (const read of reads) await expect(read).rejects.toBeDefined();
+  });
+
+  it("reads the release a draft follows at once while releases from a link, past their turns, hold every worker of theirs on hosts that drip their bodies", {
+    timeout: 120_000,
+  }, async () => {
+    const dave = "https://dave.example/releases/deck/v1.ttl";
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", ((input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes(".slow.example/")) {
+        asked.push(url);
+        return dripping(input, init);
+      }
+      if (url === dave) {
+        asked.push(url);
+        return Promise.resolve(new Response("Not found", { status: 404 }));
+      }
+      return servedSiteNetwork(input, init);
+    }) as typeof globalThis.fetch);
+    const useCases = createAppUseCases({ ...options, indexedDB: undefined });
+    await useCases.startGuest("My study");
+    const [instance] = await useCases.listInstances(GUEST_SESSION);
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    /** Moves fake time a second at a time, giving this process's other work, files read from disk, its turn, until `done`. */
+    const until = async (done: () => boolean) => {
+      while (!done()) {
+        await vi.advanceTimersByTimeAsync(1000);
+        await new Promise((r) => setImmediate(r));
+      }
+    };
+    // Each on a host of its own, so that every one of them may take a turn its read before gave up.
+    const reads = Array.from({ length: OFF_PAGE_WORKERS_IN_ALL }, (_, at) =>
+      useCases.readReleaseFromLink(`https://h${at}.slow.example/releases/deck/v1.ttl`),
+    );
+    for (const read of reads) void read.catch(() => undefined);
+    await until(() => asked.length >= OFF_PAGE_WORKERS_IN_ALL);
+    const since = Date.now();
+    const draft = useCases.createReleaseDraft(instance!.url, { kind: "nextVersionOf", url: dave });
+    void draft.catch(() => undefined);
+    await until(() => asked.includes(dave) || Date.now() - since > WHOLE_READ_MS);
+    expect(Date.now() - since).toBeLessThan(READ_DEADLINE_MS);
+    await untilSettled([draft, ...reads], 30 * 60_000);
+    vi.useRealTimers();
+    await expect(draft).rejects.toBeDefined();
+  });
+
+  it("reads the library's own release at once while releases from a link, past their turns, hold every worker of theirs on hosts that drip their bodies", {
+    timeout: 120_000,
+  }, async () => {
+    const asked: string[] = [];
+    let own: string | undefined;
+    vi.stubGlobal("fetch", ((input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes(".slow.example/")) {
+        asked.push(url);
+        return dripping(input, init);
+      }
+      if (own !== undefined && url.endsWith(own)) asked.push(own);
+      return servedSiteNetwork(input, init);
+    }) as typeof globalThis.fetch);
+    const useCases = createAppUseCases({ ...options, indexedDB: undefined });
+    const [deck] = await useCases.listLibraryDecks();
+    // The release's path, which the site's fetch asks for wherever the site is served.
+    own = new URL(deck!.url).pathname;
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+    });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    /** Moves fake time a second at a time, giving this process's other work, files read from disk, its turn, until `done`. */
+    const until = async (done: () => boolean) => {
+      while (!done()) {
+        await vi.advanceTimersByTimeAsync(1000);
+        await new Promise((r) => setImmediate(r));
+      }
+    };
+    // Each on a host of its own, so that every one of them may take a turn its read before gave up.
+    const reads = Array.from({ length: OFF_PAGE_WORKERS_IN_ALL }, (_, at) =>
+      useCases.readReleaseFromLink(`https://h${at}.slow.example/releases/deck/v1.ttl`),
+    );
+    for (const read of reads) void read.catch(() => undefined);
+    await until(() => asked.length >= OFF_PAGE_WORKERS_IN_ALL);
+    const since = Date.now();
+    const cards = useCases.listLibraryCards(deck!);
+    void cards.catch(() => undefined);
+    await until(() => asked.includes(own!) || Date.now() - since > WHOLE_READ_MS);
+    expect(Date.now() - since).toBeLessThan(READ_DEADLINE_MS);
+    await untilSettled([cards, ...reads], 30 * 60_000);
+    vi.useRealTimers();
+    await expect(cards).resolves.not.toHaveLength(0);
   });
 
   it("checks the user's own instance while the checks of an attached instance's documents elsewhere, as many as there are workers, wait for a host that never sends them all", {

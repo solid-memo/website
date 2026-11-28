@@ -153,6 +153,23 @@ describe("fetchLibraryDeck", () => {
     expect(fetch).toHaveBeenCalledWith(DOC, { signal: expect.any(AbortSignal) });
   });
 
+  it("reads the library's own releases with the reads given for them, apart from those from a link", async () => {
+    vi.mocked(getSolidDatasetLinear).mockResolvedValue(deckDocument());
+    const own = releaseDocumentsOf(() => Promise.reject(new Error("not checked")));
+    const fromLink = { ...own, release: vi.fn(own.release) };
+    const libraryReads = { ...own, release: vi.fn(own.release) };
+    const library = createSolidDeckLibrary({
+      fetch,
+      indexUrl: INDEX,
+      documents: fromLink,
+      libraryDocuments: libraryReads,
+    });
+    await expect(library.fetchLibraryDeck(DOC)).resolves.toMatchObject({ url: DOC });
+    await expect(library.fetchCourseOutline(DOC)).resolves.toBeDefined();
+    expect(libraryReads.release).toHaveBeenCalledOnce();
+    expect(fromLink.release).not.toHaveBeenCalled();
+  });
+
   it("gives up a read not done in two minutes, its body read too, and reads the release again later", async () => {
     vi.useFakeTimers();
     onTestFinished(() => {

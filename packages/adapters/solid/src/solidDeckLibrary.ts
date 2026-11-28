@@ -11,7 +11,6 @@ import type { LibraryIndexView } from "@solid-memo/domain/release/releaseCheck";
 import { isPublishedReleaseUrl, releaseInstanceOf } from "@solid-memo/domain/release/releasePlace";
 import { isDocumentIn } from "@solid-memo/domain/instanceLayout";
 import { AppError } from "@solid-memo/domain/appError";
-import { releaseHost } from "@solid-memo/domain/library";
 import { catalogLinks } from "./catalogLinks";
 import { ReadLimitError, type ReadLimits } from "@solid-memo/solid-client/interface";
 import { getSolidDatasetLinear } from "@solid-memo/solid-client/resources";
@@ -57,6 +56,13 @@ export interface SolidDeckLibraryDeps {
    * (offPageAdapters.ts).
    */
   documents: ReleaseDocuments;
+  /**
+   * The reads of the library's own releases, those the index lists, as
+   * fetchLibraryDeck and fetchCourseOutline make them: `documents`
+   * unless given, made apart so that they never wait behind reads from
+   * a link.
+   */
+  libraryDocuments?: ReleaseDocuments;
 }
 
 /**
@@ -174,7 +180,12 @@ const LINKED_REREADS: ReadLimits = {
   characters: 2 * LINKED_READS_BUDGET.characters,
 };
 
-/** How many of those reads run at once, whichever screen asks. */
+/**
+ * How many of those reads run at once in their turn, whichever screen
+ * asks, and how many of one host's run at once, those past their turn
+ * too: each holds a worker of the releases' pool while it waits for its
+ * server, so a host that answers slowly holds no more than these.
+ */
 const LINKED_READS_AT_ONCE = 4;
 
 /**
@@ -347,25 +358,40 @@ function linkedReadsBudget(fetch: typeof globalThis.fetch) {
   };
 }
 
+/** The name of the host a URL is of, without its port; the URL itself when it names none. */
+function hostOf(url: string): string {
+  return (URL.canParse(url) ? new URL(url).hostname : "") || url;
+}
+
 /**
  * Work taken in turns, `atOnce` at a time; one that takes longer than
  * `turnMs` goes on, but lets the next start. The hosts asked of take
  * turns, so that many reads of one host do not keep another's waiting,
- * and work still waiting after `waitMs` fails (releaseUnreadable), so
- * that many hosts do not either.
+ * and one host's work under way, past its turn too, is no more than
+ * `atOnce`, so that it holds no more than that of what the work takes.
+ * A host is its name, whatever its port (hostOf), so that one machine
+ * asked on several ports is one host.
+ * Work still waiting after `waitMs` fails (releaseUnreadable), so that
+ * many hosts do not keep it waiting either.
  */
 function turnsOf(atOnce: number, turnMs: number, waitMs: number) {
-  let free = atOnce;
+  let inTurn = 0;
+  /** The work under way, its turn over too, by host. */
+  const running = new Map<string, number>();
   /** Who waits, by host, the host next in turn first. */
   const waiting = new Map<string, Set<() => void>>();
-  const wait = (url: string) =>
-    new Promise<void>((start, fail) => {
-      const host = releaseHost(url) ?? url;
+  const mayStart = (host: string) => inTurn < atOnce && (running.get(host) ?? 0) < atOnce;
+  const start = (host: string) => {
+    inTurn++;
+    running.set(host, (running.get(host) ?? 0) + 1);
+  };
+  const wait = (host: string, url: string) =>
+    new Promise<void>((started, fail) => {
       const queue = waiting.get(host) ?? new Set();
       waiting.set(host, queue);
       const waiter = () => {
         clearTimeout(timer);
-        start();
+        started();
       };
       const timer = setTimeout(() => {
         queue.delete(waiter);
@@ -374,34 +400,42 @@ function turnsOf(atOnce: number, turnMs: number, waitMs: number) {
       }, waitMs);
       queue.add(waiter);
     });
+  /** The work waiting started while there are turns, of the first host in turn with room, which then goes last. */
   const next = () => {
-    const first = waiting.entries().next();
-    if (first.done === true) {
-      free++;
-      return;
+    for (;;) {
+      const host = [...waiting.keys()].find(mayStart);
+      if (host === undefined) return;
+      const queue = waiting.get(host)!;
+      const [waiter] = queue;
+      queue.delete(waiter!);
+      waiting.delete(host);
+      if (queue.size > 0) waiting.set(host, queue);
+      start(host);
+      waiter!();
     }
-    const [host, queue] = first.value;
-    const [waiter] = queue;
-    queue.delete(waiter!);
-    waiting.delete(host);
-    if (queue.size > 0) waiting.set(host, queue);
-    waiter!();
   };
   return async <T>(url: string, work: () => Promise<T>): Promise<T> => {
-    if (free > 0) free--;
-    else await wait(url);
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      next();
+    const host = hostOf(url);
+    if (mayStart(host)) start(host);
+    else await wait(host, url);
+    let turn = true;
+    const endTurn = () => {
+      turn = false;
+      inTurn--;
     };
-    const timer = setTimeout(finish, turnMs);
+    const timer = setTimeout(() => {
+      endTurn();
+      next();
+    }, turnMs);
     try {
       return await work();
     } finally {
       clearTimeout(timer);
-      finish();
+      if (turn) endTurn();
+      const left = running.get(host)! - 1;
+      if (left === 0) running.delete(host);
+      else running.set(host, left);
+      next();
     }
   };
 }
@@ -445,7 +479,8 @@ function turnsOf(atOnce: number, turnMs: number, waitMs: number) {
  * However many decks name such releases, every read of one, for a plan,
  * a lookup or the page, is within LINKED_READS_BUDGET together, a
  * document counted once by its largest read while LINKED_REREADS lasts,
- * and LINKED_READS_AT_ONCE of them run at once, the hosts in turn. Past the budget a read fails
+ * and LINKED_READS_AT_ONCE of them run at once, the hosts in turn, as do
+ * one host's with those past their turn. Past the budget a read fails
  * (linkedReadsSpent), as do those under way then, until the page is
  * loaded again; other work goes on. Of what such a release's accepted
  * reads made, KEPT_LINKED_QUADS of documents are kept with their content;
@@ -461,6 +496,7 @@ export function createSolidDeckLibrary({
   fetch,
   indexUrl,
   documents,
+  libraryDocuments = documents,
 }: SolidDeckLibraryDeps): DeckLibrary {
   const budget = linkedReadsBudget(fetch);
   const turn = turnsOf(LINKED_READS_AT_ONCE, LINKED_READ_TURN_MS, LINKED_READ_WAIT_MS);
@@ -469,7 +505,7 @@ export function createSolidDeckLibrary({
   const library = new URL(".", indexUrl).href;
   const keepsFailed = (url: string) => !url.startsWith(library);
   const reads = releaseReads({
-    unchecked: (url) => documents.release(url, limited, false),
+    unchecked: (url) => libraryDocuments.release(url, limited, false),
     keepsFailed,
     linked: (url, work) => budget.reads()(url, work),
     documents,
