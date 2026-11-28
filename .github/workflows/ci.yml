@@ -1391,9 +1391,11 @@ jobs:
   # What commitlint does not read, check:merges does
   # (docs/releasing.md#what-a-merge-commit-decides). On a pull request,
   # that its commits commitlint skips, such as a revert, do not say they
-  # break. In the merge queue, that too, and that the merge commits it
-  # built hold no skip keyword or footer, as they hold pull requests'
-  # titles and land on main; it fails if the run built no merge commit.
+  # break, that any other that does has the `!`, and that none holds the
+  # line commitlint splits its input at. In the merge queue, that too,
+  # and that the merge commits it built hold no skip keyword or footer,
+  # as they hold pull requests' titles and land on main; it fails if the
+  # run built no merge commit.
   #
   # The pull request closes its issue (CONTRIBUTING.md#commit-messages):
   # its body or a commit has `Closes: #NN` (or Fixes, Resolves), or the

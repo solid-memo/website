@@ -136,7 +136,13 @@ what semantic-release read differs from what git holds. commitlint
 and `npm run check:merges` refuse both separators in a message too, and
 `npm run check:merges` refuses them, and a control character, in every
 commit's author and committer name and email, which commitlint never
-reads.
+reads. commitlint reads a range of commits from one `git log` too,
+split at `------------------------ >8 ------------------------`, and
+lints each part as a message of its own. So commitlint, where it sees
+that line, and `npm run check:merges` for every commit refuse it, and
+`npm run check:merges` refuses a commit that says it breaks without
+the `!` in its header, the header the release's parser finds in the
+whole message.
 
 The release reads every other line of a body as text too, as commitlint
 does. A line such as `-notes-` used to name a field to the release's
@@ -208,7 +214,8 @@ A commit with one parent that commitlint skips, such as a revert or a
 `fixup!`, is read by the release as any other, so a revert still
 releases. It may not say it breaks: on a pull request and in the queue,
 `npm run check:merges` fails on such a commit that has the `!` or the
-footer. A change that breaks says so in a commit commitlint reads.
+footer. A change that breaks says so in a commit commitlint reads, with
+the `!` in its header, which `npm run check:merges` checks too.
 
 ### Reverts
 
