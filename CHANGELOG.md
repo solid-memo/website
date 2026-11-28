@@ -21,6 +21,14 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.2](https://github.com/solid-memo/website/compare/v8.6.1...v8.6.2) (2026-11-28)
+
+### Fixes
+
+* **commits:** refuse the line commitlint splits a range at ([abb5dd2](https://github.com/solid-memo/website/commit/abb5dd271da15779d32448a0eb5dec54d0333438))
+* **composition:** read the Studio's releases apart from those from a link ([6203ef1](https://github.com/solid-memo/website/commit/6203ef1aec1ee93f1e82d179402f9723f5460abc))
+* **ui:** name only a few servers in the pod-wait lines ([4fa7cfd](https://github.com/solid-memo/website/commit/4fa7cfd142ee06804be413ad29c1a64908f0e1f7))
+
 ## [8.6.1](https://github.com/solid-memo/website/compare/v8.6.0...v8.6.1) (2026-11-28)
 
 ### Fixes
