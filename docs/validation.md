@@ -387,15 +387,18 @@ is the ports' side in the page, which the composition root wires in
   the check stopped at its deadline (`documentCheckTooLong`). A worker
   that ends on its own, out of memory say, counts the same. The tab goes
   on working.
-- **Workers.** The work is shared among four pools of workers. The
+- **Workers.** The work is shared among five pools of workers. The
   reads of documents elsewhere have workers of their own, which read no
   shapes. The checks of documents outside the user's storages have
   theirs, which read the pod's shapes. A document in this browser, the
   guest's pod or a Studio trial's, is never elsewhere, and one whose
   place can't be found out is checked in the main pool. The reads of
-  releases, from a link and for the Studio's drafts, and of their
-  catalogs and what they name, have theirs too, which read the
-  library's shapes. The main pool does the rest: the user's own checks,
+  releases from a link, and of their catalogs and what they name, have
+  theirs too, which read the library's shapes. A fifth pool, which
+  reads the library's shapes as well, holds the reads of the library's
+  own releases, those the index lists, and of releases for the Studio's
+  drafts and what they name. So none of those waits behind reads from
+  a link. The main pool does the rest: the user's own checks,
   deck files and release files. In each pool, at most
   `OFF_PAGE_WORKERS` (four) jobs work at once, one per worker, and the
   rest wait their turn. A worker no job needs is kept for 30 seconds,
@@ -409,6 +412,10 @@ is the ports' side in the page, which the composition root wires in
   read nor the user's own work. There are at most
   `OFF_PAGE_WORKERS_IN_ALL` (16) workers in each. A job whose requests
   are answered waits for a place before its worker gets the answers.
+  A job waiting for its requests still holds its worker. The reads
+  from a link of one host hold at most four of them, those past their
+  turn too ([deck-library.md](deck-library.md#from-a-link)); that
+  bounds one host, not many.
 - **The build.** Vite bundles the worker as a module of its own
   ([offPageWorker.ts](../packages/adapters/solid/src/offPageWorker.ts)), with the
   Solid client the page has (`worker` in `apps/web/vite.config.ts`). It's

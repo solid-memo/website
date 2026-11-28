@@ -277,14 +277,28 @@ export function createAppUseCases({
     createOffPage({ spawn: spawnWorker, config: shapes, freeWhileWaiting: true }),
   );
   /**
-   * The reads of releases from a link and for the Studio's drafts, and
-   * of their catalogs and what they name, off the page in workers of
-   * their own, which read the library's shapes: a
-   * job waiting for a slow server gives up its place, so it holds up
-   * neither the user's own checks, deck files and drafts nor another
-   * release's read.
+   * The reads of releases from a link, and of their catalogs and what
+   * they name, off the page in workers of their own, which read the
+   * library's shapes, so they hold up none of the user's own checks,
+   * deck files and drafts. A job waiting for a slow server lets another
+   * work in its place, but keeps its worker, up to OFF_PAGE_WORKERS_IN_ALL
+   * of them: the reads of one host hold no more than four
+   * (createSolidDeckLibrary), but those of many slow hosts may hold them
+   * all, and a read that comes then waits for one.
    */
   const releasesOffPage = createOffPage({
+    spawn: spawnWorker,
+    config: shapes,
+    freeWhileWaiting: true,
+  });
+  /**
+   * The reads of the library's own releases, those the site serves,
+   * and of releases for the Studio's drafts and what they name, in
+   * workers of their own, made as those from a link are, so that none
+   * of them waits behind reads from a link that hold every worker of
+   * theirs.
+   */
+  const ownReleasesOffPage = createOffPage({
     spawn: spawnWorker,
     config: shapes,
     freeWhileWaiting: true,
@@ -468,9 +482,9 @@ export function createAppUseCases({
    * anywhere, are read off the page, as are the release a draft follows
    * and what it names when the draft is assembled. A release file is
    * the user's own, parsed in the main workers; a release and what it
-   * names are read in the releases' workers, so a slow host holds up
-   * neither the user's own checks, deck files and drafts nor another
-   * release's read.
+   * names are read in the workers of the library's own releases, so
+   * they hold up none of the user's own checks, deck files and drafts,
+   * and wait behind no read of a release from a link.
    */
   const solidReleaseDrafts = createSolidReleaseDraftRepository({
     fetch: dataFetch,
@@ -482,7 +496,11 @@ export function createAppUseCases({
     // What a release names elsewhere is copied into a draft to be published, so it is read as no one.
     publicFetch: routedFetch({ origin: SITE, local: siteFetch, remote: noOneFetch }),
   };
-  const draftReleaseReads = offPageReleaseDrafts(releasesOffPage, solidReleaseDrafts, draftFetches);
+  const draftReleaseReads = offPageReleaseDrafts(
+    ownReleasesOffPage,
+    solidReleaseDrafts,
+    draftFetches,
+  );
   const releaseDraftRepository: ReleaseDraftRepository = {
     ...offPageReleaseDrafts(offPage, solidReleaseDrafts, draftFetches),
     readRelease: draftReleaseReads.readRelease,
@@ -512,6 +530,8 @@ export function createAppUseCases({
       // A release from a link is read and checked against the library's shapes off the page, that read alone,
       // in workers of its own.
       documents: offPageReleaseDocuments(releasesOffPage, siteFetch),
+      // The library's own releases are read in workers apart, so they never wait behind reads from a link.
+      libraryDocuments: offPageReleaseDocuments(ownReleasesOffPage, siteFetch),
     }),
     preferencesRepository: createSolidPreferencesRepository({ fetch: dataFetch, checkWrite }),
     paletteRepository: createSolidPaletteRepository({ fetch: dataFetch, checkWrite }),
