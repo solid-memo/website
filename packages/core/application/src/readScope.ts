@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import type { Deck } from "@solid-memo/domain/deck";
+import { isInstancesDocument } from "@solid-memo/domain/deckAddress";
 import { isGuestUrl } from "@solid-memo/domain/guest";
-import { catalogUrlOf, isDocumentIn } from "@solid-memo/domain/instanceLayout";
 import type { StorageGateway } from "./ports/session";
 
 /** Which of a deck's documents are read as no one for an instance (ReadScope.asNoOneOf). */
@@ -64,14 +64,15 @@ export function createReadScope({
     return found;
   }
   async function isInstances(instanceUrl: string, url: string): Promise<boolean> {
-    if (isDocumentIn(url, instanceUrl)) return true;
-    if (isGuestUrl(instanceUrl)) return isGuestUrl(url);
+    // The storages are asked only when the address alone does not say (isInstancesDocument).
+    if (isInstancesDocument(instanceUrl, url, [])) return true;
     const user = webId();
-    if (user === undefined) return false;
+    if (user === undefined || isGuestUrl(instanceUrl)) return false;
     const storages = await storagesOf(user).catch(() => []);
-    return storages.some(
-      (storage) =>
-        isDocumentIn(url, storage.url) && isDocumentIn(catalogUrlOf(instanceUrl), storage.url),
+    return isInstancesDocument(
+      instanceUrl,
+      url,
+      storages.map((storage) => storage.url),
     );
   }
   return {

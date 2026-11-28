@@ -245,6 +245,9 @@ export function createSolidDeckRepository({
     changes: CardChanges,
     { whole, version, carried, fromFile }: CardChangeOptions = {},
   ): Promise<() => Promise<void>> {
+    // Refused before it is read as the user to be written, as every write here that reads first is
+    // (guard.assertWritableDocuments).
+    await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
     const read = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
     // Changes made from an earlier read go only to the document as it was then: a later edit is not undone.
     if (
@@ -256,13 +259,17 @@ export function createSolidDeckRepository({
         version === ABSENT_VERSION ? "absent" : "unchanged",
       );
     }
-    // A card copied from another deck starts from what that deck's document says of it.
+    // A card copied from another deck starts from what that deck's document says of it, read as no
+    // one when the caller asks or it is not that deck's instance's (readsAsNoOne).
     const source =
       carried === undefined
         ? null
         : await getSolidDatasetOrNull(
             carried.deck.cardsDocumentUrl,
-            carried.asNoOne === true ? publicFetch : fetch,
+            carried.asNoOne === true ||
+              (await guard.readsAsNoOne(carried.deck, carried.deck.cardsDocumentUrl))
+              ? publicFetch
+              : fetch,
           );
     const changed = withCardChanges(
       read ?? createSolidDataset(),
@@ -433,11 +440,13 @@ export function createSolidDeckRepository({
       );
     },
 
-    async listCards(deck, { asNoOne = false, reads } = {}): Promise<Card[]> {
+    async listCards(deck, { asNoOne: asked = false, reads } = {}): Promise<Card[]> {
       // Checked here too, not only where the deck was listed: a deck out
       // of place is never read (docs/data-model.md).
       if (!isDeckInPlace(deck)) throw new AppError("deckGone", { deck: deck.title });
       const url = deck.cardsDocumentUrl;
+      // A document that is not the instance's is read as no one, whoever asks (readsAsNoOne).
+      const asNoOne = asked || (await guard.readsAsNoOne(deck, url));
       // A shared read is resolved against the address as a request sends it, whichever deck's spelling asked first.
       const at = asNoOne ? url : readAt(url, reads);
       const dataset = asNoOne
@@ -448,7 +457,9 @@ export function createSolidDeckRepository({
     },
 
     async readCardsSince(deck, version, { asNoOne = false } = {}) {
-      const read = await readSince(deck.cardsDocumentUrl, version, asNoOne ? publicFetch : fetch);
+      const url = deck.cardsDocumentUrl;
+      const noOne = asNoOne || (await guard.readsAsNoOne(deck, url));
+      const read = await readSince(url, version, noOne ? publicFetch : fetch);
       return mapSince(read, (dataset) =>
         dataset === null ? [] : cardsOf(dataset, deck.cardsDocumentUrl),
       );
@@ -463,6 +474,7 @@ export function createSolidDeckRepository({
         createdAt: now().toISOString(),
         formatVersion: CARD_FORMAT_VERSION,
       };
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
       const dataset =
         (await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch)) ?? createSolidDataset();
       const written = withCard(dataset, deck, card, null);
@@ -471,6 +483,7 @@ export function createSolidDeckRepository({
     },
 
     async updateCard(deck, card, content): Promise<Card> {
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
       const dataset = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
       if (dataset === null) {
         throw new AppError("cardsDocumentGone", { deck: deck.title });
@@ -504,6 +517,7 @@ export function createSolidDeckRepository({
     },
 
     async upgradeCards(deck): Promise<boolean> {
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
       const dataset = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
       if (dataset === null) return false;
       // Each card stored in an older format, as read and brought up to date in memory, written in this app's.
@@ -523,6 +537,7 @@ export function createSolidDeckRepository({
     },
 
     async stateCardLanguages(deck, cardIds, languages): Promise<number> {
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
       const dataset = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
       if (dataset === null) return 0;
       const stated: string[] = [];
@@ -548,6 +563,7 @@ export function createSolidDeckRepository({
     prepareCardChanges,
 
     async addCardIfAbsent(deck, card): Promise<boolean> {
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl]);
       const read = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
       const dataset = read ?? createSolidDataset();
       const there = getThing(dataset, `${deck.cardsDocumentUrl}#${card.id}`);
@@ -651,6 +667,7 @@ export function createSolidDeckRepository({
       if (!subjectOfDocument(deck.cardsDocumentUrl)(card.url))
         throw new AppError("cardGone", { card: card.url });
       const cardId = fragmentIdOf(card.url);
+      await guard.assertWritableDocuments(deck, [deck.cardsDocumentUrl, deck.reviewsDocumentUrl]);
       const cards = await getSolidDatasetOrNull(deck.cardsDocumentUrl, fetch);
       const named = `${deck.cardsDocumentUrl}#${cardId}`;
       if (card.url !== named && cards !== null && getThing(cards, named) !== null)

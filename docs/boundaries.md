@@ -423,7 +423,12 @@ the [pod fence](#the-pod-fence) that fetch passes the credential gate
   catalog may name a deck's documents on any server
   ([data-model.md](data-model.md#where-an-instances-documents-are)), and
   what such a document says of itself never makes it writable. Such a
-  read is held to `FOREIGN_LIMITS` too.
+  read is held to `FOREIGN_LIMITS` too. The gate goes by the address
+  alone. So a deck's document in the user's own pod is read as no one
+  before it reaches the gate, unless it's the instance's. That's one in
+  the instance, or in a storage of the user's that holds the instance
+  too. An instance attached from someone else's pod may name a
+  document of the user's own.
 - **Outside the user's storages**, the reads share a budget in a page
   session (`FOREIGN_READS_BUDGET`, `sharedReadBudget` in
   [readLimits.ts](../packages/adapters/solid-client/src/readLimits.ts)): four

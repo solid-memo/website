@@ -179,6 +179,37 @@ describe("withDeckReport", () => {
     ]);
   });
 
+  it("puts in no document the later check found unclaimed for the deck, so a deck naming it too is not held", () => {
+    // Someone else's instance names a document of the user's, read as no one and refused: the deck's health shows it.
+    const MINE = "https://alice.example/private/diary.ttl";
+    const instance = summarize("https://bob.example/memo/", [
+      document("https://bob.example/memo/catalog.ttl", []),
+    ]);
+    const naming = (id: string, documents: string[]) => ({
+      ...deck,
+      url: `https://bob.example/memo/catalog.ttl#${id}`,
+      cardsDocumentUrl: documents[0]!,
+      reviewsDocumentUrl: documents[1]!,
+    });
+    const beta = naming("deck-b", [MINE, "https://alice.example/profile/card"]);
+    const alpha = naming("deck-a", ["https://alice.example/profile/card", MINE]);
+    const part = withUnclaimed(
+      summarize("https://bob.example/memo/", [
+        { url: MINE, status: "unreadable", subjects: [], reason: "401" },
+      ]),
+      [{ deckUrl: beta.url, title: beta.title, documents: [MINE], outsidePod: [MINE] }],
+    );
+    expect(deckSetAside(part, beta)).toBe(true);
+    const merged = withDeckReport(withUnclaimed(instance, []), beta, part);
+    expect(merged.documents.map(({ url }) => url)).not.toContain(MINE);
+    expect(deckSetAside(merged, beta)).toBe(false);
+    expect(deckSetAside(merged, alpha)).toBe(false);
+    expect(merged.unclaimed).toEqual(part.unclaimed);
+    // Another deck's unclaimed documents are not this deck's to leave out.
+    const others = withUnclaimed(part, [{ ...part.unclaimed![0]!, deckUrl: alpha.url }]);
+    expect(withDeckReport(instance, beta, others).documents.map(({ url }) => url)).toContain(MINE);
+  });
+
   it("keeps a document the later check did not hold, and adds at the end one the instance's check had not", () => {
     const NEW = "https://pod.example/a/decks/new.ttl";
     const part = summarize("https://pod.example/a/", [document(NEW, [checked(`${NEW}#c1`)])]);

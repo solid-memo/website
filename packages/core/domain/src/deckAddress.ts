@@ -8,6 +8,7 @@ import {
   canonicalUrlOf,
   catalogUrlOf,
   instanceUrlOfDeck,
+  isDocumentIn,
   isInstanceOwnDocument,
   isSafeDocumentUrl,
 } from "./instanceLayout";
@@ -64,5 +65,28 @@ export function isDeckInPlace(
     [deck.cardsDocumentUrl, deck.reviewsDocumentUrl].every((url) =>
       isDeckDocumentAddress(instance, url),
     )
+  );
+}
+
+/**
+ * Whether the deck's document at `url` is the instance's, so read as the
+ * user for it, every read of a deck's cards or reviews alike
+ * (docs/data-model.md, "Where an instance's documents are"): in the instance,
+ * or in one of `storages`, the signed-in user's, that holds the
+ * instance's catalog too, each as a request sends the address. The
+ * guest's pod is this browser's, so in a guest's instance any document in
+ * it is. Any other is read as no one: an instance attached from someone
+ * else's pod may name a document of the user's own that was kept from
+ * everyone.
+ */
+export function isInstancesDocument(
+  instanceUrl: string,
+  url: string,
+  storages: readonly string[],
+): boolean {
+  if (isDocumentIn(url, instanceUrl)) return true;
+  if (isGuestUrl(instanceUrl)) return isGuestUrl(url);
+  return storages.some(
+    (storage) => isDocumentIn(url, storage) && isDocumentIn(catalogUrlOf(instanceUrl), storage),
   );
 }
