@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.6](https://github.com/solid-memo/website/compare/v8.6.5...v8.6.6) (2026-11-29)
+
+### Fixes
+
+* **ui:** scatter a completed deck's stars, white in every theme ([4a5856c](https://github.com/solid-memo/website/commit/4a5856c0c28633b9cb88070faccd9db925c91821)), closes [#1106](https://github.com/solid-memo/website/issues/1106)
+
 ## [8.6.5](https://github.com/solid-memo/website/compare/v8.6.4...v8.6.5) (2026-11-29)
 
 ### Fixes
