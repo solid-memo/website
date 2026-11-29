@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.4](https://github.com/solid-memo/website/compare/v8.6.3...v8.6.4) (2026-11-29)
+
+### Fixes
+
+* **deps:** lock file maintenance (npm) ([7efa48c](https://github.com/solid-memo/website/commit/7efa48c3899051006c6b0588f281deac28a12575))
+
 ## [8.6.3](https://github.com/solid-memo/website/compare/v8.6.2...v8.6.3) (2026-11-29)
 
 ### Fixes
