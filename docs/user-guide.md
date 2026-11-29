@@ -587,6 +587,7 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Reloading in the middle of a study session | [study-reload.journey.ts](../e2e/journeys/journeys/study-reload.journey.ts) | 05–10 |
 | Removing a card, in Solid Memo and the Studio, and undoing a delete | [card-removal.journey.ts](../e2e/journeys/journeys/card-removal.journey.ts) | 04–12 |
 | Studying in two tabs and on two devices at once, and editing cards in both apps | [concurrent-writes.journey.ts](../e2e/journeys/journeys/concurrent-writes.journey.ts) | 04–24 |
+| The app in Swedish, Korean and German: from the browser, the language list and Preferences, through a login, a reload and the Studio, and a language that can't be loaded | [languages.journey.ts](../e2e/journeys/journeys/languages.journey.ts) | 01–08 |
 | Logging out in one tab, and the other tab logged out too | [two-tabs.journey.ts](../e2e/journeys/journeys/two-tabs.journey.ts) | 03–05 |
 | Pausing a deck until a day and until resumed, kept in the Pod and shown in the Studio, and resuming it | [pause-deck.journey.ts](../e2e/journeys/journeys/pause-deck.journey.ts) | 04–09 |
 | A deck added by link whose pictures are on other servers, shown only once you choose | [linked-deck-pictures.journey.ts](../e2e/journeys/journeys/linked-deck-pictures.journey.ts) | 02–05 |

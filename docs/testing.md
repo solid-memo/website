@@ -552,6 +552,15 @@ Further journeys go through:
   longer name it, its answers stay in the answer log, and a reload finds
   it so
   ([card-removal.journey.ts](../e2e/journeys/journeys/card-removal.journey.ts));
+- the app in its languages
+  ([languages.journey.ts](../e2e/journeys/journeys/languages.journey.ts)):
+  a browser that prefers Swedish opens the landing page in Swedish.
+  Korean, chosen from the language list, holds through the login and a
+  reload, and a deck is made and studied in it. German, chosen in
+  Preferences, switches the screen at once, and the Studio opens in it.
+  French, its messages out of reach, is said to be unavailable, and the
+  app stays in German. The unit tests fetch every language before they
+  run, so this is where the built app fetches its language chunks;
 - two tabs and two devices writing to one pod at once
   ([concurrent-writes.journey.ts](../e2e/journeys/journeys/concurrent-writes.journey.ts)).
   A guest who answers in one tab while the other moves the study into
