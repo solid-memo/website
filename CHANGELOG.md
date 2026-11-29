@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.7](https://github.com/solid-memo/website/compare/v8.6.6...v8.6.7) (2026-11-29)
+
+### Fixes
+
+* **ui:** keep a completed row's stars a size that shows on a phone ([e018ae4](https://github.com/solid-memo/website/commit/e018ae4bb907edf98f159212ab17991e149649e3)), closes [#1106](https://github.com/solid-memo/website/issues/1106)
+
 ## [8.6.6](https://github.com/solid-memo/website/compare/v8.6.5...v8.6.6) (2026-11-29)
 
 ### Fixes
