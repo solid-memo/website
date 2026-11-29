@@ -269,8 +269,8 @@ main {
   padding: 1.5rem 1rem 3rem;
 }
 
-/* The banner landmark: the top bar and, signed in, the masthead and the
-   instance bar, in the column of the main content below it. */
+/* The banner landmark: the top bar and, signed in, the masthead, in the
+   column of the main content below it. */
 header.site-header {
   display: block;
   width: 100%;
@@ -722,25 +722,31 @@ h2 a:hover {
 /* Below the logo and title when they need the width (at 320px, or with
    the reader's own text spacing), still at the right; alone on its row, a
    long label wraps rather than running out of the masthead. */
-.masthead > button,
 .masthead-actions {
   margin-left: auto;
 }
 
-.masthead button {
+/* The open instance's pages used often, as links beside the menu. */
+.masthead-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.masthead :is(button, a.button) {
   background: var(--masthead-text);
   border-color: transparent;
   color: var(--masthead-button-text);
   box-shadow: var(--masthead-button-shadow);
 }
 
-.masthead button:hover:not(:disabled),
-.masthead button:focus-visible {
+.masthead :is(button, a.button):hover:not(:disabled),
+.masthead :is(button, a.button):focus-visible {
   background: var(--masthead-button-hover);
   transform: translateY(-1px) rotate(2deg);
 }
 
-.masthead button:active:not(:disabled) {
+.masthead :is(button, a.button):active:not(:disabled) {
   transform: rotate(2deg) scale(0.96);
 }
 
@@ -1327,46 +1333,6 @@ dl.facts dd > details {
   margin: 0;
 }
 
-.instance-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  padding: 0.6rem 0.6rem 0.6rem 1rem;
-  margin-bottom: 1rem;
-}
-
-.instance-bar-identity {
-  display: flex;
-  flex: 1 1 13rem;
-  flex-direction: column;
-  margin-right: auto;
-  min-width: 0;
-  line-height: 1.3;
-}
-
-.instance-bar-identity strong,
-.instance-bar-identity .hint {
-  overflow-wrap: anywhere;
-}
-
-.instance-bar-identity .hint {
-  font-size: 0.8rem;
-  align-self: flex-start;
-  max-width: 100%;
-}
-
-.instance-bar a.button {
-  min-height: 2.15rem;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.85rem;
-  box-shadow: none;
-}
-
 /* An app's link out (the Studio's way back to Solid Memo), under its
    masthead: far enough below the language list that each is a 24px
    target with the room around it (WCAG 2.5.8). */
@@ -1670,6 +1636,7 @@ a[role="menuitem"] {
   padding: 0.3rem 0.75rem 0.15rem;
   color: var(--text-muted);
   font-size: 0.8rem;
+  overflow-wrap: anywhere;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -4251,10 +4218,6 @@ details summary:hover {
     border-radius: var(--radius);
   }
 
-  .instance-bar-identity {
-    flex-basis: 100%;
-  }
-
   /* The blue disc keeps to the corner, clear of the name, which it would
      leave too faint to read. */
   .masthead {
@@ -4276,10 +4239,14 @@ details summary:hover {
     padding-left: calc(var(--logo-height) * 1.5 + 0.7rem);
   }
 
-  /* On a phone, a guest's two buttons go below the logo and title. */
+  /* On a phone, the links and the menu go below the logo and title, the menu at the end. */
   .masthead-actions {
     flex-basis: 100%;
     justify-content: flex-start;
+  }
+
+  .masthead-menu {
+    margin-left: auto;
   }
 }
 
@@ -4357,8 +4324,7 @@ details summary:hover {
   }
 }
 
-section,
-.instance-bar {
+section {
   animation: pop-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
@@ -5973,7 +5939,7 @@ table.deck-statistics caption {
   accent-color: var(--primary);
 }
 
-/* Trying the app as a guest (docs/guest-mode.md). */
+/* What the masthead offers: a guest's "Keep my study" (docs/guest-mode.md), the instance's links and the menu. */
 .masthead-actions {
   display: flex;
   flex-wrap: wrap;

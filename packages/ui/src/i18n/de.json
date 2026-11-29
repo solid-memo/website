@@ -843,13 +843,14 @@
     "studyLabel": "{deck} lernen",
     "studyButton": "Lernen"
   },
-  "instanceBar": {
+  "masthead": {
+    "label": "Instanz",
     "statistics": "Statistik",
+    "studio": "Studio",
+    "menu": "Menü",
     "preferences": "Einstellungen",
-    "switch": "Instanz wechseln",
-    "inBrowser": "In diesem Browser gespeichert",
     "openInPod": "In deinem Pod öffnen",
-    "label": "Instanz"
+    "switch": "Instanz wechseln"
   },
   "instanceCreator": {
     "heading": "Neue Instanz von Solid Memo",
@@ -881,7 +882,9 @@
     "deleted": "Instanz „{name}“ gelöscht.",
     "removed": "Instanz „{name}“ aus deiner Liste entfernt.",
     "outsidePod": "Außerhalb deines Pods, daher kann Solid Memo sie nicht löschen.",
-    "listFull": "Solid Memo listet höchstens {limit} Instanzen auf, daher sind hier vielleicht nicht alle deine zu sehen."
+    "listFull": "Solid Memo listet höchstens {limit} Instanzen auf, daher sind hier vielleicht nicht alle deine zu sehen.",
+    "inBrowser": "In diesem Browser gespeichert",
+    "openInPod": "In deinem Pod öffnen"
   },
   "keptFolder": {
     "text": "Solid Memo hat seine eigenen Daten gelöscht und {link} behalten: Eine andere App hat dort Dateien abgelegt.",

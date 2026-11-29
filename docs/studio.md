@@ -552,9 +552,9 @@ draft's cards' view, the graph's node selected, and the card beside
 the deck's cards. Opening a card from the list, or a deck from Home or
 a card from a draft's cards with Enter, is a Back stop.
 
-Solid Memo links to Home as `#/studio?instance=…` ("Open in Studio",
-in its instance bar, each deck's actions menu and the deck page;
-`routing.md`). A deck's link opens its instance's Home too.
+Solid Memo links to Home as `#/studio?instance=…` ("Studio" in its
+masthead, "Open in Studio" in each deck's actions menu and on the deck
+page; `routing.md`). A deck's link opens its instance's Home too.
 
 The trail starts Instances › Decks, then goes on by screen (`crumbsOf`,
 in [`shell/titles.ts`](../apps/studio/src/ui/shell/titles.ts), from

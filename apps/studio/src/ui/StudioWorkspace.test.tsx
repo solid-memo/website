@@ -54,7 +54,7 @@ function renderWorkspace(useCases: UseCases) {
       {/* As the site's shell names the app at the Studio's routes (STUDIO in ui's App.tsx). */}
       <AppName.Provider value="studio.name">
         <DeviceValues.Provider value={device}>
-          <StudioWorkspace useCases={useCases} session={session} banner={<p>The masthead</p>}>
+          <StudioWorkspace useCases={useCases} session={session} banner={() => <p>The masthead</p>}>
             <p>A notice</p>
           </StudioWorkspace>
         </DeviceValues.Provider>

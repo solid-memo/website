@@ -889,13 +889,14 @@
     "studyLabel": "Estudiar {deck}",
     "studyButton": "Estudiar"
   },
-  "instanceBar": {
+  "masthead": {
+    "label": "Instancia",
     "statistics": "Estadísticas",
+    "studio": "Studio",
+    "menu": "Menú",
     "preferences": "Preferencias",
-    "switch": "Cambiar de instancia",
-    "inBrowser": "Se guarda en este navegador",
     "openInPod": "Abrir en tu Pod",
-    "label": "Instancia"
+    "switch": "Cambiar de instancia"
   },
   "instanceCreator": {
     "heading": "Nueva instancia de Solid Memo",
@@ -927,7 +928,9 @@
     "deleted": "Se eliminó la instancia «{name}».",
     "removed": "Se quitó la instancia «{name}» de tu lista.",
     "outsidePod": "Fuera de tu Pod, así que Solid Memo no puede eliminarla.",
-    "listFull": "Solid Memo muestra como máximo {limit} instancias, así que puede que no estén aquí todas las tuyas."
+    "listFull": "Solid Memo muestra como máximo {limit} instancias, así que puede que no estén aquí todas las tuyas.",
+    "inBrowser": "Se guarda en este navegador",
+    "openInPod": "Abrir en tu Pod"
   },
   "keptFolder": {
     "text": "Solid Memo eliminó sus propios datos y conservó {link}: otra aplicación guardó archivos allí.",

@@ -57,7 +57,7 @@ The first screen offers three ways in
 
 - **Try it without logging in.** You study as a guest, and what you
   learn stays in this browser only, as a line at the top says, with
-  "Keep my study: log in" and "Discard". When you log in later, move
+  "Keep my study: log in" beside it and "Discard" in the menu. When you log in later, move
   your study into an instance you have or a new one, discard it, or
   decide later ([guest-mode.md](guest-mode.md)): each card is then in
   your Pod where you left it.
@@ -79,7 +79,7 @@ The first screen offers three ways in
 The first time you log in, Solid Memo asks which storage to use if your
 Pod has more than one, then a name for your instance and where in your
 Pod to keep it. After that, logging in takes you straight to your
-decks. "Log out", at the top, ends the session.
+decks. "Log out", in the menu at the top, ends the session.
 
 Solid Memo also asks which type index lists the instance: a list in
 your profile that tells apps where your data is. It recommends your
@@ -92,11 +92,12 @@ address too.
 
 - **At the top**: the Solid Memo logo, which takes you home; the
   language list (a globe and the language's name); the light and dark
-  toggle; and who you're logged in as, with "Log out".
-- **The instance bar** names the instance you're in, with "Open in
-  your Pod" (or "Kept in this browser", for a guest), and links to its
-  **Statistics** and **Preferences**, "Open in Studio" and "Switch
-  instance".
+  toggle; and who you're logged in as.
+- **Beside the logo**: **Statistics** and **Studio** for the instance
+  you're in, and **Menu**. The menu names the instance and holds its
+  **Preferences**, "Open in your Pod" (not for a guest, whose study is
+  kept in this browser), "Switch instance" and, last, "Log out" (for a
+  guest, "Discard"). A guest's "Keep my study: log in" stays in sight.
 - **The breadcrumb** under it shows where you are, such as Decks ›
   Spanish › Browser, each part a link back up. Back and Forward work,
   and every screen has its own address to bookmark or open in a new tab
@@ -349,7 +350,7 @@ shared link, or the newcomer offer on an empty deck list
 
 ## Statistics
 
-**Statistics**, in the instance bar, shows your study over the last
+**Statistics**, at the top, shows your study over the last
 three months by default, or the last 30 days, the last 12 months or all
 time, as you pick above the figures. A guest has statistics too. Its
 tabs, each a link of its own, hold
@@ -391,7 +392,7 @@ These stay in your Pod with your answers, and nothing turns them off
 
 ## Preferences
 
-**Preferences**, in the instance bar:
+**Preferences**, in the menu at the top:
 
 | Setting | What it does |
 |---|---|
@@ -483,7 +484,7 @@ standard colors, so you can find it and go back to Standard.
 
 ## More than one instance
 
-"Switch instance", in the instance bar, lists your instances: open
+"Switch instance", in the menu at the top, lists your instances: open
 one, create a new one, attach one by its address, or delete one.
 
 For example, to keep your language decks apart from your work decks,
@@ -517,9 +518,9 @@ why, and the document stays as it is.
 
 ## Solid Memo Studio
 
-"Open in Studio", in the instance bar, on a deck's page or in a deck's
-menu, opens Solid Memo Studio, a second app for managing many decks
-and cards at once and for writing decks and courses to publish
+"Studio" at the top, or "Open in Studio" on a deck's page or in a
+deck's menu, opens Solid Memo Studio. It is a second app for managing
+many decks and cards at once and for writing decks and courses to publish
 ([studio.md](studio.md)). Its search finds an Arabic word with or
 without its vowel marks: كتاب finds كِتَاب.
 

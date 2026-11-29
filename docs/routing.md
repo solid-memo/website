@@ -22,8 +22,8 @@ Solid Memo's. The page
 ([`apps/web/src/App.tsx`](../apps/web/src/App.tsx)) shows Solid Memo's
 `Workspace` or the Studio's by the hash, so a link between them is a
 plain hash link. `studioHref` links to the instance's Home in the Studio
-(`#/studio?instance=…`) from the instance bar, each deck's actions menu
-and the deck page, as "Open in Studio". Solid Memo can't import the
+(`#/studio?instance=…`) from the masthead, as "Studio", and from each
+deck's actions menu and the deck page, as "Open in Studio". Solid Memo can't import the
 Studio's router, so `studioHref` spells the route out, and a Studio test
 checks that the two agree.
 
@@ -104,7 +104,7 @@ route with an unknown deck, card, chapter or value goes instead.
 | `#/course-review?instance=…&deck=…&chapter=…` | a chapter's final review, which completes it, opening on a word before the review with a link back to the course. Once the chapter is completed, it *pushes* the course, unless the learner has left meanwhile. It falls back as `course-chapter` does, and to `course-chapter` (*replaces*) while the chapter has steps not done |
 | `#/preferences?instance=…` | preferences |
 | `#/palette?instance=…[&palette=…]` | the [palette editor](theme.md#palettes-of-ones-own): `palette` is one of the user's own palettes, its subject in the instance's `palettes.ttl`; absent or unknown, a new palette. Saving and Cancel go back to the preferences. Trail: Decks › Preferences › Palette; like the preferences, it stays reachable whatever the data |
-| `#/statistics?instance=…[&range=30d\|12m\|all][&view=activity\|memory\|cards]` | the instance's [statistics](statistics.md#the-statistics-page): `range` picks the answers (the last 30 days, 12 months or all; absent, 90 days) and `view` the tab (absent, the overview). A change of either *replaces* the history entry. Linked from the instance bar and the today strip above the deck list |
+| `#/statistics?instance=…[&range=30d\|12m\|all][&view=activity\|memory\|cards]` | the instance's [statistics](statistics.md#the-statistics-page): `range` picks the answers (the last 30 days, 12 months or all; absent, 90 days) and `view` the tab (absent, the overview). A change of either *replaces* the history entry. Linked from the masthead and the today strip above the deck list |
 | `#/deck-statistics?instance=…&deck=…[&range=…][&view=…]` | one deck's [statistics](statistics.md#a-decks-own-figures): the same tabs over its answers alone, with its own activity calendar and no figures by deck. Trail: Decks › *deck* › Statistics. Linked as "More statistics" from the deck's page |
 | `#/validate?instance=…` | developer tool: the instance's documents checked against the shapes ([validation.md](validation.md)); shows how to turn developer mode on when it's off |
 | `#/try?deck=…` | a [link to a library deck](#a-link-to-a-library-deck) that names no instance, for anyone to open. `deck` as for `#/library-deck` |

@@ -19,7 +19,7 @@ const session: Session = { webId: storyWebId };
 function StoryWorkspace({ session, banner, children }: WorkspaceProps) {
   return (
     <>
-      <header class="site-header">{banner}</header>
+      <header class="site-header">{banner()}</header>
       <main id={MAIN_ID}>
         {children}
         <p>The workspace of {session.webId}</p>
@@ -90,6 +90,12 @@ export const RestoringSession: Story = {
   },
 };
 
+/** Chooses an item of the masthead's menu, which is laid over the page, outside the story's canvas. */
+async function chooseFromMenu(canvasElement: HTMLElement, name: string) {
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Menu" }));
+  await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("menuitem", { name }));
+}
+
 /** Logged in: the masthead with the profile's name above the workspace; logging out goes back to the landing. */
 export const SignedIn: Story = {
   args: { useCases: restoredUseCases },
@@ -97,7 +103,7 @@ export const SignedIn: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText(`The workspace of ${storyWebId}`)).toBeInTheDocument();
     await expect(await canvas.findByText("Alice")).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Log out" }));
+    await chooseFromMenu(canvasElement, "Log out");
     await expect(args.useCases.logout).toHaveBeenCalled();
     await expect(
       await canvas.findByRole("heading", { name: "Log in with your Pod" }),
@@ -124,7 +130,7 @@ export const Guest: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole("button", { name: "Try it without logging in" }));
-    await userEvent.click(await canvas.findByRole("button", { name: "Discard" }));
+    await chooseFromMenu(canvasElement, "Discard");
     await expect(await canvas.findByRole("button", { name: "Delete it" })).toBeInTheDocument();
   },
 };
@@ -176,8 +182,9 @@ export const WorkspaceFailed: Story = {
     return () => quiet.mockRestore();
   },
   play: async ({ canvasElement }) => {
+    await chooseFromMenu(canvasElement, "Log out");
     await expect(
-      await within(canvasElement).findByRole("button", { name: "Log out" }),
+      await within(canvasElement).findByRole("heading", { name: "Log in with your Pod" }),
     ).toBeInTheDocument();
   },
 };
