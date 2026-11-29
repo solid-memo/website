@@ -89,6 +89,7 @@
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
   /* The stars on a deck done or a course finished: decoration only, lighter than the gold, faint enough in dark themes that text over them keeps its ratio. */
   --sparkle: #ffffffc7;
+  --sparkle-edge: color-mix(in srgb, var(--accent-yellow) 50%, transparent);
 
   --masthead-bg: #16202a;
   --masthead-text: #f7f6f1;
@@ -167,7 +168,8 @@
   --paper-yellow: #e8ab140d;
   --shine: #ffffff14;
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
-  --sparkle: #f7dc8a40;
+  --sparkle: #ffffff33;
+  --sparkle-edge: transparent;
 
   --masthead-bg: #1d2937;
   --masthead-text: #f7f6f1;
@@ -249,6 +251,7 @@
   --shine: transparent;
   --glow: transparent;
   --sparkle: transparent;
+  --sparkle-edge: transparent;
 
   --masthead-bg: #000000;
   --masthead-text: #ffffff;
@@ -324,6 +327,7 @@
   --shine: transparent;
   --glow: transparent;
   --sparkle: transparent;
+  --sparkle-edge: transparent;
 
   --masthead-bg: #000000;
   --masthead-text: #ffffff;
@@ -406,6 +410,7 @@
   --shine: #ffffff8c;
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
   --sparkle: #ffffffc7;
+  --sparkle-edge: color-mix(in srgb, var(--accent-yellow) 50%, transparent);
 
   --masthead-bg: #16202a;
   --masthead-text: #f7f6f1;
@@ -480,7 +485,8 @@
   --paper-yellow: #e69f000d;
   --shine: #ffffff14;
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
-  --sparkle: #f7dc8a40;
+  --sparkle: #ffffff33;
+  --sparkle-edge: transparent;
 
   --masthead-bg: #1d2937;
   --masthead-text: #f7f6f1;
@@ -560,7 +566,8 @@
   --paper-yellow: #ad89001f;
   --shine: #fbf3db8c;
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
-  --sparkle: #fffaebc7;
+  --sparkle: #ffffffc7;
+  --sparkle-edge: color-mix(in srgb, var(--accent-yellow) 50%, transparent);
 
   --masthead-bg: #2c3d43;
   --masthead-text: #fbf3db;
@@ -638,7 +645,8 @@
   --paper-yellow: #dbb32d0a;
   --shine: #ece3cc14;
   --glow: color-mix(in srgb, var(--accent-yellow) 30%, transparent);
-  --sparkle: #f7dc8a40;
+  --sparkle: #ffffff33;
+  --sparkle-edge: transparent;
 
   --masthead-bg: #2b261e;
   --masthead-text: #ece3cc;

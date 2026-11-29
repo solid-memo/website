@@ -1391,14 +1391,14 @@ describe("completed deck rows", () => {
   });
 
   it("hides the stars until the row is seen", () => {
-    document.body.innerHTML = `<span class="row-flair"><span class="row-star top"></span></span>`;
+    document.body.innerHTML = `<span class="row-flair"><span class="row-star small"></span></span>`;
     expect(getComputedStyle(document.querySelector(".row-star")!).visibility).toBe("hidden");
   });
 
-  it("sizes a small star to the room the large star leaves, so on a narrow row the stars shrink rather than overlap", () => {
+  it("places a small star at its own height and sizes it to the room the large star leaves, so on a narrow row the stars shrink rather than overlap", () => {
     // The test DOM keeps no min() of a sum as a value, so the stylesheet is read as written.
     expect(read("style.css")).toContain(
-      ".row-star.top,\n.row-star.bottom {\n  inset-inline-start: calc(var(--x) * (100% - var(--reserve)));\n  width: min(var(--size), (100% - var(--reserve)) * var(--fit));",
+      ".row-star.small {\n  inset-inline-start: calc(var(--x) * (100% - var(--reserve)));\n  top: var(--y);\n  width: min(var(--size), (100% - var(--reserve)) * var(--fit));",
     );
   });
 

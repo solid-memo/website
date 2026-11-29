@@ -42,22 +42,19 @@ describe("RowFlair", () => {
     const { container } = render(<RowFlair completion="deck" variant={0} />);
     expect(flair(container)).toHaveAttribute("aria-hidden", "true");
     expect(flair(container)).toHaveClass("seen");
-    // One large star, and five small ones taking turns on the top and bottom lines, left to right.
+    // One large star, and seven small ones, left to right, each at its own height.
     expect(container.querySelectorAll(".row-star.big")).toHaveLength(1);
-    const small = [...container.querySelectorAll(".row-star:not(.big)")];
-    expect(small.map((star) => star.classList[1])).toEqual([
-      "top",
-      "bottom",
-      "top",
-      "bottom",
-      "top",
-    ]);
+    const small = [...container.querySelectorAll(".row-star.small")];
+    expect(small).toHaveLength(7);
     expect(small[0]!.getAttribute("style")).toMatch(
-      /^--x: 0\.05; --size: 1\.5rem; --tilt: -12deg; --delay: 0\.15s;?$/,
+      /^--x: 0\.04; --y: 30%; --size: 1\.1rem; --tilt: -12deg; --delay: 0\.15s;?$/,
     );
-    expect(small[4]!.getAttribute("style")).toMatch(/--delay: 0\.47s/);
+    expect(small[1]!.getAttribute("style")).toMatch(/--y: 74%/);
+    expect(small[6]!.getAttribute("style")).toMatch(/--delay: 0\.63s/);
     // The room the large star takes: its distance from the row's end, and its width with its corners.
-    expect(flair(container).getAttribute("style")).toMatch(/^--reserve: 10\.25rem; --fit: 0\.2;?$/);
+    expect(flair(container).getAttribute("style")).toMatch(
+      /^--reserve: 10\.25rem; --fit: 0\.12;?$/,
+    );
   });
 
   it("waits to be seen until the row comes into view, then stays seen", () => {

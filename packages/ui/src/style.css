@@ -2234,12 +2234,22 @@ html.drag-active {
   }
 }
 
-/* A five-pointed star, lighter than the gold (--sparkle: none in High
-   contrast, and text over it keeps its ratio, style.test.ts), tilted
-   (--tilt), landing with a bounce after its delay (--delay). */
+/* A five-pointed star, white and lighter than the gold (--sparkle: none
+   in High contrast, and text over it keeps its ratio, style.test.ts),
+   tilted (--tilt), landing with a bounce after its delay (--delay). Its
+   shape is its ::before, so a faint gold edge (--sparkle-edge, light
+   themes only) can outline it and keep it seen on the pale gold. */
 .row-star {
   position: absolute;
   aspect-ratio: 1;
+  filter: drop-shadow(0 0 0.8px var(--sparkle-edge));
+  transform: rotate(var(--tilt));
+}
+
+.row-star::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: var(--sparkle);
   clip-path: polygon(
     50% 4%,
@@ -2253,7 +2263,6 @@ html.drag-active {
     5% 36%,
     37% 33%
   );
-  transform: rotate(var(--tilt));
 }
 
 /* The large star: of its size, its end the given way from the row's
@@ -2266,24 +2275,16 @@ html.drag-active {
 }
 
 /* A small star, a little fainter, in the room the large star leaves
-   (--reserve): at its share along it (--x), on the line near the top or
-   the bottom; at most its size (--size), and no wider than the row's
-   layout allows (--fit), so on a narrow row the stars shrink rather
-   than overlap. */
-.row-star.top,
-.row-star.bottom {
+   (--reserve): at its share along it (--x) and its own way down the row
+   (--y), so the stars lie scattered rather than in rows; at most its
+   size (--size), and no wider than the row's layout allows (--fit), so
+   on a narrow row the stars shrink rather than overlap. */
+.row-star.small {
   inset-inline-start: calc(var(--x) * (100% - var(--reserve)));
+  top: var(--y);
   width: min(var(--size), (100% - var(--reserve)) * var(--fit));
   opacity: 0.8;
   translate: -50% -50%;
-}
-
-.row-star.top {
-  top: 22%;
-}
-
-.row-star.bottom {
-  top: 78%;
 }
 
 .row-flair:not(.seen) .row-star {
