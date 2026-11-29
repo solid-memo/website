@@ -174,7 +174,7 @@ test("a later study day @review", async ({ app, account, otherApp, runId }) => {
   );
 
   await app.step(
-    "09 · Study the deck's other two cards, both Good",
+    "09 · Study the deck's other two cards, both Good: the day is done, and celebrated",
     async () => {
       await app.decks.study(deck);
       await app.study.expectPosition(1, 2);
@@ -184,8 +184,9 @@ test("a later study day @review", async ({ app, account, otherApp, runId }) => {
       await app.study.endSession();
       await app.decks.expectDoneForToday(deck);
       await app.decks.expectAnsweredToday(cards);
+      await app.decks.expectDayDone({ celebrated: true });
     },
-    { screen: "decks" },
+    { screen: "decks.day-done" },
   );
 
   await app.step(
@@ -292,12 +293,15 @@ test("a later study day @review", async ({ app, account, otherApp, runId }) => {
   );
 
   await app.step(
-    "12 · Reload: the deck list's counts still agree, no cram among today's answers",
+    "12 · Reload: the deck list's counts still agree, no cram among today's answers, and no celebration again",
     async () => {
       await app.chrome.breadcrumb("breadcrumbs.decks");
+      // Back from elsewhere, with no session just ended: done, not celebrated.
+      await app.decks.expectDayDone({ celebrated: false });
       await app.chrome.reload();
       await app.decks.expectDoneForToday(deck);
       await app.decks.expectAnsweredToday(cards);
+      await app.decks.expectDayDone({ celebrated: false });
     },
     { screen: "decks" },
   );

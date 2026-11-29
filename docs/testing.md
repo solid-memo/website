@@ -517,8 +517,9 @@ Further journeys go through:
   resumed
   ([pause-deck.journey.ts](../e2e/journeys/journeys/pause-deck.journey.ts));
 - coming back on the next study day to review a deck, forgetting some
-  cards, and reading recall, lapses and the hardest cards in the
-  statistics, with no leech to cram yet. A leech takes more study days
+  cards, and finishing the day, which the deck list celebrates once,
+  right after the session that did it. Then reading recall, lapses and
+  the hardest cards in the statistics, with no leech to cram yet. A leech takes more study days
   than a journey's time zones hold. So the journey then writes forgotten
   reviews of two cards on days two months back into the answer log, as
   the app would have logged them. Both are leeches, crammed together

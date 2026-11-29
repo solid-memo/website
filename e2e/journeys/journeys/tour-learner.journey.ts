@@ -180,16 +180,20 @@ test("the learner screens in every palette and theme @tour-learner", async ({
     });
 
     await app.step(
-      "16 · Answer every card, end the session and read the statistics",
+      "16 · Answer every card and end the session: the day is done, and celebrated",
       async () => {
         await app.study.grade("good");
         await app.study.studyAll({ grade: "good" });
         await app.study.endSession();
         await app.decks.expectDoneForToday(deckA);
-        await app.statistics.open();
+        await app.decks.expectDayDone({ celebrated: true });
       },
-      { screen: "statistics" },
+      { screen: "decks.day-done" },
     );
+
+    await app.step("16b · Read the statistics", () => app.statistics.open(), {
+      screen: "statistics",
+    });
 
     await app.step("17 · The deck's own statistics", () => app.statistics.openForDeck(deckA), {
       screen: "statistics.deck",

@@ -305,6 +305,31 @@ export class DeckList extends Screen {
   }
 
   /**
+   * Nothing is left to study today: the today strip says the day is done
+   * and turns gold. Just after a session that finished it (`celebrated`),
+   * it celebrates it too, with a burst of stars from its flame; on any
+   * later visit, such as after a reload, it doesn't. The celebration is
+   * decoration, hidden from screen readers, so it is found by its class.
+   */
+  async expectDayDone({ celebrated }: { celebrated: boolean }): Promise<void> {
+    await this.intent(`Check that the day is done${celebrated ? ", celebrated" : ""}`, async () => {
+      const strip = this.page.getByRole("complementary", {
+        name: this.t("today.heading"),
+        exact: true,
+      });
+      await expect(strip).toContainText(this.t("today.allDone"));
+      await expect(strip).toHaveClass(/(^| )all-done( |$)/);
+      if (celebrated) {
+        await expect(strip).toHaveClass(/(^| )just-done( |$)/);
+        await expect(strip.locator(".today-burst")).toHaveAttribute("aria-hidden", "true");
+      } else {
+        await expect(strip).not.toHaveClass(/(^| )just-done( |$)/);
+        await expect(strip.locator(".today-burst")).toHaveCount(0);
+      }
+    });
+  }
+
+  /**
    * Before the day's first answer, the word of welcome back in the today
    * strip's place: the streak of `streak` days kept through yesterday,
    * the note `note`, and `left` cards left to study today.
