@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.5](https://github.com/solid-memo/website/compare/v8.6.4...v8.6.5) (2026-11-29)
+
+### Fixes
+
+* **solid:** keep other apps' statements when removing one card or state ([a01fa95](https://github.com/solid-memo/website/commit/a01fa958d58a572349087a09b755e555c28b8b62))
+
 ## [8.6.4](https://github.com/solid-memo/website/compare/v8.6.3...v8.6.4) (2026-11-29)
 
 ### Fixes
