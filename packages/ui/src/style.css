@@ -5275,13 +5275,14 @@ p[role="status"]:not(.loading) {
   margin-bottom: 0.5rem;
 }
 
-/* A column a week sharing the full width, each day a square cell; the
-   gap narrows on small screens so a year of weeks still fits. */
+/* A column a week sharing the full width, each day a square cell a
+   pixel apart, without an edge: the empty days are a faint tint, so the
+   green days carry the grid. */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(var(--weeks, 52), minmax(0, 1fr));
   grid-template-rows: repeat(7, auto);
-  gap: clamp(1px, 0.35vw, 3px);
+  gap: 1px;
   padding-bottom: 2px;
 }
 
@@ -5295,26 +5296,21 @@ p[role="status"]:not(.loading) {
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--surface-sunken);
-  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .calendar-day.level-1 {
   background: var(--series-1);
-  box-shadow: none;
 }
 .calendar-day.level-2 {
   background: var(--series-2);
-  box-shadow: none;
 }
 .calendar-day.level-3 {
   background: var(--series-3);
-  box-shadow: none;
 }
 .calendar-day.level-4 {
   background: var(--series-4);
-  box-shadow: none;
 }
 .calendar-day.pointed {
   outline: 2px solid var(--text);

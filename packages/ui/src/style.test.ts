@@ -869,6 +869,14 @@ describe("charts", () => {
     expect(drawn(html, "background")).toBe(role);
   });
 
+  it("sets the calendar's days a pixel apart, the empty ones without an edge", () => {
+    document.body.innerHTML = `<div class="calendar-grid"><span class="calendar-day level-0"></span></div>`;
+    expect(lastMatching(document.querySelector(".calendar-grid")!, "gap")).toBe("1px");
+    const day = document.querySelector(".calendar-day")!;
+    expect(lastMatching(day, "background")).toBe("var(--surface-sunken)");
+    expect(lastMatching(day, "box-shadow")).toBeUndefined();
+  });
+
   it("strokes the young cards' line in a step of the green", () => {
     document.body.innerHTML = `<svg class="line-chart"><path class="line-young"></path></svg>`;
     expect(lastMatching(document.querySelector(".line-young")!, "stroke")).toBe("var(--series-1)");
