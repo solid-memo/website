@@ -4,7 +4,7 @@
 
 import { test } from "../fixtures.ts";
 import { logInToInstance } from "../flows/logIn.ts";
-import { olderMetaOf } from "../flows/podDocuments.ts";
+import { olderMetaOf, writeEarlierLapses } from "../flows/podDocuments.ts";
 import { zonesAcrossTheDayTurn } from "../harness/timezone.ts";
 
 /**
@@ -20,7 +20,9 @@ import { zonesAcrossTheDayTurn } from "../harness/timezone.ts";
  * It takes the shortest way to each screen in the state the journeys
  * leave it in: a guest's study moved into a new instance, as the guest
  * journey moves it, a move cut off first; the guest's deck given two
- * cards and studied; and the next study day, for the welcome back, on a
+ * cards and studied, then both made leeches by forgotten reviews of
+ * earlier days written to the answer log, for the cram; and the next
+ * study day, for the welcome back, on a
  * second device in a time zone past the study day's turn at 4 a.m.,
  * where it is the same moment (the Solid server checks each request's
  * clock). The second instance's record is then written as an older
@@ -178,16 +180,20 @@ test("the learner screens in every palette and theme @tour-learner", async ({
     });
 
     await app.step(
-      "16 · Answer every card, end the session and read the statistics",
+      "16 · Answer every card and end the session: the day is done, and celebrated",
       async () => {
         await app.study.grade("good");
         await app.study.studyAll({ grade: "good" });
         await app.study.endSession();
         await app.decks.expectDoneForToday(deckA);
-        await app.statistics.open();
+        await app.decks.expectDayDone({ celebrated: true });
       },
-      { screen: "statistics" },
+      { screen: "decks.day-done" },
     );
+
+    await app.step("16b · Read the statistics", () => app.statistics.open(), {
+      screen: "statistics",
+    });
 
     await app.step("17 · The deck's own statistics", () => app.statistics.openForDeck(deckA), {
       screen: "statistics.deck",
@@ -217,6 +223,17 @@ test("the learner screens in every palette and theme @tour-learner", async ({
         await app.validation.expectAllConform();
       },
       { screen: "validation" },
+    );
+
+    await app.step(
+      "19b · The two cards forgotten on four earlier days: cram the leeches",
+      async () => {
+        await writeEarlierLapses(otherApp, location, fronts);
+        await app.chrome.reload();
+        await app.statistics.open();
+        await app.statistics.cramLeeches(fronts.length, deckA);
+      },
+      { screen: "cram" },
     );
 
     const morning = await newDevice({ timezoneId: zones.after });

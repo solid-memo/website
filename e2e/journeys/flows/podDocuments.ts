@@ -215,3 +215,89 @@ export async function nameAccessControl(
   });
   return named;
 }
+
+/** What reads the pod's documents as N-Triples and lists its containers: the other app (harness/otherApp.ts). */
+export interface Reader {
+  triples(url: string): Promise<string[] | null>;
+  contents(container: string): Promise<string[]>;
+}
+
+/**
+ * The month two before this one, `YYYY-MM`, by UTC: no study day the
+ * journey has, in any time zone, is in it, so the app has no answer log
+ * document of it, and it is well within the 12 months the leeches are
+ * counted over (docs/srs.md, Cramming the leeches).
+ */
+function earlierMonth(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1))
+    .toISOString()
+    .slice(0, 7);
+}
+
+/**
+ * Makes leeches of the cards whose fronts (in English) are `fronts`, in
+ * the instance at `instance`: writes, as `writer`, an answer log document
+ * of a month two back (earlierMonth) with `lapses` forgotten reviews of
+ * each, on that many study days, every other one, so they make no
+ * streak, each graded 1 after an interval of a day. A leech is a card
+ * forgotten 4 times or more in its reviews (LEECH_LAPSES), which a
+ * journey's few hours of time zones can't give; this writes the reviews
+ * of earlier days, as the app would have logged them
+ * (docs/data-model.md, The answer log). Each card must have been answered
+ * already, so the log names it, its deck and the direction it is studied
+ * in. Their answer log document, with the answers it holds.
+ */
+export async function writeEarlierLapses(
+  writer: Writer & Reader,
+  instance: string,
+  fronts: readonly string[],
+  lapses = 4,
+): Promise<{ document: string; answers: number }> {
+  const history = `${instance}history/`;
+  const logged = (
+    await Promise.all((await writer.contents(history)).map((month) => writer.triples(month)))
+  ).flatMap((lines) => lines ?? []);
+  const answered = (predicate: string) =>
+    new Map(
+      logged
+        .filter((line) => line.includes(` <${SM}${predicate}> `))
+        .map((line) => [line.slice(1, line.indexOf(">")), line.split(" ")[2]!] as const),
+    );
+  const cardOf = answered("answeredCard");
+  const deckOf = answered("answeredDeck");
+  const directionOf = answered("answeredDirection");
+  const cardDocuments = [
+    ...new Set([...cardOf.values()].map((card) => card.slice(1, card.indexOf("#")))),
+  ];
+  const cardLines = (
+    await Promise.all(cardDocuments.map((document) => writer.triples(document)))
+  ).flatMap((lines) => lines ?? []);
+  const month = earlierMonth();
+  const document = `${history}${month}.ttl`;
+  const answers = fronts.flatMap((front, at) => {
+    // The front as a literal, in whatever language it is tagged with, or none.
+    const said = ` <${SM}front> ${JSON.stringify(front)}`;
+    const line = cardLines.find((one) => one.includes(`${said}@`) || one.endsWith(`${said} .`));
+    if (line === undefined) throw new Error(`No card has the front ${front}.`);
+    const card = line.slice(0, line.indexOf(">") + 1);
+    const answer = [...cardOf].find(([, of]) => of === card)?.[0];
+    if (answer === undefined) throw new Error(`The answer log names no answer to ${front}.`);
+    const deck = deckOf.get(answer);
+    const direction = directionOf.get(answer);
+    return Array.from({ length: lapses }, (_, lapse) => {
+      const day = `${month}-${String(10 + 2 * lapse).padStart(2, "0")}`;
+      return `<#answer-earlier-${at}-${lapse}> a sm:Answer ;
+  sm:answeredDeck ${deck} ;
+  sm:answeredCard ${card} ;
+  sm:answeredDirection ${direction} ;
+  sm:grade 1 ;
+  sm:answeredAt "${day}T12:00:00.000Z"^^xsd:dateTime ;
+  sm:answeredOn "${day}" ;
+  sm:priorIntervalDays 1 ;
+  sm:nextIntervalDays 1 .`;
+    });
+  });
+  await writer.put(document, `${PREFIXES}\n${answers.join("\n\n")}\n`, "text/turtle");
+  return { document, answers: answers.length };
+}

@@ -458,8 +458,8 @@ in Firefox, WebKit and on a phone ([below](#browsers)). The app is
 built with `npx turbo run build --filter=@solid-memo/web` and served by
 `vite preview` at `http://127.0.0.1:4173/`, the [Studio](studio.md) at
 `#/studio`. The journeys log in with a WebID at a real identity
-provider, set preferences, make, study and group decks, and import from
-the library. A newcomer starts the library's newcomers' course from an empty deck
+provider, set preferences, make, study and group decks, page through a
+library deck's cards and open one, and import from the library. A newcomer starts the library's newcomers' course from an empty deck
 list through its first chapter and final review. A user describes a
 deck in two languages, validates the instance and logs out. In the
 Studio, a user manages an instance's decks and release drafts, and
@@ -517,9 +517,13 @@ Further journeys go through:
   resumed
   ([pause-deck.journey.ts](../e2e/journeys/journeys/pause-deck.journey.ts));
 - coming back on the next study day to review a deck, forgetting some
-  cards, and reading recall, lapses and the hardest cards in the
-  statistics, with no leech to cram yet. Unit tests cover cramming: a
-  leech takes more study days than a journey's time zones hold;
+  cards, and finishing the day, which the deck list celebrates once,
+  right after the session that did it. Then reading recall, lapses and
+  the hardest cards in the statistics, with no leech to cram yet. A leech takes more study days
+  than a journey's time zones hold. So the journey then writes forgotten
+  reviews of two cards on days two months back into the answer log, as
+  the app would have logged them. Both are leeches, crammed together
+  from the statistics and again, and the cram records nothing;
 - a second instance in another folder: switching between the two,
   reloading, and taking one off the list and attaching it again by its
   address. Deleting one whose folder another app also writes to keeps
@@ -552,6 +556,15 @@ Further journeys go through:
   longer name it, its answers stay in the answer log, and a reload finds
   it so
   ([card-removal.journey.ts](../e2e/journeys/journeys/card-removal.journey.ts));
+- the app in its languages
+  ([languages.journey.ts](../e2e/journeys/journeys/languages.journey.ts)):
+  a browser that prefers Swedish opens the landing page in Swedish.
+  Korean, chosen from the language list, holds through the login and a
+  reload, and a deck is made and studied in it. German, chosen in
+  Preferences, switches the screen at once, and the Studio opens in it.
+  French, its messages out of reach, is said to be unavailable, and the
+  app stays in German. The unit tests fetch every language before they
+  run, so this is where the built app fetches its language chunks;
 - two tabs and two devices writing to one pod at once
   ([concurrent-writes.journey.ts](../e2e/journeys/journeys/concurrent-writes.journey.ts)).
   A guest who answers in one tab while the other moves the study into

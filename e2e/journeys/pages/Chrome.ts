@@ -4,6 +4,7 @@
 
 import { expect, type Locator } from "@playwright/test";
 import { escapeRegExp, type Locale } from "../harness/strings.ts";
+import { APP_LANGUAGES } from "./languages.ts";
 import { Screen } from "./Screen.ts";
 
 /** The themes the app shows (docs/theme.md). */
@@ -228,18 +229,38 @@ export class Chrome extends Screen {
    * the list's own name ("Language", "Språk") with it.
    */
   async switchLanguage(locale: Locale): Promise<void> {
-    const name = {
-      en: "English",
-      sv: "Svenska",
-      ko: "한국어",
-      de: "Deutsch",
-      es: "Español",
-      fr: "Français",
-    }[locale];
+    const name = APP_LANGUAGES[locale];
     await this.intent(`Switch the language to ${name}`, async () => {
       await this.languageSelector.selectOption({ label: name });
       this.app.locale = locale;
-      await expect(this.languageSelector).toHaveValue(locale);
+      await this.expectLanguage(locale);
+    });
+  }
+
+  /**
+   * The app speaks `locale`: the page says so (`<html lang>`, which the
+   * stylesheet and screen readers follow) and the language list above the
+   * masthead shows it chosen.
+   */
+  async expectLanguage(locale: Locale): Promise<void> {
+    await expect(this.page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(this.languageSelector).toHaveValue(locale);
+  }
+
+  /**
+   * Chooses a language whose messages can't be fetched, as when offline:
+   * the list says it could not be loaded, and the app stays in the
+   * language it speaks, chosen in the list again.
+   */
+  async switchLanguageUnavailable(locale: Locale): Promise<void> {
+    const name = APP_LANGUAGES[locale];
+    await this.intent(`Switch the language to ${name}, which can't be loaded`, async () => {
+      const spoken = this.app.locale;
+      await this.languageSelector.selectOption({ label: name });
+      await expect(this.page.getByRole("banner").getByRole("alert")).toHaveText(
+        this.t("language.unavailable", { language: name }),
+      );
+      await this.expectLanguage(spoken);
     });
   }
 

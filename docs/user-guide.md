@@ -556,6 +556,7 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Studying | full-learner | 06, 13 |
 | Grouping decks | full-learner | 09–11 |
 | Statistics, and a card's history | full-learner | 15–15b |
+| Paging through a library deck's cards and opening one, before importing it | full-learner | 15c–15d |
 | Previewing and importing a library deck | full-learner | 16–17 |
 | Narrowing the deck library to the cards' language | [library-languages.journey.ts](../e2e/journeys/journeys/library-languages.journey.ts) | 02–04 |
 | Describing a deck in two languages, and switching language | full-learner | 18–20b |
@@ -572,6 +573,7 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Writing a course in the Studio, trying it and publishing it | studio-course.journey.ts, first journey | 05–11 |
 | Trying the app as a guest, and moving the study into a pod | [guest.journey.ts](../e2e/journeys/journeys/guest.journey.ts) | 02–11 |
 | A library deck's link, opened in another browser as a guest | [try-link.journey.ts](../e2e/journeys/journeys/try-link.journey.ts) | 02–05 |
+| A release's link, opened where you already study: Add from a link in your instance | try-link | 06 |
 | A release's link copied in the Studio, opened in another browser as a guest | studio-course.journey.ts, first journey | 12–14 |
 | A screen that breaks: "Something went wrong", its details and its report | [render-error.journey.ts](../e2e/journeys/journeys/render-error.journey.ts) | 02–06 |
 | Dark, High contrast and Larger, kept in the Pod and found on a second device | [returning-learner.journey.ts](../e2e/journeys/journeys/returning-learner.journey.ts) | 03–05, 08–11 |
@@ -582,11 +584,14 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Switching to FSRS-6 from the invitation, then reviewing with it | [later-day.journey.ts](../e2e/journeys/journeys/later-day.journey.ts) | 03, 06–09 |
 | A later study day, forgotten cards and the hardest cards, with no leech | later-day | 07–12 |
 | Welcomed back with the streak before the day's first answer | later-day | 07 |
+| The day's study done, celebrated right after the session that finished it, and not again | later-day | 09, 12 |
+| Cramming the leeches of every deck together, which records nothing | later-day | 11b–11c |
 | Updating a library deck to its new release, keeping progress | [library-upgrade.journey.ts](../e2e/journeys/journeys/library-upgrade.journey.ts) | 04–10 |
 | Undoing an answer, and resetting today's study | [reset-day.journey.ts](../e2e/journeys/journeys/reset-day.journey.ts) | 07–12 |
 | Reloading in the middle of a study session | [study-reload.journey.ts](../e2e/journeys/journeys/study-reload.journey.ts) | 05–10 |
 | Removing a card, in Solid Memo and the Studio, and undoing a delete | [card-removal.journey.ts](../e2e/journeys/journeys/card-removal.journey.ts) | 04–12 |
 | Studying in two tabs and on two devices at once, and editing cards in both apps | [concurrent-writes.journey.ts](../e2e/journeys/journeys/concurrent-writes.journey.ts) | 04–24 |
+| The app in Swedish, Korean and German: from the browser, the language list and Preferences, through a login, a reload and the Studio, and a language that can't be loaded | [languages.journey.ts](../e2e/journeys/journeys/languages.journey.ts) | 01–08 |
 | Logging out in one tab, and the other tab logged out too | [two-tabs.journey.ts](../e2e/journeys/journeys/two-tabs.journey.ts) | 03–05 |
 | Pausing a deck until a day and until resumed, kept in the Pod and shown in the Studio, and resuming it | [pause-deck.journey.ts](../e2e/journeys/journeys/pause-deck.journey.ts) | 04–09 |
 | A deck added by link whose pictures are on other servers, shown only once you choose | [linked-deck-pictures.journey.ts](../e2e/journeys/journeys/linked-deck-pictures.journey.ts) | 02–05 |

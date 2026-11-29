@@ -73,6 +73,27 @@ export class ImportUrl extends Screen {
     });
   }
 
+  /**
+   * Opens a link to a release (`#/try?url=`) where the learner already
+   * studies, in one instance: no guest's study started, but this screen
+   * in that instance, the release shown, a deck. The link is replaced, so
+   * Back goes to where the learner was and Forward to this screen again,
+   * never to the link, which would go on to it once more.
+   */
+  async followLinkToDeck(link: string, url: string, title: string): Promise<void> {
+    await this.intent(`Follow the link to ${title}`, async () => {
+      const from = this.page.url();
+      await this.page.goto(link);
+      await this.expectShown(url, title, "kindDeck");
+      await expect(this.page).toHaveURL(/#\/import-url\?/);
+      await this.app.chrome.expectBreadcrumbHere("breadcrumbs.importUrl");
+      await this.page.goBack();
+      await expect(this.page).toHaveURL(from);
+      await this.page.goForward();
+      await this.expectShown(url, title, "kindDeck");
+    });
+  }
+
   private async show(url: string, title: string, kind: "kindCourse" | "kindDeck"): Promise<void> {
     await this.page.getByRole("textbox", { name: this.t("importUrl.label") }).fill(url);
     await this.page.getByRole("button", { name: this.t("importUrl.show"), exact: true }).click();
