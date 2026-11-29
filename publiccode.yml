@@ -12,8 +12,8 @@ publiccodeYmlVersion: "0"
 name: Solid Memo
 url: https://github.com/solid-memo/website
 landingURL: https://solid-memo.com/
-softwareVersion: 8.6.2
-releaseDate: "2026-11-28"
+softwareVersion: 8.6.3
+releaseDate: "2026-11-29"
 
 platforms:
   - web

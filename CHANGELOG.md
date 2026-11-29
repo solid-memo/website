@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.6.3](https://github.com/solid-memo/website/compare/v8.6.2...v8.6.3) (2026-11-29)
+
+### Fixes
+
+* **pod:** read every deck document as no one unless it is the instance's ([3f0d0c0](https://github.com/solid-memo/website/commit/3f0d0c0e03b943f54ed58ab6ccbc95fcb128c9c6))
+
 ## [8.6.2](https://github.com/solid-memo/website/compare/v8.6.1...v8.6.2) (2026-11-28)
 
 ### Fixes
