@@ -24,7 +24,7 @@ import {
   ownsDocument,
   reviewsContainerOf,
 } from "@solid-memo/domain/instanceLayout";
-import { isDeckInPlace } from "@solid-memo/domain/deckAddress";
+import { isDeckInPlace, isInstancesDocument } from "@solid-memo/domain/deckAddress";
 import {
   draftContainerOf,
   isDraftShaped,
@@ -336,6 +336,40 @@ export function createDeckDocumentGuard(
     return ensureTrailingSlash(instanceUrlOfDeck(canonicalUrlOf(documentUrlOf(deck.url))!));
   }
 
+  /**
+   * Whether the deck's document at `url` is read as no one
+   * (docs/data-model.md, "Where an instance's documents are"): it is not the
+   * instance's (isInstancesDocument) for the signed-in user, whose
+   * storages are asked only when the address alone does not say. With
+   * their storages not found, or a deck that cannot be used
+   * (isDeckInPlace), it is. The guard's own reads of where a document
+   * stands (unclaimedAsRead, readToRemove) are made as the user, as
+   * they must be to find it: they take from it only whether it says it
+   * is the deck's.
+   */
+  async function readsAsNoOne(deck: DeckPlace, url: string): Promise<boolean> {
+    if (!isDeckInPlace(deck)) return true;
+    const instance = instanceOf(deck);
+    if (isInstancesDocument(instance, url, [])) return false;
+    const storages = await userStorages().catch(() => []);
+    return !isInstancesDocument(instance, url, storages);
+  }
+
+  /** The refusal assertWritableDocuments gives, if any, of a write that reads the deck's documents at `urls`. */
+  async function assertWritableDocuments(deck: DeckPlace, urls: readonly string[]): Promise<void> {
+    const instance = instanceOf(deck);
+    // The storages are asked only when the address alone does not say (isInstancesDocument).
+    const asked = urls.filter((url) => !isInstancesDocument(instance, url, []));
+    if (asked.length === 0) return;
+    const storages = await userStorages().catch(() => {
+      throw new AppError("cannotCheck", { url: asked[0]!, status: 0 });
+    });
+    const usersOther = (url: string) =>
+      storages.some((storage) => isDocumentIn(url, storage)) &&
+      !isInstancesDocument(instance, url, storages);
+    if (asked.some(usersOther)) throw new AppError("deckDocumentUnclaimed", { deck: deck.title });
+  }
+
   /** Where the document at `url` stands for the deck, given what is there (null: no document). */
   function standing(
     deck: DeckPlace,
@@ -552,6 +586,31 @@ export function createDeckDocumentGuard(
     /** Refuse a deck that cannot be used (isDeckInPlace): deckGone, before anything is read or sent. */
     assertUsable(deck: DeckPlace): void {
       instanceOf(deck);
+    },
+
+    readsAsNoOne,
+
+    /**
+     * Refuse (deckDocumentUnclaimed), before anything is read or sent, a
+     * write that reads the deck's documents at `urls` first, while one of
+     * them is in one of the user's storages but is not the instance's
+     * (isInstancesDocument): such a document is read as no one
+     * (readsAsNoOne), never as the user to be written, and the write
+     * would be refused anyway (writable). Storages that cannot be found
+     * refuse it as cannotCheck, so that the write may be tried again.
+     */
+    assertWritableDocuments,
+
+    /**
+     * Refuse (assertWritableDocuments), before anything is read or sent, a
+     * write of the deck's study (its review states, and so its answers)
+     * while its cards or its reviews document is in one of the user's
+     * storages but is not the instance's: those are read as no one, and
+     * what the user studies of a document of their own is not written
+     * into an instance that may be someone else's.
+     */
+    assertStudyWritable(deck: DeckPlace): Promise<void> {
+      return assertWritableDocuments(deck, [deck.cardsDocumentUrl, deck.reviewsDocumentUrl]);
     },
 
     standing,

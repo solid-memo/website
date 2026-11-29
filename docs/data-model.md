@@ -680,7 +680,7 @@ No document Solid Memo names has any.
   only in the instance's folder.
 
   Anywhere else the app never states it on its own: the document is
-  **unclaimed**. The deck is read and
+  **unclaimed**. The deck is read, as the place rule below says, and
   studied, but each answer, edit or removal that would touch the
   document is refused with `deckDocumentUnclaimed` before anything is
   sent, and removing the deck removes only its entry. The [instance
@@ -780,10 +780,27 @@ No document Solid Memo names has any.
   user only by the same place rule, and from it read as no one
   otherwise. So is a release a draft follows (`dcat:prev`), which the
   draft is checked against and whose earlier versions it publishes
-  again. So is a draft made from a deck, from the deck's cards,
-  and so are the deck list's counts and the format update's plan, from
-  a deck's cards and reviews documents. The [digest](#the-digest)
-  keeps nothing of a deck unless both are the instance's.
+  again. So is a draft made from a deck, from the deck's cards.
+  **Every read of a deck's cards or reviews document** follows the same
+  rule, whichever screen asks: study and its counts, the card lists,
+  pauses, statistics, a library upgrade's plan and the format update.
+  The adapters apply it to each read (`isInstancesDocument` in
+  `deckAddress.ts`, `readsAsNoOne` in `deckPlace.ts`), so no caller
+  can read such a document as the user. Some changes read a deck's
+  document before they write it, such as an edit of a card or an
+  answer. Each is refused (`deckDocumentUnclaimed`) before that read
+  while the document is in one of the user's storages but isn't the
+  instance's (`assertWritableDocuments`): its write would be refused
+  anyway.
+  A deck whose cards or reviews document is one of those can't be
+  studied there. An answer, and any other change to its review states,
+  is refused before anything is read or sent. So nothing the user
+  studies of their own document goes into another's instance. Only
+  the checks of where a deck's document stands, in the data check and
+  a deck's removal, still read it as the user: they take from it only
+  whether it says it's the deck's.
+  The [digest](#the-digest) keeps nothing of a deck unless both are
+  the instance's.
 
 ## Decks and cards
 
@@ -1971,9 +1988,8 @@ sequenceDiagram
   document's check receipt. An instance attached from another's pod may
   name the user's own documents as a deck's: the deck list's counts of
   such a deck come from its documents read as no one, and go into no
-  digest. The study statistics read a deck's documents as the user, and
-  the same rule, applied where a schedule is kept, leaves what they
-  learn of such a deck out of the digest. An instance in a folder of
+  digest. So do the study statistics, and every other read of such a
+  deck's documents. An instance in a folder of
   the user's own storage that's shared with write access to someone
   else keeps the documents there in a digest that person can read too,
   as it keeps the instance's other documents.

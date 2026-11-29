@@ -33,9 +33,10 @@ const DOS = { front: { "": "dos" }, back: { "": "two" } };
  * address is resolved as a browser's fetch resolves it before the
  * request leaves (dot segments, `%2e%2e` too, removed), and every write
  * is recorded where it really went, with the version it was made on
- * (If-Match), if any.
+ * (If-Match), if any. `userStorages`, the user's storages, as the app gives
+ * them (none by default).
  */
-async function pod() {
+async function pod({ userStorages }: { userStorages?: () => Promise<readonly string[]> } = {}) {
   const store = createMemoryResourceStore();
   let etags = 0;
   const local = createLocalPod({ root: ROOT, store, newEtag: () => `"e${++etags}"` });
@@ -65,8 +66,9 @@ async function pod() {
     fetch,
     now: () => new Date("2026-10-19T00:00:00.000Z"),
     randomId: () => `id${++ids}`,
+    userStorages,
   });
-  const reviews = createSolidReviewStateRepository({ fetch });
+  const reviews = createSolidReviewStateRepository({ fetch, userStorages });
   const text = async (url: string) => (await local(url)).text();
   return {
     local,
@@ -950,7 +952,8 @@ describe("a deck's document, as a data check reads it", () => {
 
 describe("a deck's document, as the data checks that share their reads read it", () => {
   it("is read once to list its cards, and to find where it stands for each deck that names it", async () => {
-    const p = await pod();
+    // The server is the user's storage, which holds the instance too: the document is the instance's, read as the user.
+    const p = await pod({ userStorages: async () => [ROOT] });
     const shared = `${ROOT}shared/cards.ttl`;
     await p.put(shared, cardTurtle("c1", "uno"));
     const one = await p.decks.createDeck(BOB, { en: "One" });
@@ -978,7 +981,8 @@ describe("a deck's document, as the data checks that share their reads read it",
   });
 
   it("is read once, and its cards mapped once, for decks naming it in other spellings of its address", async () => {
-    const p = await pod();
+    // The server is the user's storage, which holds the instance too: the document is the instance's, read as the user.
+    const p = await pod({ userStorages: async () => [ROOT] });
     const shared = `${ROOT}shared/cards.ttl`;
     const spellings = [
       shared,
@@ -1017,6 +1021,216 @@ describe("a deck's document, as the data checks that share their reads read it",
     expect(read).toEqual([shared]);
     expect(listed[0]).toMatchObject([{ url: `${shared}#c1` }]);
     for (const cards of listed) expect(cards).toBe(listed[0]);
+  });
+});
+
+describe("who a deck's document is read as, and whether the deck's study is written", () => {
+  const alice = `${ROOT}alice/`;
+  const own = `${alice}memo/`;
+  const theirs = "https://bob.example/memo/";
+  const mine = `${alice}private/cards.ttl`;
+  const at = (instance: string, cards: string, reviews = `${instance}reviews/d.ttl`) => ({
+    url: `${instance}catalog.ttl#d`,
+    title: { en: "Spanish" },
+    cardsDocumentUrl: cards,
+    reviewsDocumentUrl: reviews,
+  });
+  /** A guard whose user has `storages`, asked only when needed; the pod is never asked. */
+  function guardWith(storages: () => Promise<readonly string[]>) {
+    let asked = 0;
+    const fetch = (async () => {
+      throw new Error("Not asked.");
+    }) as typeof globalThis.fetch;
+    const guard = createDeckDocumentGuard(fetch, () => {
+      asked += 1;
+      return storages();
+    });
+    return { guard, asked: () => asked };
+  }
+
+  it("reads a document in the instance as the user, without asking for the user's storages", async () => {
+    const { guard, asked } = guardWith(async () => [alice]);
+    await expect(
+      guard.readsAsNoOne(at(theirs, `${theirs}decks/d.ttl`), `${theirs}decks/d.ttl`),
+    ).resolves.toBe(false);
+    await expect(
+      guard.assertStudyWritable(at(theirs, `${theirs}decks/d.ttl`)),
+    ).resolves.toBeUndefined();
+    expect(asked()).toBe(0);
+  });
+
+  it("reads one elsewhere as the user only in a storage of theirs that holds the instance too", async () => {
+    const { guard } = guardWith(async () => [alice]);
+    await expect(guard.readsAsNoOne(at(own, mine), mine)).resolves.toBe(false);
+    // Named by an instance outside the user's storages, the user's own document is read as no one.
+    await expect(guard.readsAsNoOne(at(theirs, mine), mine)).resolves.toBe(true);
+    const foreign = "https://elsewhere.example/cards.ttl";
+    await expect(guard.readsAsNoOne(at(own, foreign), foreign)).resolves.toBe(true);
+  });
+
+  it("reads as no one when the user's storages cannot be found, and any document of a deck that cannot be used", async () => {
+    const { guard } = guardWith(() => Promise.reject(new Error("No profile.")));
+    await expect(guard.readsAsNoOne(at(own, mine), mine)).resolves.toBe(true);
+    const outOfPlace = { ...at(own, mine), url: `${own}other.ttl#d` };
+    await expect(guardWith(async () => [alice]).guard.readsAsNoOne(outOfPlace, mine)).resolves.toBe(
+      true,
+    );
+  });
+
+  it("refuses to write the study of a deck whose cards are the user's but not the instance's", async () => {
+    const { guard } = guardWith(async () => [alice]);
+    await expect(guard.assertStudyWritable(at(theirs, mine))).rejects.toMatchObject({
+      code: "deckDocumentUnclaimed",
+    });
+    // The user's own instance, and cards on a server of no one's the user knows, are written as before.
+    await expect(guard.assertStudyWritable(at(own, mine))).resolves.toBeUndefined();
+    await expect(
+      guard.assertStudyWritable(at(theirs, "https://elsewhere.example/cards.ttl")),
+    ).resolves.toBeUndefined();
+    // Storages that cannot be found: not shown to be either, so refused for now.
+    const failing = guardWith(() => Promise.reject(new Error("No profile."))).guard;
+    await expect(failing.assertStudyWritable(at(theirs, mine))).rejects.toMatchObject({
+      code: "cannotCheck",
+    });
+  });
+
+  it("reads such a deck's cards and states as no one, and writes none of its states", async () => {
+    const asked: string[] = [];
+    const answer = (who: string) =>
+      (async (input) => {
+        asked.push(`${who} ${String(input)}`);
+        return new Response(cardTurtle("c1", "uno"), {
+          headers: { "Content-Type": "text/turtle", ETag: '"e1"' },
+        });
+      }) as typeof globalThis.fetch;
+    const userStorages = async () => [alice];
+    const deps = { fetch: answer("user"), publicFetch: answer("no one"), userStorages };
+    const decks = createSolidDeckRepository({
+      ...deps,
+      now: () => new Date("2026-10-19T00:00:00.000Z"),
+      randomId: () => "id",
+    });
+    const reviews = createSolidReviewStateRepository(deps);
+    const made = await (await pod()).decks.createDeck(BOB, { en: "Spanish" });
+    const deck = {
+      ...made,
+      url: `${theirs}catalog.ttl#d`,
+      cardsDocumentUrl: mine,
+      reviewsDocumentUrl: `${alice}private/reviews.ttl`,
+    };
+    await decks.listCards(deck);
+    await decks.readCardsSince(deck, undefined);
+    await reviews.listReviewStates(deck);
+    await reviews.readReviewStatesSince(deck, undefined);
+    await reviews.getReviewState(deck, { cardId: "c1", direction: "front-to-back" });
+    expect(asked.filter((one) => one.startsWith("user"))).toEqual([]);
+    expect(asked).toHaveLength(5);
+    await expect(
+      reviews.applyReviewChanges(deck, {
+        save: [],
+        remove: [{ cardId: "c1", direction: "front-to-back" }],
+      }),
+    ).rejects.toMatchObject({ code: "deckDocumentUnclaimed" });
+  });
+
+  /** A deck and state repository whose fetches record who each read is made as, every one a deck's cards. */
+  function recorded() {
+    const asked: string[] = [];
+    const answer = (who: string) =>
+      (async (input) => {
+        asked.push(`${who} ${String(input)}`);
+        return new Response(cardTurtle("c1", "uno"), {
+          headers: { "Content-Type": "text/turtle", ETag: '"e1"' },
+        });
+      }) as typeof globalThis.fetch;
+    const deps = {
+      fetch: answer("user"),
+      publicFetch: answer("no one"),
+      userStorages: async () => [alice],
+    };
+    return {
+      asked,
+      decks: createSolidDeckRepository({
+        ...deps,
+        now: () => new Date("2026-10-19T00:00:00.000Z"),
+        randomId: () => "id",
+      }),
+      reviews: createSolidReviewStateRepository(deps),
+    };
+  }
+
+  /** Changes that change nothing. */
+  const unchanged = { save: [], remove: [] };
+
+  it("refuses every write of such a deck's documents before either is read as the user", async () => {
+    const { asked, decks, reviews } = recorded();
+    const made = await (await pod()).decks.createDeck(BOB, { en: "Spanish" });
+    const refused = { code: "deckDocumentUnclaimed" };
+    const key = { cardId: "c1", direction: "front-to-back" } as const;
+    // Its cards the user's own, or its reviews: either is enough to refuse its study.
+    for (const [cards, states] of [
+      [mine, `${theirs}reviews/d.ttl`],
+      [`${theirs}decks/d.ttl`, `${alice}private/reviews.ttl`],
+    ] as const) {
+      const deck = {
+        ...made,
+        url: `${theirs}catalog.ttl#d`,
+        cardsDocumentUrl: cards,
+        reviewsDocumentUrl: states,
+      };
+      const card = {
+        id: "c1",
+        url: `${cards}#c1`,
+        ...DOS,
+        createdAt: "2026-10-19T00:00:00.000Z",
+        formatVersion: 1,
+      };
+      await expect(reviews.gradeReviewState(deck, key, () => null as never)).rejects.toMatchObject(
+        refused,
+      );
+      await expect(reviews.prepareReviewChanges(deck, unchanged)).rejects.toMatchObject(refused);
+      if (cards !== mine) {
+        await expect(reviews.editReviewStates(deck, () => null)).rejects.toMatchObject(refused);
+        await expect(reviews.writeFsrsStates(deck, () => [])).rejects.toMatchObject(refused);
+        await expect(reviews.upgradeReviewStates(deck)).rejects.toMatchObject(refused);
+        continue;
+      }
+      await expect(decks.addCard(deck, DOS)).rejects.toMatchObject(refused);
+      await expect(decks.updateCard(deck, card, DOS)).rejects.toMatchObject(refused);
+      await expect(decks.upgradeCards(deck)).rejects.toMatchObject(refused);
+      await expect(decks.stateCardLanguages(deck, ["c1"], { front: "es" })).rejects.toMatchObject(
+        refused,
+      );
+      await expect(decks.addCardIfAbsent(deck, card)).rejects.toMatchObject(refused);
+      await expect(decks.prepareCardChanges(deck, unchanged)).rejects.toMatchObject(refused);
+      await expect(decks.removeCard(deck, card)).rejects.toMatchObject(refused);
+    }
+    // The instance's own document may be read as the user; none of the user's own is.
+    expect(asked.filter((one) => one.startsWith(`user ${alice}`))).toEqual([]);
+  });
+
+  it("reads the deck a card or a state is carried from as no one when its document is not its instance's", async () => {
+    const { asked, decks, reviews } = recorded();
+    const made = await (await pod()).decks.createDeck(BOB, { en: "Spanish" });
+    const from = {
+      ...made,
+      url: `${theirs}catalog.ttl#d`,
+      cardsDocumentUrl: mine,
+      reviewsDocumentUrl: `${alice}private/reviews.ttl`,
+    };
+    const into = {
+      ...made,
+      url: `${own}catalog.ttl#d`,
+      cardsDocumentUrl: `${own}decks/d.ttl`,
+      reviewsDocumentUrl: `${own}reviews/d.ttl`,
+    };
+    const carried = { deck: from, ids: {} };
+    await decks.prepareCardChanges(into, unchanged, { carried });
+    await reviews.prepareReviewChanges(into, { ...unchanged, carried });
+    expect(asked.filter((one) => one.includes(`${alice}private/`))).toEqual([
+      `no one ${mine}`,
+      `no one ${from.reviewsDocumentUrl}`,
+    ]);
   });
 });
 

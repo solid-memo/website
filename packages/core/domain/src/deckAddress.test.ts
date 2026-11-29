@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it } from "vitest";
-import { isDeckDocumentAddress, isDeckInPlace } from "./deckAddress";
+import { isDeckDocumentAddress, isDeckInPlace, isInstancesDocument } from "./deckAddress";
 import { GUEST_INSTANCE_URL, GUEST_ORIGIN } from "./guest";
 
 describe("where a deck's documents may be", () => {
@@ -152,5 +152,34 @@ describe("where a deck's documents may be", () => {
     expect(isDeckDocumentAddress("not an address", guestDeck.cardsDocumentUrl)).toBe(false);
     // A document on another server's origin with a user name, which a browser refuses to send.
     expect(isDeckDocumentAddress(ROOT, "https://x@victim.example/alice/a1.ttl")).toBe(false);
+  });
+});
+
+describe("whose a deck's document is, to read it as the user or as no one", () => {
+  const pod = "https://alice.example/";
+  const instance = `${pod}memo/`;
+  const theirs = "https://bob.example/memo/";
+
+  it("is the instance's in the instance, whatever the user's storages", () => {
+    expect(isInstancesDocument(instance, `${instance}decks/d.ttl`, [])).toBe(true);
+    expect(isInstancesDocument(theirs, `${theirs}decks/d.ttl`, [pod])).toBe(true);
+  });
+
+  it("is the instance's elsewhere only in a storage of the user's that holds the instance too", () => {
+    const elsewhere = `${pod}private/cards.ttl`;
+    expect(isInstancesDocument(instance, elsewhere, [pod])).toBe(true);
+    // However the storage is spelled.
+    expect(isInstancesDocument(instance, elsewhere, ["https://ALICE.example:443/"])).toBe(true);
+    expect(isInstancesDocument(instance, elsewhere, [])).toBe(false);
+    // An instance outside the user's storages naming a document of theirs: never its.
+    expect(isInstancesDocument(theirs, elsewhere, [pod])).toBe(false);
+    expect(isInstancesDocument(theirs, elsewhere, [pod, "https://bob.example/"])).toBe(false);
+  });
+
+  it("is the guest's instance's anywhere in the guest's pod, and no other instance's", () => {
+    expect(isInstancesDocument(GUEST_INSTANCE_URL, `${GUEST_ORIGIN}elsewhere/c.ttl`, [])).toBe(
+      true,
+    );
+    expect(isInstancesDocument(GUEST_INSTANCE_URL, `${pod}private/cards.ttl`, [pod])).toBe(false);
   });
 });

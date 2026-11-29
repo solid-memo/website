@@ -291,7 +291,9 @@ export interface DeckRepository {
   /**
    * The deck's cards, read as the instance's data is (in the user's own
    * pod as the user), or with `asNoOne`, as no one: for cards copied
-   * into a place they may not be the user's to share. The array may be
+   * into a place they may not be the user's to share. A cards document
+   * that is not the instance's (isInstancesDocument) is read as no one
+   * whoever asks. The array may be
    * frozen and shared with the other decks that name the cards document
    * (domain/frozen.ts), and its cards with it: never changed in place.
    * With `reads`, the cards document is read as those reads share it.
@@ -546,7 +548,9 @@ export interface ReviewStateRepository {
   /**
    * The deck's review states, read as the instance's data is (in the
    * user's own pod as the user), or with `asNoOne`, as no one: for
-   * states copied into a place they may not be the user's to share.
+   * states copied into a place they may not be the user's to share. A
+   * reviews document that is not the instance's (isInstancesDocument)
+   * is read as no one whoever asks, as each read of it here is.
    * They may be frozen and shared with the other decks that name the
    * reviews document (domain/frozen.ts): never changed in place.
    */
@@ -561,7 +565,10 @@ export interface ReviewStateRepository {
     version: string | undefined,
     options?: { asNoOne?: boolean },
   ): Promise<Since<ReviewStates>>;
-  /** The prompt's states, each null when it has none (an SM-2 one: never reviewed that way). */
+  /**
+   * The prompt's states, each null when it has none (an SM-2 one: never
+   * reviewed that way), read as listReviewStates reads them.
+   */
   getReviewState(deck: Deck, key: ReviewKey): Promise<PromptStates>;
   /**
    * Write the states of one prompt as `grade` makes them of the states
@@ -571,7 +578,10 @@ export interface ReviewStateRepository {
    * changed since (another device's grade), it is read and graded again,
    * once. The SM-2 state is written, and the FSRS-6 one when the grade
    * gives one, in that one edit. The states written, and those they were
-   * made of.
+   * made of. Refused (deckDocumentUnclaimed) before anything is read
+   * or sent, as every write of the deck's states is, while its cards or
+   * its reviews document is in one of the user's storages but is not
+   * the instance's.
    */
   gradeReviewState(
     deck: Deck,

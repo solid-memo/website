@@ -15,7 +15,7 @@ import {
 } from "./deck";
 import { unlikeRelease } from "./deckLanguages";
 import { derivedOnceOf } from "./frozen";
-import { canonicalUrlOf, catalogUrlOf } from "./instanceLayout";
+import { canonicalUrlOf, catalogUrlOf, documentKeyOf } from "./instanceLayout";
 import { PathMap, piecesOf, TextMap } from "./pathKeys";
 import { listedFindings, MARKDOWN_TEXT_LIMIT, type FieldRuleName } from "./release/markdownFields";
 import type { MarkdownFinding } from "./release/problems";
@@ -233,7 +233,11 @@ function withOwnSubjects(
  * rather than searched for, and left as it was when they are the same
  * (withOwnSubjects), so a merge does not pass over the whole catalog. A document
  * `part` does not hold stays as it was; one `report` did not hold (a
- * deck made since it was made) comes at the end.
+ * deck made since it was made) comes at the end. A document `part`
+ * found unclaimed for the deck is not put in: the instance's check
+ * leaves such a document out, as it may be anyone's (a deck's health
+ * still shows it, unread say), and it would hold back every deck that
+ * names it for data that is not theirs.
  */
 export function withDeckReport(
   report: ValidationReport,
@@ -242,13 +246,21 @@ export function withDeckReport(
 ): ValidationReport {
   const own = ownSubjectUrls(deck);
   const catalog = documentUrlOf(deck.url);
+  // Keyed by pieces (TextMap), as the check's own test of them is: an address may be longer than V8 hashes all of.
+  const unclaimed = new TextMap<true>();
+  for (const one of part.unclaimed ?? []) {
+    if (one.deckUrl !== deck.url) continue;
+    for (const url of one.documents) unclaimed.set(documentKeyOf(documentUrlOf(url)), true);
+  }
   // A document the deck names by another spelling takes the place of the one the report has it as.
   const spelled = new Map((report.spellings ?? []).map(({ url, of }) => [url, of]));
   const fresh = new Map(
-    part.documents.map((document) => {
-      const of = spelled.get(document.url);
-      return [of ?? document.url, of === undefined ? document : { ...document, url: of }];
-    }),
+    part.documents
+      .filter((document) => !unclaimed.has(documentKeyOf(documentUrlOf(document.url))))
+      .map((document) => {
+        const of = spelled.get(document.url);
+        return [of ?? document.url, of === undefined ? document : { ...document, url: of }];
+      }),
   );
   const documents = report.documents.map((document) => {
     const update = fresh.get(document.url);

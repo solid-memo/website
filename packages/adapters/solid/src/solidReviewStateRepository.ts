@@ -76,6 +76,7 @@ export function createSolidReviewStateRepository({
     deck: Deck,
     { dataset, subjects }: { dataset: Dataset; subjects: readonly string[] },
   ): Promise<Dataset> {
+    await guard.assertStudyWritable(deck);
     const written = await guard.writable(deck, deck.reviewsDocumentUrl, dataset);
     await checkWrite(written, subjects, "pod");
     return written;
@@ -101,13 +102,14 @@ export function createSolidReviewStateRepository({
       deck,
       every ? { fsrs: fsrs.remove } : { sm2: remove, fsrs: fsrs.remove },
     );
-    // A state copied from another deck starts from what that deck's document says of it.
+    // A state copied from another deck starts from what that deck's document says of it, read as
+    // that deck's documents are (readFetchOf).
     const source =
       carried === undefined
         ? null
         : await getSolidDatasetOrNull(
             carried.deck.reviewsDocumentUrl,
-            carried.asNoOne === true ? publicFetch : fetch,
+            await readFetchOf(carried.deck, carried.asNoOne),
           );
     return withReviewStates(
       without,
@@ -143,6 +145,8 @@ export function createSolidReviewStateRepository({
     { version }: { version?: string } = {},
   ): Promise<() => Promise<void>> {
     const url = deck.reviewsDocumentUrl;
+    // Refused before it is read as the user to be written (guard.assertWritableDocuments).
+    await guard.assertWritableDocuments(deck, [url]);
     const read = await getSolidDatasetOrNull(url, fetch);
     // Changes made from an earlier read go only to the document as it was then: the edit is planned again.
     if (
@@ -169,10 +173,11 @@ export function createSolidReviewStateRepository({
    * same read, If-Match it; read and changed again while the document
    * keeps changing meanwhile (editDocument, ReviewStateRepository).
    */
-  function editReviewStates(
+  async function editReviewStates(
     deck: Deck,
     change: (states: ReviewStates) => ReviewChanges | null,
   ): Promise<ReviewChanges | null> {
+    await guard.assertWritableDocuments(deck, [deck.reviewsDocumentUrl]);
     return editDocument(deck.reviewsDocumentUrl, fetch, async (read) => {
       const changes = change(read === null ? none() : sharedReviewStatesOf(read, deck));
       if (changes === null) return { result: null };
@@ -181,24 +186,41 @@ export function createSolidReviewStateRepository({
     });
   }
 
+  /**
+   * The fetch the deck's reviews document is read with: `publicFetch`,
+   * as no one, when the caller asks (`asNoOne`) or the document is not
+   * the instance's (readsAsNoOne), whoever asks; `fetch` otherwise. A
+   * read made to write the document is refused first instead
+   * (guard.assertWritableDocuments).
+   */
+  async function readFetchOf(deck: Deck, asNoOne = false): Promise<typeof globalThis.fetch> {
+    return asNoOne || (await guard.readsAsNoOne(deck, deck.reviewsDocumentUrl))
+      ? publicFetch
+      : fetch;
+  }
+
   return {
-    async listReviewStates(deck, { asNoOne = false } = {}): Promise<ReviewStates> {
+    async listReviewStates(deck, { asNoOne } = {}): Promise<ReviewStates> {
       const dataset = await getSolidDatasetOrNull(
         deck.reviewsDocumentUrl,
-        asNoOne ? publicFetch : fetch,
+        await readFetchOf(deck, asNoOne),
       );
       return dataset === null ? none() : sharedReviewStatesOf(dataset, deck);
     },
 
-    async readReviewStatesSince(deck, version, { asNoOne = false } = {}) {
-      const read = await readSince(deck.reviewsDocumentUrl, version, asNoOne ? publicFetch : fetch);
+    async readReviewStatesSince(deck, version, { asNoOne } = {}) {
+      const read = await readSince(
+        deck.reviewsDocumentUrl,
+        version,
+        await readFetchOf(deck, asNoOne),
+      );
       return mapSince(read, (dataset) =>
         dataset === null ? none() : sharedReviewStatesOf(dataset, deck),
       );
     },
 
     async getReviewState(deck, key): Promise<PromptStates> {
-      const dataset = await getSolidDatasetOrNull(deck.reviewsDocumentUrl, fetch);
+      const dataset = await getSolidDatasetOrNull(deck.reviewsDocumentUrl, await readFetchOf(deck));
       const states = dataset === null ? none() : toReviewStates(dataset, deck);
       const of = <T extends ReviewKey>(list: readonly T[]) =>
         list.find((state) => state.cardId === key.cardId && state.direction === key.direction) ??
@@ -214,6 +236,8 @@ export function createSolidReviewStateRepository({
         await saveReviews(deck, written);
         return { state: written.state, current: written.current };
       };
+      // Refused before the document is read, or taken as last read, as the user (saveReviews).
+      await guard.assertStudyWritable(deck);
       const kept = keptDataset(deck.reviewsDocumentUrl, fetch);
       if (kept !== undefined) {
         try {
@@ -243,6 +267,7 @@ export function createSolidReviewStateRepository({
     prepareReviewChanges,
 
     async writeFsrsStates(deck, edit): Promise<void> {
+      await guard.assertWritableDocuments(deck, [deck.reviewsDocumentUrl]);
       // Read and written again while the document keeps changing meanwhile (editDocument).
       await editDocument(deck.reviewsDocumentUrl, fetch, async (dataset) => {
         if (dataset === null) return { result: undefined };
@@ -255,6 +280,7 @@ export function createSolidReviewStateRepository({
     },
 
     async upgradeReviewStates(deck): Promise<boolean> {
+      await guard.assertWritableDocuments(deck, [deck.reviewsDocumentUrl]);
       const dataset = await getSolidDatasetOrNull(deck.reviewsDocumentUrl, fetch);
       if (dataset === null) return false;
       // Each state stored in an older format, as read and brought up to date in memory, written back at its subject.

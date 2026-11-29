@@ -787,12 +787,16 @@ describe("createAppUseCases", () => {
     const own = `${alice}memo/decks/deck-1.ttl`;
     expect(await useCases.listCards(deckAt(own, own))).toEqual([]);
     expect(login.sent).toContain(own);
-    // So is one in a storage the user entered by hand, once they have.
+    // So is one of an instance in a storage the user entered by hand, once they have.
     const entered = "https://store.example/memo/decks/deck-1.ttl";
-    await useCases.listCards(deckAt(entered, entered));
+    const inEntered = {
+      ...deckAt(entered, entered),
+      url: "https://store.example/memo/catalog.ttl#deck-1",
+    };
+    await useCases.listCards(inEntered);
     expect(login.sent).not.toContain(entered);
     await useCases.addManualStorage("https://store.example/");
-    await useCases.listCards(deckAt(entered, entered));
+    await useCases.listCards(inEntered);
     expect(login.sent).toContain(entered);
   });
 
@@ -879,7 +883,10 @@ describe("createAppUseCases", () => {
       useCases.listCards(deckAt("https://elsewhere.example/cards.ttl")),
     ).rejects.toMatchObject({ name: "ReadLimitError", url: "https://elsewhere.example/cards.ttl" });
     const registered = `${shared}decks/deck-1.ttl`;
-    await expect(useCases.listCards(deckAt(registered))).rejects.toMatchObject({
+    // A deck of the instance registered elsewhere: its documents are the instance's, read as the user.
+    await expect(
+      useCases.listCards({ ...deckAt(registered), url: `${shared}catalog.ttl#deck-1` }),
+    ).rejects.toMatchObject({
       name: "ReadLimitError",
       url: registered,
     });
@@ -935,12 +942,12 @@ describe("createAppUseCases", () => {
       }),
     );
     const useCases = createAppUseCases({ ...options, indexedDB: undefined });
-    /** Lists the cards of the decks whose documents are at `urls`, one after another: whether each was read. */
-    const listed = async (urls: string[]) => {
+    /** Lists the cards of the decks whose documents are at `urls`, their entry at `url`, one after another: whether each was read. */
+    const listed = async (urls: string[], url = entry) => {
       const read: boolean[] = [];
-      for (const url of urls)
+      for (const at of urls)
         read.push(
-          await useCases.listCards(deckAt(url)).then(
+          await useCases.listCards({ ...deckAt(at), url }).then(
             () => true,
             (error: unknown) => {
               expect(error).toMatchObject({ name: "ReadLimitError" });
@@ -964,7 +971,14 @@ describe("createAppUseCases", () => {
       });
     expect(asked.filter(({ url }) => url === foreign[4])).toEqual([]);
     const registered = decks(`${shared}decks/`);
-    expect(await listed(registered)).toEqual([true, true, false, false, false]);
+    // Decks of the instance registered elsewhere: their documents are the instance's, read as the user.
+    expect(await listed(registered, `${shared}catalog.ttl#deck-1`)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
     expect(asked.filter(({ url }) => url === registered[4])).toEqual([]);
     expect(login.sent).toContain(registered[0]);
     // A write to the instance registered elsewhere goes out all the same.
@@ -1021,7 +1035,7 @@ describe("createAppUseCases", () => {
     const made = await guest.createDeck(instance!.url, { en: "Capitals" });
     const deck = {
       ...made,
-      url: `${alice}memo/catalog.ttl#deck-1`,
+      url: `${shared}catalog.ttl#deck-1`,
       cardsDocumentUrl: `${shared}decks/deck-1.ttl`,
       reviewsDocumentUrl: `${shared}decks/deck-1.ttl`,
     };
