@@ -31,6 +31,7 @@ export const TOURS = {
     "card-editor",
     "study",
     "study.answer",
+    "cram",
     "preferences",
     "statistics",
     "statistics.empty",

@@ -584,6 +584,7 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Switching to FSRS-6 from the invitation, then reviewing with it | [later-day.journey.ts](../e2e/journeys/journeys/later-day.journey.ts) | 03, 06–09 |
 | A later study day, forgotten cards and the hardest cards, with no leech | later-day | 07–12 |
 | Welcomed back with the streak before the day's first answer | later-day | 07 |
+| Cramming the leeches of every deck together, which records nothing | later-day | 11b–11c |
 | Updating a library deck to its new release, keeping progress | [library-upgrade.journey.ts](../e2e/journeys/journeys/library-upgrade.journey.ts) | 04–10 |
 | Undoing an answer, and resetting today's study | [reset-day.journey.ts](../e2e/journeys/journeys/reset-day.journey.ts) | 07–12 |
 | Reloading in the middle of a study session | [study-reload.journey.ts](../e2e/journeys/journeys/study-reload.journey.ts) | 05–10 |

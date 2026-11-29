@@ -36,8 +36,12 @@ export class Study extends Screen {
     return this.page.getByRole("group", { name: this.t("study.gradePrompt") });
   }
 
+  /** The end of a session, or of a cram, which says nothing was recorded. */
   private get finishedMessage(): Locator {
-    return this.page.getByRole("main").getByText(this.t("study.finished"), { exact: true });
+    const main = this.page.getByRole("main");
+    return main
+      .getByText(this.t("study.finished"), { exact: true })
+      .or(main.getByText(this.t("cram.finished"), { exact: true }));
   }
 
   private get nothingMessage(): Locator {
@@ -288,6 +292,50 @@ export class Study extends Screen {
       await expect(this.statusLine).toHaveText(
         `${this.t("study.position", { position, total })}. ${this.t("study.undone")}`,
       );
+    });
+  }
+
+  /**
+   * A cram of every deck's leeches (docs/srs.md, Cramming the leeches),
+   * its address naming no deck, under the statistics in the breadcrumbs:
+   * the word that nothing is recorded, and the first of its `total`
+   * cards, headed by its deck, `deck`, as each card is.
+   */
+  async expectCrammingAll(total: number, deck: string): Promise<void> {
+    await expect(this.page).toHaveURL(/#\/cram\?instance=[^&]+$/);
+    await this.app.chrome.expectBreadcrumbHere("breadcrumbs.cram");
+    await expect(
+      this.page.getByRole("heading", { level: 2, name: this.t("cram.heading", { deck }) }),
+    ).toBeVisible();
+    await expect(
+      this.page.getByRole("main").getByText(this.t("cram.notice"), { exact: true }),
+    ).toBeVisible();
+    await this.expectPosition(1, total);
+  }
+
+  /** "Cram again": the same `total` cards, from the first. */
+  async cramAgain(total: number): Promise<void> {
+    await this.intent("Cram again", async () => {
+      await expect(
+        this.page.getByRole("main").getByText(this.t("cram.finished"), { exact: true }),
+      ).toBeVisible();
+      await this.page
+        .getByRole("main")
+        .getByRole("button", { name: this.t("cram.again"), exact: true })
+        .click();
+      await this.expectPosition(1, total);
+    });
+  }
+
+  /** "End session" ends a cram of every deck's leeches: back to the statistics' memory tab. */
+  async endCram(): Promise<void> {
+    await this.intent("End the cram", async () => {
+      await this.page
+        .getByRole("main")
+        .getByRole("button", { name: this.t("study.endSession"), exact: true })
+        .click();
+      await this.app.chrome.expectBreadcrumbHere("breadcrumbs.statistics");
+      await expect(this.page).toHaveURL(/#\/statistics\?.*view=memory/);
     });
   }
 

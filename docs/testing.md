@@ -518,8 +518,11 @@ Further journeys go through:
   ([pause-deck.journey.ts](../e2e/journeys/journeys/pause-deck.journey.ts));
 - coming back on the next study day to review a deck, forgetting some
   cards, and reading recall, lapses and the hardest cards in the
-  statistics, with no leech to cram yet. Unit tests cover cramming: a
-  leech takes more study days than a journey's time zones hold;
+  statistics, with no leech to cram yet. A leech takes more study days
+  than a journey's time zones hold. So the journey then writes forgotten
+  reviews of two cards on days two months back into the answer log, as
+  the app would have logged them. Both are leeches, crammed together
+  from the statistics and again, and the cram records nothing;
 - a second instance in another folder: switching between the two,
   reloading, and taking one off the list and attaching it again by its
   address. Deleting one whose folder another app also writes to keeps
