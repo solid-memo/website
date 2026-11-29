@@ -717,7 +717,23 @@ No document Solid Memo names has any.
   subject with any other class or property, Solid Memo's own too, such
   as preferences that also say they're a card, stays whole. Nothing
   they link to goes with them, and the document's own subject goes only
-  when all it says is that it's the deck's.
+  when all it says is that it's the deck's. Removing one card, by hand,
+  in a bulk edit or in a library upgrade, and removing review states,
+  hold to the same rule (`withoutDeckEntries` in `deckEntries.ts`). A
+  card, distractor or review state that says no more than that goes
+  whole. One whose subject says more loses only the classes and fields
+  Solid Memo writes of a card, distractor or review state alone, and
+  the `schema:suggestedAnswer` beside each of its `sm:distractor`. It
+  keeps its format stamp and `sm:textFormat`, which another record of
+  Solid Memo's may have too. It's no longer read as one, and the rest of
+  what the subject says stays. A term a later version adds to a card or
+  review state at the same format is such a statement too. So a removed
+  card or state can leave its subject behind in its document, with no
+  class of Solid Memo's. Nothing reads it, and a new card or state gets
+  a new address.
+  A card an earlier version typed a distractor too, which another card
+  names, loses only its card statements in the same way and stays that
+  card's distractor.
   A failed read (refused, a server error, no answer, a download cut off)
   of a deck's document in the instance's folder stops the removal, or the
   instance's deletion, before the catalog is written. The entry stays, the
@@ -1158,6 +1174,8 @@ graph LR
   removes every `sm:ReviewState` of the card, both ways and read or not
   (SM-2's by `sm:reviewOf` or the fragment rule, FSRS-6's by their
   links), and no other subject (another scheduler's state stays). A
+  state whose subject says more than a review state loses only what
+  Solid Memo wrote of it, as above (`withoutDeckEntries`). A
   state a newer version wrote that the app doesn't read stays too, as
   above. The
   Studio's edits do the same ([studio.md](studio.md#review-state)), as
@@ -2420,7 +2438,8 @@ by one.
   `<sm:Deck>` or `"5"^^<xsd:integer>`, which a deck file would read as
   the app's own term, so the deck's export refuses it. A card a newer
   version of the app wrote is refused, as an edit of it is. A move removes the source's
-  subjects whole. A review state of a scheduler the app doesn't know
+  subjects as removing a card does: one that says more than Solid
+  Memo writes of a card loses only Solid Memo's statements. A review state of a scheduler the app doesn't know
   stays in the source's reviews document.
 - **A write keeps what it doesn't own**, and a test holds every use
   case to it

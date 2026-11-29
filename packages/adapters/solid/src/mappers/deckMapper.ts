@@ -69,6 +69,7 @@ import {
 } from "@solid-memo/vocab/descriptors.generated";
 import { type CardV7, LATEST_VERSION } from "@solid-memo/vocab/types.generated";
 import { foreignSubjects } from "../ownership";
+import { isDeckEntryShaped, withoutCardOnlyStatements, withoutDeckEntries } from "../deckEntries";
 import {
   allIris,
   hasClass,
@@ -782,7 +783,9 @@ function distractorNamers(dataset: Dataset): Map<string, number> {
  * card that names it, so a card's never goes with another's. Only an
  * sm:Distractor that is not an sm:Card is removed (isDistractorOnly):
  * a card, another app's subject, or the document itself
- * (isDocumentSubject), that a card names is never removed. Nor
+ * (isDocumentSubject), that a card names is never removed. A distractor
+ * that says more than one of Solid Memo's (isDeckEntryShaped) loses
+ * only what Solid Memo wrote of it (withoutDeckEntries). Nor
  * is one a newer version of the app wrote (isWrittenByNewer): no write
  * needs it gone, so it is left as it is rather than refused, and a
  * card is never kept from being removed or moved by it
@@ -791,7 +794,7 @@ function distractorNamers(dataset: Dataset): Map<string, number> {
 export function withoutUnnamedDistractors(dataset: Dataset, urls: readonly string[]): Dataset {
   if (urls.length === 0) return dataset;
   const namers = distractorNamers(dataset);
-  return removeThings(
+  return withoutDeckEntries(
     dataset,
     urls.filter((url) => isUnnamed(namers, url) && isDistractorOnly(dataset, url)),
   );
@@ -818,7 +821,12 @@ function isDistractorOnly(dataset: Dataset, url: string): boolean {
  * earlier version left typed both a card and a distractor, which
  * another card names as its distractor, loses only its card statements
  * (the sm:Card type and the card properties no distractor has), so the
- * card that names it keeps its distractor. A subject at one of `urls`
+ * card that names it keeps its distractor; one that says more than a
+ * card of Solid Memo's keeps the rest of what it says (distractorOnly).
+ * A card that says more than
+ * a card of Solid Memo's (isDeckEntryShaped) loses only what Solid Memo
+ * wrote of it, and the rest of what it says stays (withoutDeckEntries).
+ * A subject at one of `urls`
  * that is no card and that a newer version of the app wrote
  * (isWrittenByNewer) is no card the removal is for: no write needs it
  * gone or rewritten, so it is left as it is (GHSA-7x88-hfwx-whvj). A
@@ -838,11 +846,17 @@ export function withoutCardSubjects(dataset: Dataset, urls: readonly string[]): 
     if (named) kept.push(distractorOnly(unlessNewer(thing)));
     else removed.push(url);
   }
-  return setThings(removeAllUnlessNewer(dataset, removed), kept);
+  return setThings(withoutDeckEntries(dataset, removed), kept);
 }
 
-/** A subject typed both a card and a distractor, without its card statements. */
+/**
+ * A subject typed both a card and a distractor, without its card
+ * statements. One that says more than one of Solid Memo's
+ * (isDeckEntryShaped) loses only what Solid Memo writes of a card alone
+ * (withoutCardOnlyStatements), and keeps its format stamp.
+ */
 function distractorOnly(thing: NamedSubject): NamedSubject {
+  if (!isDeckEntryShaped(thing)) return withoutCardOnlyStatements(thing);
   const kept = new Set(DISTRACTOR_V1.fields.map((field) => field.predicate));
   const builder = buildThing(thing).removeUrl(RDF.type, SM.Card).removeAll(SCHEMA.suggestedAnswer);
   for (const field of CARD_V7.fields)

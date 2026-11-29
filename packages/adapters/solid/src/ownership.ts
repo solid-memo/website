@@ -17,7 +17,6 @@ import { namesAnotherScheduler } from "./mappers/reviewStateMapper";
 import {
   classesWithin,
   everyIri,
-  everyProperty,
   hasClass,
   isStamped,
   readFieldOf,
@@ -33,7 +32,8 @@ import {
   SHAPES,
 } from "@solid-memo/vocab/descriptors.generated";
 import type { ShapeDescriptor } from "@solid-memo/vocab/shapeDescriptor";
-import { DCAT, DCTERMS, RDF, SCHEMA, SM, SM_NS } from "./vocab";
+import { DCAT, DCTERMS, RDF, SM, SM_NS } from "./vocab";
+import { DECK_ENTRY_CLASSES, isDeckEntryShaped } from "./deckEntries";
 
 /**
  * The links Solid Memo follows from a subject of its own to one it
@@ -358,46 +358,6 @@ export function deckDocumentSubjects(entries: readonly string[]): (dataset: Data
 }
 
 /**
- * The shapes of what a deck's cards and reviews documents hold, at
- * every version: cards, distractors and review states of either
- * scheduler.
- */
-const DECK_ENTRY_SHAPES: readonly ShapeDescriptor[] = [
-  SHAPES.card,
-  SHAPES.distractor,
-  SHAPES.reviewState,
-  SHAPES.fsrsReviewState,
-].flatMap((versions) => Object.values(versions));
-
-/** The classes a card, distractor or review state is of (DECK_ENTRY_SHAPES' target classes). */
-const DECK_ENTRY_CLASSES: ReadonlySet<string> = new Set(
-  DECK_ENTRY_SHAPES.map((shape) => shape.targetClass),
-);
-
-/** Every class a card, distractor or review state of Solid Memo's states: its own and the others its shape adds. */
-const DECK_ENTRY_TYPES: ReadonlySet<string> = new Set(
-  DECK_ENTRY_SHAPES.flatMap((shape) => [shape.targetClass, ...shape.additionalTypes]),
-);
-
-/**
- * Every property a card, distractor or review state of Solid Memo's
- * has: rdf:type, those of its shape at any version, the format stamp,
- * the release a card was taken from (solidDeckRepository.ts), and the
- * schema:suggestedAnswer beside each sm:distractor (deckMapper.ts
- * withSuggestedAnswers).
- */
-const DECK_ENTRY_PROPERTIES: ReadonlySet<string> = new Set([
-  RDF.type,
-  SM.formatVersion,
-  SM.fromRelease,
-  SCHEMA.suggestedAnswer,
-  ...DECK_ENTRY_SHAPES.flatMap((shape) => [
-    ...shape.fields.map((field) => field.predicate),
-    ...shape.fixedValues.map((fixed) => fixed.predicate),
-  ]),
-]);
-
-/**
  * The cards, distractors and review states of the deck's document at
  * `url` that are Solid Memo's (isSolidMemos) and say nothing else
  * (isDeckEntryShaped), and nothing they name: no card links to a
@@ -423,22 +383,6 @@ function deckEntrySubjects(dataset: Dataset, url: string): Set<string> {
           isDeckEntryShaped(thing),
       )
       .map((thing) => thing.url),
-  );
-}
-
-/**
- * Whether all a subject says is what a card, distractor or review state
- * of Solid Memo's says: each of its classes one of DECK_ENTRY_TYPES and
- * each of its properties one of DECK_ENTRY_PROPERTIES. Any other class
- * or property, Solid Memo's own or not, keeps it whole: anyone who may
- * append to a document can add a class to a subject of someone else's
- * in it, such as the user's preferences, but what that subject said
- * before stays.
- */
-function isDeckEntryShaped(thing: Subject): boolean {
-  return (
-    everyIri(thing, RDF.type, (type) => DECK_ENTRY_TYPES.has(type)) &&
-    everyProperty(thing, (predicate) => DECK_ENTRY_PROPERTIES.has(predicate))
   );
 }
 

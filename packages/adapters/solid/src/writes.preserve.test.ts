@@ -471,10 +471,9 @@ const ROWS: { [Name in keyof UseCases]: Row } = {
       front: { en: "Norge" },
       back: { en: "Oslo" },
     })),
-  removeCard: async ({ u, capitals, cards }) => {
-    await u.removeCard(capitals, cards[1]!);
-    return { removed: about(cards[1]!.id) };
-  },
+  // A card or a state that says more than this app writes of one (a later term) loses only what
+  // this app wrote of it (withoutDeckEntries): the later term stays.
+  removeCard: async ({ u, capitals, cards }) => void (await u.removeCard(capitals, cards[1]!)),
   stateCardLanguages: async ({ u, capitals }) =>
     void (await u.stateCardLanguages(capitals, { front: "en", back: "en" })),
   editCards: async ({ u, capitals, cards }) => {
@@ -493,12 +492,9 @@ const ROWS: { [Name in keyof UseCases]: Row } = {
     );
   },
   resetCards: async ({ u, capitals, cards }) => {
+    // A card set back to new has no review state: its own lose what this app wrote of them, and
+    // their later terms stay (withoutDeckEntries).
     expect(await u.resetCards(INSTANCE, capitals, [cards[0]!.id])).toBe(1);
-    // A card set back to new has no review state: its own are removed.
-    return {
-      removed: (one) =>
-        known(one) && one.subject.includes(`reviews/`) && one.subject.includes(cards[0]!.id),
-    };
   },
   rescheduleCards: async ({ u, capitals, cards }) =>
     void (await u.rescheduleCards(INSTANCE, capitals, [cards[0]!.id], "2026-12-01")),

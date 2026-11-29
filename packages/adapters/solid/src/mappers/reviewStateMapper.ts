@@ -53,10 +53,10 @@ import {
   ownSubjectsOf,
   readVersioned,
   recordThing,
-  removeAllUnlessNewer,
   storedVersionOf,
 } from "../records";
 import { SM } from "../vocab";
+import { withoutDeckEntries } from "../deckEntries";
 
 /**
  * The deck whose review states are read and written: its id and where
@@ -605,7 +605,9 @@ export interface StatesToRemove {
  * The reviews document without the states read for the given cards and
  * directions (a day reset's, an undo's), of each kind: only the subject
  * each was read from. A second state of the same kind, card and
- * direction, which the app never read, stays.
+ * direction, which the app never read, stays. A state that says more
+ * than one of Solid Memo's (isDeckEntryShaped) loses only what Solid
+ * Memo wrote of it (withoutDeckEntries).
  */
 export function withoutReadReviewStates(
   dataset: Dataset,
@@ -617,7 +619,7 @@ export function withoutReadReviewStates(
     const gone = new Set(keys.map(reviewKeyOf));
     return states.filter(({ key }) => gone.has(reviewKeyOf(key)));
   };
-  return removeAllUnlessNewer(
+  return withoutDeckEntries(
     dataset,
     [...removed(read.sm2, keys.sm2), ...removed(read.fsrs, keys.fsrs)].map(({ url }) => url),
   );
@@ -635,7 +637,10 @@ export function withoutReadReviewStates(
  * direction: this app never removes one, and no write needs it gone, so
  * it is left as it is rather than refused (GHSA-7x88-hfwx-whvj). The
  * state read is the card's progress the removal is for: one a newer
- * version wrote is refused (writtenByNewerApp), as it is everywhere.
+ * version wrote is refused (writtenByNewerApp), as it is everywhere. A
+ * state removed that says more than one of Solid Memo's
+ * (isDeckEntryShaped) loses only what Solid Memo wrote of it, and the
+ * rest of what it says stays (withoutDeckEntries).
  */
 export function withoutReviewStates(
   dataset: Dataset,
@@ -645,7 +650,7 @@ export function withoutReviewStates(
   const removed = new Set(keys.map(reviewKeyOf));
   const read = readBoth(dataset, documents);
   const readAt = new Set([...read.sm2, ...read.fsrs].map(({ url }) => url));
-  return removeAllUnlessNewer(
+  return withoutDeckEntries(
     dataset,
     ownSubjectsOf(dataset, documents.reviewsDocumentUrl)
       .filter((thing) => {
