@@ -458,8 +458,8 @@ in Firefox, WebKit and on a phone ([below](#browsers)). The app is
 built with `npx turbo run build --filter=@solid-memo/web` and served by
 `vite preview` at `http://127.0.0.1:4173/`, the [Studio](studio.md) at
 `#/studio`. The journeys log in with a WebID at a real identity
-provider, set preferences, make, study and group decks, and import from
-the library. A newcomer starts the library's newcomers' course from an empty deck
+provider, set preferences, make, study and group decks, page through a
+library deck's cards and open one, and import from the library. A newcomer starts the library's newcomers' course from an empty deck
 list through its first chapter and final review. A user describes a
 deck in two languages, validates the instance and logs out. In the
 Studio, a user manages an instance's decks and release drafts, and

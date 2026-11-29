@@ -43,6 +43,8 @@ export const TOURS = {
     "library",
     "library.not-found",
     "library-deck",
+    "library-browser",
+    "library-card",
     "import-url",
     "course",
     "course.completed",

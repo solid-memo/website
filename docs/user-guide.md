@@ -556,6 +556,7 @@ ones in the [online report](https://journeys.solid-memo.com/).
 | Studying | full-learner | 06, 13 |
 | Grouping decks | full-learner | 09–11 |
 | Statistics, and a card's history | full-learner | 15–15b |
+| Paging through a library deck's cards and opening one, before importing it | full-learner | 15c–15d |
 | Previewing and importing a library deck | full-learner | 16–17 |
 | Narrowing the deck library to the cards' language | [library-languages.journey.ts](../e2e/journeys/journeys/library-languages.journey.ts) | 02–04 |
 | Describing a deck in two languages, and switching language | full-learner | 18–20b |

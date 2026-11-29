@@ -40,6 +40,7 @@ import { ImportUrl } from "./ImportUrl.ts";
 import { InstanceCreator } from "./InstanceCreator.ts";
 import { InstancePicker } from "./InstancePicker.ts";
 import { Library } from "./Library.ts";
+import { LibraryBrowser } from "./LibraryBrowser.ts";
 import { LibraryDeck } from "./LibraryDeck.ts";
 import { LibraryPreview } from "./LibraryPreview.ts";
 import { Onboarding } from "./Onboarding.ts";
@@ -90,6 +91,7 @@ export class App {
   readonly validation = new Validation(this);
   readonly library = new Library(this);
   readonly libraryDeck = new LibraryDeck(this);
+  readonly libraryBrowser = new LibraryBrowser(this);
   readonly libraryPreview = new LibraryPreview(this);
   readonly importUrl = new ImportUrl(this);
   readonly studio = new Studio(this);
