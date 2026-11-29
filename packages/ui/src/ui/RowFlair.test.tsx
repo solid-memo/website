@@ -47,14 +47,12 @@ describe("RowFlair", () => {
     const small = [...container.querySelectorAll(".row-star.small")];
     expect(small).toHaveLength(7);
     expect(small[0]!.getAttribute("style")).toMatch(
-      /^--x: 0\.04; --y: 30%; --size: 1\.1rem; --tilt: -12deg; --delay: 0\.15s;?$/,
+      /^--x: 0\.04; --y: 26%; --size: 1\.1rem; --tilt: -12deg; --delay: 0\.15s;?$/,
     );
-    expect(small[1]!.getAttribute("style")).toMatch(/--y: 74%/);
+    expect(small[1]!.getAttribute("style")).toMatch(/--y: 60%/);
     expect(small[6]!.getAttribute("style")).toMatch(/--delay: 0\.63s/);
-    // The room the large star takes: its distance from the row's end, and its width with its corners.
-    expect(flair(container).getAttribute("style")).toMatch(
-      /^--reserve: 10\.25rem; --fit: 0\.12;?$/,
-    );
+    // The room the large star takes: its distance from the row's end, short of the menu button, and its width with its corners.
+    expect(flair(container).getAttribute("style")).toMatch(/^--reserve: 9\.85rem; --fit: 0\.12;?$/);
   });
 
   it("waits to be seen until the row comes into view, then stays seen", () => {

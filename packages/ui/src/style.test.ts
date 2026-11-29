@@ -1402,6 +1402,13 @@ describe("completed deck rows", () => {
     );
   });
 
+  it("leaves out every other small star on a narrow row, letting the rest grow to twice the share, so they stay a size that shows", () => {
+    // The test DOM applies no container query, so the stylesheet is read as written.
+    expect(read("style.css")).toContain(
+      "@container row-flair (max-width: 32rem) {\n  .row-star.small:nth-child(2n + 3) {\n    display: none;\n  }\n\n  .row-star.small {\n    width: min(var(--size), (100% - var(--reserve)) * var(--fit) * 2);",
+    );
+  });
+
   it("sweeps the glimmer once across the row, resting off it", () => {
     const [glimmer] = rules(".row-flair.seen::after");
     expect(glimmer!.style.getPropertyValue("animation")).toMatch(/^row-flair-glimmer 1s /);

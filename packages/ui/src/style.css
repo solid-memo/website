@@ -2176,6 +2176,7 @@ html.drag-active {
   position: absolute;
   inset: 0;
   z-index: -1;
+  container: row-flair / inline-size;
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
@@ -2285,6 +2286,19 @@ html.drag-active {
   width: min(var(--size), (100% - var(--reserve)) * var(--fit));
   opacity: 0.8;
   translate: -50% -50%;
+}
+
+/* A narrow row, a phone's: every other small star is left out and the
+   rest may be twice as wide, as the gaps between them are twice as
+   wide, so they stay a size that shows rather than shrinking to specks. */
+@container row-flair (max-width: 32rem) {
+  .row-star.small:nth-child(2n + 3) {
+    display: none;
+  }
+
+  .row-star.small {
+    width: min(var(--size), (100% - var(--reserve)) * var(--fit) * 2);
+  }
 }
 
 .row-flair:not(.seen) .row-star {
