@@ -20,7 +20,9 @@ import {
   studyDirections,
   validateCardContent,
   MAX_CARD_ID_LENGTH,
+  MAX_COMPLETED_CHAPTER_CHARACTERS,
   MAX_COMPLETED_CHAPTERS,
+  MAX_COMPLETED_CHAPTERS_CHARACTERS,
   MAX_DECK_KEYWORDS,
   MAX_DECK_METADATA,
   MAX_DECK_METADATA_CHARACTERS,
@@ -690,6 +692,37 @@ describe("boundedCompletedChapters", () => {
   it("past the bound with the course's alone, leaves out the oldest", () => {
     const own = Array.from({ length: MAX_COMPLETED_CHAPTERS + 2 }, (_, i) => `${RELEASE}#ch-${i}`);
     expect(boundedCompletedChapters([...junk(3), ...own], [RELEASE])).toEqual(own.slice(2));
+  });
+
+  it("leaves out a URL longer than a chapter's", () => {
+    const head = `${RELEASE}#ch-`;
+    const longest = head + "x".repeat(MAX_COMPLETED_CHAPTER_CHARACTERS - head.length);
+    expect(boundedCompletedChapters([`${longest}y`, longest], [RELEASE])).toEqual([longest]);
+  });
+
+  it("keeps no more characters than the budget, the course's own first, the newest first", () => {
+    const long = (base: string, count: number) =>
+      Array.from({ length: count }, (_, i) => {
+        const head = `${base}#ch-${i}-`;
+        return head + "x".repeat(MAX_COMPLETED_CHAPTER_CHARACTERS - head.length);
+      });
+    const fitting = MAX_COMPLETED_CHAPTERS_CHARACTERS / MAX_COMPLETED_CHAPTER_CHARACTERS;
+    const own = long(RELEASE, fitting - 1);
+    const others = long("https://elsewhere.example/x.ttl", 3);
+    const kept = boundedCompletedChapters([...others, ...own], [RELEASE]);
+    expect(kept).toEqual([others[2], ...own]);
+    expect(kept.join("")).toHaveLength(MAX_COMPLETED_CHAPTERS_CHARACTERS);
+    const more = long(RELEASE, fitting + 2);
+    expect(boundedCompletedChapters([...others, ...more], [RELEASE])).toEqual(more.slice(2));
+  });
+
+  it("keeps 1,000 URLs of 131 characters, longer than any library chapter's", () => {
+    const own = Array.from(
+      { length: MAX_COMPLETED_CHAPTERS },
+      (_, i) => `${RELEASE}#ch-${String(i).padStart(131 - RELEASE.length - 4, "0")}`,
+    );
+    expect(own[0]).toHaveLength(131);
+    expect(boundedCompletedChapters(own, [RELEASE])).toEqual(own);
   });
 });
 

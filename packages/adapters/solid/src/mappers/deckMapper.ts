@@ -159,8 +159,8 @@ export function toDecks(dataset: Dataset, catalogUrl: string): Deck[] {
  * sm:Deck that fits its format's shape. An older format is brought up to
  * the current one in memory; the stored version stays on the model. A
  * course's deck is also typed schema:Course and has the chapters it
- * completed (sm:completedChapter, at most MAX_COMPLETED_CHAPTERS of
- * them, its release's kept first), and a deck the language its card text is shown in first
+ * completed (sm:completedChapter, within boundedCompletedChapters'
+ * count and length bounds, its release's kept first), and a deck the language its card text is shown in first
  * (sm:deckCardLanguage), kept only when it names a language, and the
  * hosts whose pictures it shows (sm:deckPictureHost), kept only when they
  * are hosts, and a paused deck its pause (sm:deckPausedAt and

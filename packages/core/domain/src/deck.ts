@@ -455,29 +455,52 @@ export const MAX_DECK_GROUPS = 1000;
 export const MAX_COMPLETED_CHAPTERS = 1000;
 
 /**
+ * How long a completed chapter's URL may be: a longer one is left out
+ * (boundedCompletedChapters). A chapter is a release's URL and a short
+ * fragment; the library's longest has 81 characters, and 2,048 is as
+ * long as a URL is commonly expected to be.
+ */
+export const MAX_COMPLETED_CHAPTER_CHARACTERS = 2048;
+
+/**
+ * How many characters of completed chapters a deck keeps in all: room
+ * for MAX_COMPLETED_CHAPTERS URLs of 131 characters each, past the
+ * library's longest. Like MAX_DECK_METADATA_CHARACTERS, it keeps a
+ * deck's catalog entry, which is read and written whole, small; past
+ * it, the values that would not fit are left out (boundedCompletedChapters).
+ */
+export const MAX_COMPLETED_CHAPTERS_CHARACTERS = 131_072;
+
+/**
  * `urls` as Deck.completedChapters keeps them, in their order: each
- * once, and at most MAX_COMPLETED_CHAPTERS. Past the bound, the values
- * of none of the course's documents (`course`: the deck's release, a
- * card's, a chapter just completed; their fragments left aside) are left
- * out first, and only then the oldest (first) of the course's own, so a
+ * once, none longer than MAX_COMPLETED_CHAPTER_CHARACTERS, at most
+ * MAX_COMPLETED_CHAPTERS, and no more characters in all than
+ * MAX_COMPLETED_CHAPTERS_CHARACTERS. Past a bound, the values of none of
+ * the course's documents (`course`: the deck's release, a card's, a
+ * chapter just completed; their fragments left aside) are left out
+ * first, and only then the oldest (first) of the course's own, so a
  * course's real completions are never pushed out by other values.
  */
 export function boundedCompletedChapters(
   urls: readonly string[],
   course: readonly (string | undefined)[],
 ): string[] {
-  const unique = [...new Set(urls)];
-  if (unique.length <= MAX_COMPLETED_CHAPTERS) return unique;
+  const unique = [...new Set(urls.filter((url) => url.length <= MAX_COMPLETED_CHAPTER_CHARACTERS))];
+  const characters = unique.reduce((sum, url) => sum + url.length, 0);
+  if (unique.length <= MAX_COMPLETED_CHAPTERS && characters <= MAX_COMPLETED_CHAPTERS_CHARACTERS)
+    return unique;
   const documents = new Set(
     course.flatMap((url) => (url === undefined ? [] : [documentUrlOf(url)])),
   );
   const own = unique.filter((url) => documents.has(documentUrlOf(url)));
   const others = unique.filter((url) => !documents.has(documentUrlOf(url)));
-  const ownKept = own.slice(Math.max(0, own.length - MAX_COMPLETED_CHAPTERS));
-  const kept = new Set([
-    ...ownKept,
-    ...others.slice(others.length - (MAX_COMPLETED_CHAPTERS - ownKept.length)),
-  ]);
+  // The newest first, the course's own before any other value, while the bounds hold.
+  const kept = new Set<string>();
+  const budget = { left: MAX_COMPLETED_CHAPTERS_CHARACTERS };
+  for (const url of [...own.reverse(), ...others.reverse()]) {
+    if (kept.size === MAX_COMPLETED_CHAPTERS || !fits(budget, url.length)) break;
+    kept.add(url);
+  }
   return unique.filter((url) => kept.has(url));
 }
 

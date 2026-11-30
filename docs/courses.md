@@ -366,8 +366,8 @@ Two ports have methods for courses
   chapters the edit keeps (`editCompletedChapters` in
   [course.ts](../packages/core/domain/src/course.ts)) the same way, all in
   one go, in time that grows with them. It's the Studio's edit of the
-  entry, so it passes the shape check. The entry is read with at most
-  `MAX_COMPLETED_CHAPTERS` of them, as `data-model.md` says.
+  entry, so it passes the shape check. The entry is read within the
+  count and length bounds of them that `data-model.md` gives.
 
 A deck's distractors are written and removed with its cards
 (`withDistractors` and `distractorsOf` in

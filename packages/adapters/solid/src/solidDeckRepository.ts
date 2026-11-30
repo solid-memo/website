@@ -718,7 +718,7 @@ export function createSolidDeckRepository({
    * what `change` adds and removes of them as the entry has them now
    * (editEntry), in time linear in them. No change (null) writes
    * nothing; a change writes those it keeps and those it adds after
-   * them, at most MAX_COMPLETED_CHAPTERS (boundedCompletedChapters,
+   * them, within the count and length bounds (boundedCompletedChapters,
    * the deck's release and the chapters added counting as the course's):
    * past the bound, values of other documents go first, then the
    * oldest, so the entry never holds more than a read keeps (toDeck)
