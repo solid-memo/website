@@ -719,6 +719,24 @@ h2 a:hover {
   color: var(--masthead-text);
 }
 
+/* Where the learner's name will be while it is read, about as long as
+   one, so the line does not show the WebID, wrap and then shrink. */
+.name-skeleton {
+  display: inline-block;
+  width: 7rem;
+  height: 0.7em;
+  vertical-align: baseline;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--masthead-text) 20%, transparent) 30%,
+    color-mix(in srgb, var(--masthead-text) 40%, transparent) 50%,
+    color-mix(in srgb, var(--masthead-text) 20%, transparent) 70%
+  );
+  background-size: 250% 100%;
+  animation: skeleton-sheen 1.3s ease-in-out infinite;
+}
+
 /* Below the logo and title when they need the width (at 320px, or with
    the reader's own text spacing), still at the right; alone on its row, a
    long label wraps rather than running out of the masthead. */

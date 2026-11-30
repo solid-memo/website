@@ -14,6 +14,7 @@ import { Workspace } from "./Workspace";
 import type { UseCases } from "@solid-memo/application/useCases";
 import { AppError } from "@solid-memo/domain/appError";
 import type { SolidAccount } from "@solid-memo/domain/account";
+import type { WebIdDocument } from "@solid-memo/domain/webIdDocument";
 import { POD_PROVIDERS } from "@solid-memo/domain/podProvider";
 import type { EstablishedSession, Session } from "@solid-memo/domain/session";
 import { PALETTES } from "@solid-memo/domain/palette";
@@ -1195,6 +1196,28 @@ describe("AppShell", () => {
     expect(screen.getByText(/Logged in as/)).toHaveAttribute("title", "Logged in as Alice");
     expect(useCases.viewWebIdDocument).toHaveBeenCalledWith(session);
     expect(useCases.discoverAccount).not.toHaveBeenCalled();
+  });
+
+  it("holds the learner's name's place while their profile is read, not showing the WebID meanwhile", async () => {
+    let answer: (document: WebIdDocument) => void = () => undefined;
+    const useCases = makeUseCases({
+      restoreSession: vi.fn(async () => restored),
+      viewWebIdDocument: vi.fn(() => new Promise<WebIdDocument>((resolve) => (answer = resolve))),
+    });
+    const { container } = renderApp(useCases);
+
+    const line = await screen.findByText(/Logged in as/);
+    expect(line.querySelector(".name-skeleton")).not.toBeNull();
+    expect(line).not.toHaveTextContent(session.webId);
+    expect(line).not.toHaveAttribute("title");
+
+    await waitFor(() => expect(useCases.viewWebIdDocument).toHaveBeenCalled());
+    answer({ url: session.webId, subjects: [] });
+    // A profile with no name: the WebID after all.
+    expect(
+      await screen.findByRole("link", { name: `${session.webId} (opens in a new tab)` }),
+    ).toBeInTheDocument();
+    expect(container.querySelector(".name-skeleton")).toBeNull();
   });
 
   it("keeps the banner and main content while the instances load", async () => {
