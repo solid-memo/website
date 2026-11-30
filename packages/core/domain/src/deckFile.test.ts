@@ -8,7 +8,9 @@ import {
   CARD_FORMAT_VERSION,
   DECK_FORMAT_VERSION,
   MAX_CARD_ID_LENGTH,
+  MAX_COMPLETED_CHAPTER_CHARACTERS,
   MAX_COMPLETED_CHAPTERS,
+  MAX_COMPLETED_CHAPTERS_CHARACTERS,
   MAX_DECK_METADATA,
   type Card,
   type Deck,
@@ -237,6 +239,28 @@ describe("importedDeck", () => {
       ...others.slice(3),
       fromCard,
     ]);
+  });
+
+  it("keeps a course's completed chapters but no more characters of them than a deck keeps", () => {
+    const chapters = [
+      "https://solid-memo.com/decks/web-accessibility/v1.ttl#ch-perceivable-alternatives",
+      "https://solid-memo.com/decks/web-accessibility/v1.ttl#ch-operable",
+    ];
+    const long = Array.from({ length: MAX_COMPLETED_CHAPTERS }, (_, i) => {
+      const head = `https://elsewhere.example/r/c${i}#`;
+      return head + "x".repeat(MAX_COMPLETED_CHAPTER_CHARACTERS - head.length);
+    });
+    const tooLong = `https://elsewhere.example/r#${"x".repeat(MAX_COMPLETED_CHAPTER_CHARACTERS)}`;
+    const file = content({
+      deck: deck("deck-a", {
+        sourceUrl: "https://solid-memo.com/decks/web-accessibility/v1.ttl",
+        completedChapters: [...chapters, tooLong, ...long],
+      }),
+    });
+    const kept = importedDeck(INSTANCE, file, options).deck.completedChapters!;
+    expect(kept.slice(0, 2)).toEqual(chapters);
+    expect(kept).not.toContain(tooLong);
+    expect(kept.join("").length).toBeLessThanOrEqual(MAX_COMPLETED_CHAPTERS_CHARACTERS);
   });
 
   it("leaves the progress out unless asked, a course's deck still one", () => {

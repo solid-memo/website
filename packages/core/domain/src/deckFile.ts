@@ -122,8 +122,8 @@ const DECK_ID = /^deck-[A-Za-z0-9_-]+$/;
 /**
  * The deck a file's deck becomes in the instance, with its cards and,
  * with `withProgress`, its review states (SM-2's and FSRS-6's) and a
- * course's completed chapters (none without; at most
- * MAX_COMPLETED_CHAPTERS of them, those of the deck's release and its
+ * course's completed chapters (none without; within the count and
+ * length bounds, those of the deck's release and its
  * cards' kept first, boundedCompletedChapters). It keeps
  * the file's id, so a deck exported and removed comes back at the same
  * URLs, and the answers the log keeps of it name it again; unless the instance has a deck by that id,

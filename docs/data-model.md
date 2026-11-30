@@ -1574,7 +1574,12 @@ entries:
   or restarts the course, the same way (`setCompletedChapters`), a write
   that passes the shape check. No shape bounds the values, so the app
   keeps at most `MAX_COMPLETED_CHAPTERS` (1,000) of an entry, each URL
-  once, more than any course has chapters. A chapter is an `http:` or
+  once, more than any course has chapters. It leaves out a URL longer
+  than `MAX_COMPLETED_CHAPTER_CHARACTERS` (2,048), and keeps no more
+  than `MAX_COMPLETED_CHAPTERS_CHARACTERS` (131,072) characters of them
+  in all, as a deck's metadata is bounded: the catalog is read and
+  written whole. The library's longest chapter URL has 81 characters.
+  A chapter is an `http:` or
   `https:` URL (`readIris`): any other IRI is left out as it's read,
   so a deck file's import never writes one, and an edit of the
   chapters drops it from the entry. Completing a chapter at any other
@@ -1582,14 +1587,14 @@ entries:
   URL, else the release isn't read ([deck-library.md](deck-library.md)),
   so its chapters are too. A deck that already holds another IRI is
   repaired by restarting its course or marking a chapter not done, or
-  by removing the deck and importing it again. Past that bound, it first
+  by removing the deck and importing it again. Past those bounds, it first
   leaves out the values of no document of the course: the deck's
   release, and on an import its cards' releases too. Then it leaves
   out the oldest. So values of other documents never push a chapter
   the learner completed out. A read, a deck file's import and a new
   entry keep them so. An edit writes the values it keeps and those it
   adds in one go, by the same rule, a chapter it adds counted as the
-  course's, and drops the values past the bound from the entry.
+  course's, and drops the values past the bounds from the entry.
 - **Answers** go to the [answer log](#the-answer-log), with
   `sm:answerMode`.
 - **Everything else is derived**: a step is done when each card it's
