@@ -622,6 +622,8 @@ describe("AppShell", () => {
         }),
       );
       const links = await screen.findByRole("navigation", { name: "Instance" });
+      // Disabled while the instance is read, then the instance's own.
+      await waitFor(() => expect(links).not.toHaveAttribute("aria-busy"));
       expect(links.closest("header")).toBe(screen.getByRole("banner"));
       expect(within(links).getByRole("link", { name: "Statistics" })).toHaveAttribute(
         "href",
@@ -1196,6 +1198,7 @@ describe("AppShell", () => {
   });
 
   it("keeps the banner and main content while the instances load", async () => {
+    window.location.hash = "";
     const useCases = makeUseCases({
       restoreSession: vi.fn(async () => restored),
       listInstances: vi.fn(() => new Promise<never>(() => undefined)),
@@ -1206,6 +1209,17 @@ describe("AppShell", () => {
     const banner = screen.getByRole("banner");
     expect(banner).toContainElement(menu);
     expect(within(banner).getByRole("combobox", { name: "Language" })).toBeInTheDocument();
+    // The instance's links hold their place, disabled, so the masthead does not move when they come.
+    const links = within(banner).getByRole("navigation", { name: "Instance" });
+    expect(links).toHaveAttribute("aria-busy", "true");
+    for (const name of ["Statistics", "Studio"]) {
+      const link = within(links).getByRole("link", { name });
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      expect(link).not.toHaveAttribute("href");
+    }
+    // The menu works meanwhile: Log out is in it.
+    fireEvent.click(menu);
+    expect(screen.getByRole("menuitem", { name: "Log out" })).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByText("Loading your Solid Memo instances", {
         exact: false,

@@ -1227,7 +1227,14 @@ describe("Workspace", () => {
 
   it("opens the statistics from the masthead", async () => {
     renderWorkspace(makeUseCases({ listInstances: vi.fn(async () => [instanceA]) }));
-    fireEvent.click(await screen.findByRole("link", { name: "Statistics" }));
+    // Disabled until the instance is read.
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Statistics" })).toHaveAttribute(
+        "href",
+        statisticsHref(instanceA.url),
+      ),
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Statistics" }));
     expect(await screen.findByRole("heading", { name: "Statistics" })).toBeInTheDocument();
     expect(
       await screen.findByText("No answers yet: the statistics begin with your next study session."),
