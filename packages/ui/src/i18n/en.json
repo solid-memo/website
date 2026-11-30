@@ -843,13 +843,14 @@
     "studyLabel": "Study {deck}",
     "studyButton": "Study"
   },
-  "instanceBar": {
+  "masthead": {
+    "label": "Instance",
     "statistics": "Statistics",
+    "studio": "Studio",
+    "menu": "Menu",
     "preferences": "Preferences",
-    "switch": "Switch instance",
-    "inBrowser": "Kept in this browser",
     "openInPod": "Open in your Pod",
-    "label": "Instance"
+    "switch": "Switch instance"
   },
   "instanceCreator": {
     "heading": "New Solid Memo instance",
@@ -881,7 +882,9 @@
     "deleted": "Deleted the instance \"{name}\".",
     "removed": "Removed the instance \"{name}\" from your list.",
     "outsidePod": "Outside your Pod, so Solid Memo cannot delete it.",
-    "listFull": "Solid Memo lists at most {limit} instances, so yours may not all be here."
+    "listFull": "Solid Memo lists at most {limit} instances, so yours may not all be here.",
+    "inBrowser": "Kept in this browser",
+    "openInPod": "Open in your Pod"
   },
   "keptFolder": {
     "text": "Solid Memo deleted its own data and kept {link}: another app put files there.",

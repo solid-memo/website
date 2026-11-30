@@ -167,10 +167,10 @@ export function InstancePicker({
                 {instance.name}
               </button>{" "}
               {isGuestUrl(instance.url) ? (
-                <span class="hint">{t("instanceBar.inBrowser")}</span>
+                <span class="hint">{t("instancePicker.inBrowser")}</span>
               ) : (
                 <ExternalLink url={instance.url} class="hint">
-                  {t("instanceBar.openInPod")}
+                  {t("instancePicker.openInPod")}
                 </ExternalLink>
               )}{" "}
               {removable(instance) && (

@@ -110,7 +110,7 @@ function StudioPlaceholder({
 }: WorkspaceProps & { status: ComponentChildren }) {
   return (
     <>
-      <header class="site-header">{banner}</header>
+      <header class="site-header">{banner()}</header>
       <main id={MAIN_ID} tabIndex={-1} class="workspace">
         {children}
         {status}

@@ -599,7 +599,7 @@
 }
 
 @media (max-width: 48rem) {
-  /* The masthead's name and Log out on the first row, beside the button; who is signed in has no room there, and is left out. */
+  /* The masthead's name and its menu on the first row, beside the button; who is signed in has no room there, and is left out. */
   :root[data-surface="studio"] .masthead {
     flex-wrap: nowrap;
   }
@@ -683,7 +683,7 @@
 
 /*
  * With the account's link in it, the link is what is cut short, inside
- * a box of its own: its box would otherwise run on under Log out, hidden
+ * a box of its own: its box would otherwise run on under the menu, hidden
  * but still covering the button's target (WCAG 2.5.8). The line keeps
  * its spaces as its language writes them ("{name}(으)로 로그인됨").
  */

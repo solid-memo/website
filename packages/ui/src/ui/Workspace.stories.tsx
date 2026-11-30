@@ -41,7 +41,7 @@ const meta = {
   args: {
     useCases: workspaceUseCases,
     session: { webId: storyWebId },
-    banner: null,
+    banner: undefined,
     children: null,
   },
   parameters: {
@@ -136,7 +136,7 @@ export const DeveloperMode: Story = {
 /** What the main content starts with, above the screen, and what the header shows. */
 export const WithBannerAndNotice: Story = {
   render: (args) => (
-    <Workspace {...args} banner={<p>The site's masthead</p>}>
+    <Workspace {...args} banner={() => <p>The site's masthead</p>}>
       <p class="warning">A notice above the screen.</p>
     </Workspace>
   ),

@@ -18,7 +18,7 @@ const session = { webId: "https://alice.example/profile/card#me" };
 function FakeStudioWorkspace({ banner }: WorkspaceProps) {
   return (
     <>
-      <header>{banner}</header>
+      <header>{banner()}</header>
       <main>
         <h2>The Studio's screens</h2>
       </main>
@@ -181,7 +181,7 @@ describe("App", () => {
         "The Studio could not be opened. Reload the page to try again.",
       ),
     );
-    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
   });
 
   it("says so when the Studio's messages cannot be fetched", async () => {

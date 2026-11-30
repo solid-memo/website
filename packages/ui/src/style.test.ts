@@ -123,6 +123,7 @@ describe("focus styles", () => {
       "a",
     ],
     ["a button", `<header class="masthead"><button>x</button></header>`, "button"],
+    ["a link", `<header class="masthead"><a class="button" href="#/">x</a></header>`, "a"],
   ])("rings %s in the masthead's text color, which shows on its navy", (_, html, selector) => {
     expect(focused(html, selector).outlineColor).toBe("#f7f6f1");
   });
@@ -276,14 +277,9 @@ describe("reflow", () => {
       "a",
     ],
     [
-      "the instance's name",
-      `<div class="instance-bar-identity"><strong>x</strong></div>`,
-      "strong",
-    ],
-    [
-      "the instance's address",
-      `<div class="instance-bar-identity"><span class="hint">x</span></div>`,
-      "span",
+      "a menu's heading, such as the instance's name in the masthead's",
+      `<div class="actions-menu"><div class="menu-group"><div class="menu-heading">x</div></div></div>`,
+      "div.menu-heading",
     ],
     ["a storage's address", `<ul class="storage-list"><li><button>x</button></li></ul>`, "button"],
     [

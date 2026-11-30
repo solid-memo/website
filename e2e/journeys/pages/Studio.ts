@@ -99,12 +99,14 @@ export class Studio extends Screen {
   }
 
   /**
-   * Follows Solid Memo's "Open in Studio" in the instance bar: the Studio
+   * Follows Solid Memo's "Studio" in the masthead: the Studio
    * opens in the same page, in the same session, so with no login of its own.
    */
   async openFromApp(): Promise<void> {
     await this.intent("Open Solid Memo Studio from Solid Memo", async () => {
-      await this.app.chrome.instanceNav.getByRole("link", { name: this.t("studio.open") }).click();
+      await this.app.chrome.instanceNav
+        .getByRole("link", { name: this.t("masthead.studio"), exact: true })
+        .click();
       await expect(this.page).toHaveURL(/\/#\/studio\?instance=/);
       await expect(
         this.page

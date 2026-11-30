@@ -31,6 +31,7 @@ import { QUEUE_DEFAULTS } from "../test/fakes/study";
 import { routeToHash, statisticsHref, type RouteRef } from "./router";
 import { queryKeys } from "./queryKeys";
 import { CARDS_PER_PAGE } from "./BrowserScreen";
+import { type Banner, MastheadActions } from "./MastheadActions";
 import { firstRelease } from "@solid-memo/domain/testing/libraryDeck";
 import { librarySeriesUrlOf } from "@solid-memo/domain/libraryLayout";
 import {
@@ -72,9 +73,30 @@ function renderWorkspace(
 ) {
   return render(
     <QueryClientProvider client={queryClient}>
-      <Workspace useCases={useCases} session={session} />
+      <Workspace useCases={useCases} session={session} banner={testBanner} />
     </QueryClientProvider>,
   );
+}
+
+/** The masthead's end, as the app shell shows it: the instance's links and its menu. */
+const testBanner: Banner = (nav) => <MastheadActions nav={nav} />;
+
+/** Opens the masthead's menu, as a press on Menu does. */
+async function openMenu() {
+  fireEvent.click(await screen.findByRole("button", { name: "Menu" }));
+}
+
+/** Follows an item of the masthead's menu. */
+async function followMenu(name: string) {
+  await openMenu();
+  fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
+/** The masthead's menu names the open instance, `name`, over its items; the menu is left closed. */
+async function expectInstance(name: string) {
+  await openMenu();
+  expect(screen.getByRole("group", { name })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
 }
 
 describe("Workspace", () => {
@@ -541,12 +563,13 @@ describe("Workspace", () => {
     expect(window.location.hash).not.toContain("new-instance");
   });
 
-  it("goes straight home with exactly one instance, showing it in the bar", async () => {
+  it("goes straight home with exactly one instance, naming it in the masthead's menu", async () => {
     renderWorkspace(makeUseCases({ listInstances: vi.fn(async () => [instanceA]) }));
     expect(await screen.findByRole("heading", { name: "Decks" })).toBeInTheDocument();
-    expect(screen.getByText("Deck set A")).toBeInTheDocument();
+    await openMenu();
+    const menu = within(screen.getByRole("group", { name: "Deck set A" }));
     expect(
-      screen.getByRole("link", { name: "Open in your Pod (opens in a new tab)" }),
+      menu.getByRole("menuitem", { name: "Open in your Pod (opens in a new tab)" }),
     ).toHaveAttribute("href", instanceA.url);
   });
 
@@ -618,7 +641,7 @@ describe("Workspace", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: "Deck set B" }));
     expect(await screen.findByRole("heading", { name: "Decks" })).toBeInTheDocument();
-    expect(screen.getByText("Deck set B")).toBeInTheDocument();
+    await expectInstance("Deck set B");
   });
 
   it("starts at the storage picker when no instances exist", async () => {
@@ -669,7 +692,7 @@ describe("Workspace", () => {
     fireEvent.submit(screen.getByRole("button", { name: "Create instance" }).closest("form")!);
 
     expect(await screen.findByRole("heading", { name: "Decks" })).toBeInTheDocument();
-    expect(screen.getByText("Deck set A")).toBeInTheDocument();
+    await expectInstance("Deck set A");
     expect(useCases.createInstance).toHaveBeenCalledWith(session, {
       containerUrl: "https://pod.example/solid-memo/main/",
       name: "Deck set A",
@@ -829,7 +852,7 @@ describe("Workspace", () => {
       );
     });
     expect(await screen.findByRole("heading", { name: "Decks" })).toBeInTheDocument();
-    expect(screen.getByText("Deck set B")).toBeInTheDocument();
+    await expectInstance("Deck set B");
   });
 
   it("deletes an instance from the Switch instance view", async () => {
@@ -1112,7 +1135,7 @@ describe("Workspace", () => {
   it("returns to the instance picker from home", async () => {
     renderWorkspace(makeUseCases({ listInstances: vi.fn(async () => [instanceA]) }));
 
-    fireEvent.click(await screen.findByRole("link", { name: "Switch instance" }));
+    await followMenu("Switch instance");
     expect(
       await screen.findByRole("heading", {
         name: "Choose a Solid Memo instance",
@@ -1163,7 +1186,7 @@ describe("Workspace", () => {
   it("opens the preferences from home and navigates back", async () => {
     renderWorkspace(makeUseCases({ listInstances: vi.fn(async () => [instanceA]) }));
 
-    fireEvent.click(await screen.findByRole("link", { name: "Preferences" }));
+    await followMenu("Preferences");
     expect(await screen.findByRole("heading", { name: "Study preferences" })).toBeInTheDocument();
 
     const trail = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
@@ -1202,7 +1225,7 @@ describe("Workspace", () => {
     expect(guest.oldRegistrations).not.toHaveBeenCalled();
   });
 
-  it("opens the statistics from the instance bar", async () => {
+  it("opens the statistics from the masthead", async () => {
     renderWorkspace(makeUseCases({ listInstances: vi.fn(async () => [instanceA]) }));
     fireEvent.click(await screen.findByRole("link", { name: "Statistics" }));
     expect(await screen.findByRole("heading", { name: "Statistics" })).toBeInTheDocument();
@@ -3165,7 +3188,7 @@ describe("Workspace", () => {
       });
       renderWorkspace(useCases);
 
-      fireEvent.click(await screen.findByRole("link", { name: "Preferences" }));
+      await followMenu("Preferences");
       fireEvent.click(await screen.findByLabelText("Developer mode"));
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
 

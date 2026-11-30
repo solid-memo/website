@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import type { ComponentChildren } from "preact";
+import type { Banner } from "./MastheadActions";
 import { useEffect, useState } from "preact/hooks";
 import {
   type UseMutationResult,
@@ -36,7 +37,7 @@ import { DeckListContainer } from "./DeckListContainer";
 import { useCopies } from "./deckTreeEditor";
 import { ErrorMessage } from "./ErrorMessage";
 import { GuestStudyOffer } from "./GuestStudyOffer";
-import { InstanceBar } from "./InstanceBar";
+import { instanceNav } from "./InstanceNav";
 import { InstanceCreator } from "./InstanceCreator";
 import { InstancePickerContainer } from "./InstancePickerContainer";
 import { OldRegistrationsContainer } from "./OldRegistrationsContainer";
@@ -478,8 +479,9 @@ function useRouteCourse(useCases: UseCases, route: RouteRef | null, activeDeck: 
 }
 
 /**
- * The signed-in app: the site header, closed by the open instance's bar,
- * then the main content, from the notices and breadcrumbs to the screen.
+ * The signed-in app: the site header, its masthead with the open
+ * instance's links and menu, then the main content, from the notices and
+ * breadcrumbs to the screen.
  */
 export function Workspace({
   useCases,
@@ -489,8 +491,8 @@ export function Workspace({
 }: {
   useCases: UseCases;
   session: Session;
-  /** What the site header shows above the instance bar (the masthead). */
-  banner?: ComponentChildren;
+  /** What the site header shows (the masthead), given the open instance's links and menu. */
+  banner?: Banner;
   /** What the main content starts with, above the offer of a guest's study (to a user logged in) and the instance's notices. */
   children?: ComponentChildren;
 }) {
@@ -1231,8 +1233,7 @@ export function Workspace({
   return (
     <>
       <header class="site-header">
-        {banner}
-        {activeInstance !== null && <InstanceBar instance={activeInstance} />}
+        {banner?.(activeInstance === null ? undefined : instanceNav(activeInstance))}
       </header>
       <main id={MAIN_ID} tabIndex={-1} class="workspace">
         {children}

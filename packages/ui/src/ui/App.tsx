@@ -21,6 +21,8 @@ import type { PodProvider } from "@solid-memo/domain/podProvider";
 import type { Session } from "@solid-memo/domain/session";
 import illustrationAnimatedUrl from "../assets/illustration-animated.svg";
 import illustrationUrl from "../assets/illustration.svg";
+import { MenuItem } from "./ActionsMenu";
+import { type Banner, MastheadActions } from "./MastheadActions";
 import { ErrorBoundary, SomethingWentWrong } from "./ErrorBoundary";
 import { ErrorMessage } from "./ErrorMessage";
 import { ExternalLink } from "./ExternalLink";
@@ -76,7 +78,7 @@ export interface WorkspaceProps {
   useCases: UseCases;
   session: Session;
   /** What the site header shows first (the top bar and the masthead). */
-  banner?: ComponentChildren;
+  banner: Banner;
   /** What the main content starts with (a guest's discard question). */
   children?: ComponentChildren;
 }
@@ -646,49 +648,58 @@ function AppContent({
     );
   }
 
-  const masthead = (
-    <div class="masthead">
-      <div class="masthead-title">
-        {/* One link home: the logo beside the name is part of it, not a second stop. */}
-        <h1>
-          <a class="brand" href={identity.home}>
-            <Illustration class="logo" alt="" width={60} height={40} />
-            <span class="wordmark">{t(identity.name)}</span>
-          </a>
-        </h1>
-        {/* Its title the whole line, once it is known, for where it is cut short (the Studio's header). */}
-        {session.guest === true ? (
-          <p class="session-line" title={t("app.guestLine")}>
-            {t("app.guestLine")}
-          </p>
-        ) : (
-          <p
-            class="session-line"
-            title={
-              profileName === undefined ? undefined : t("app.loggedInAs", { name: profileName })
-            }
-          >
-            {tx("app.loggedInAs", {
-              name: <ExternalLink url={session.webId}>{profileName}</ExternalLink>,
-            })}
-          </p>
-        )}
-      </div>
-      {session.guest === true ? (
-        <div class="masthead-actions">
-          <button onClick={() => setGuestLoggingIn(true)}>{t("app.keepStudy")}</button>
-          <button onClick={() => setConfirmingDiscard(true)}>{t("app.discardGuest")}</button>
-        </div>
-      ) : (
-        <button onClick={handleLogout}>{t("app.logOut")}</button>
-      )}
-    </div>
-  );
-
-  const banner = (
+  /*
+   * The masthead: the name, who is in, then what the workspace links to
+   * and one menu of what is used now and then, Log out last. A guest's
+   * "Keep my study" stays in sight, the one thing a guest should not miss.
+   */
+  const banner: Banner = (nav) => (
     <>
       <TopBar />
-      {masthead}
+      <div class="masthead">
+        <div class="masthead-title">
+          {/* One link home: the logo beside the name is part of it, not a second stop. */}
+          <h1>
+            <a class="brand" href={identity.home}>
+              <Illustration class="logo" alt="" width={60} height={40} />
+              <span class="wordmark">{t(identity.name)}</span>
+            </a>
+          </h1>
+          {/* Its title the whole line, once it is known, for where it is cut short (the Studio's header). */}
+          {session.guest === true ? (
+            <p class="session-line" title={t("app.guestLine")}>
+              {t("app.guestLine")}
+            </p>
+          ) : (
+            <p
+              class="session-line"
+              title={
+                profileName === undefined ? undefined : t("app.loggedInAs", { name: profileName })
+              }
+            >
+              {tx("app.loggedInAs", {
+                name: <ExternalLink url={session.webId}>{profileName}</ExternalLink>,
+              })}
+            </p>
+          )}
+        </div>
+        <MastheadActions
+          nav={nav}
+          lead={
+            session.guest === true && (
+              <button onClick={() => setGuestLoggingIn(true)}>{t("app.keepStudy")}</button>
+            )
+          }
+        >
+          {session.guest === true ? (
+            <MenuItem danger onSelect={() => setConfirmingDiscard(true)}>
+              {t("app.discardGuest")}
+            </MenuItem>
+          ) : (
+            <MenuItem onSelect={() => void handleLogout()}>{t("app.logOut")}</MenuItem>
+          )}
+        </MastheadActions>
+      </div>
     </>
   );
   const discardConfirm = confirmingDiscard && (
@@ -705,7 +716,7 @@ function AppContent({
     <ErrorBoundary
       fallback={(error, reset) => (
         <>
-          <header class="site-header">{banner}</header>
+          <header class="site-header">{banner()}</header>
           <main id={MAIN_ID} tabIndex={-1} class="workspace">
             {discardConfirm}
             <SomethingWentWrong error={error} source={source} onTryAgain={reset} />

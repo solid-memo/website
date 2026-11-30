@@ -737,7 +737,7 @@ export function StudioWorkspace({ useCases, session, banner, children }: Workspa
       {/* One gate for the screen, the card beside it and the rest of the shell: a host chosen in one is chosen in all. */}
       <ScreenPictures useCases={useCases} deck={activeDeck} draftUrl={draftUrl}>
         <StudioShell
-          banner={banner}
+          banner={banner()}
           backHref={instanceUrl === null ? "#/" : decksHref(instanceUrl)}
           route={route}
           instances={instances ?? []}

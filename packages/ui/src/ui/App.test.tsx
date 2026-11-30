@@ -80,6 +80,12 @@ function renderApp(
   return { ...rendered, queryClient };
 }
 
+/** Chooses an item of the masthead's menu, as a press on Menu, then on the item, does. */
+async function chooseFromMenu(name: string) {
+  fireEvent.click(await screen.findByRole("button", { name: "Menu" }));
+  fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
 describe("AppShell", () => {
   it("speaks the language the use cases pick from the browser's", async () => {
     const useCases = makeUseCases({ language: vi.fn(() => "sv" as const) });
@@ -606,7 +612,7 @@ describe("AppShell", () => {
       expect(window.location.hash).toBe("#/");
     });
 
-    it("puts the open instance's bar in the banner, as a navigation landmark", async () => {
+    it("puts the open instance's links and menu in the banner, the links a navigation landmark", async () => {
       window.location.hash = "";
       const instance = { url: "https://pod.example/solid-memo/main/", name: "Main" };
       renderApp(
@@ -615,12 +621,19 @@ describe("AppShell", () => {
           listInstances: vi.fn(async () => [instance]),
         }),
       );
-      const bar = await screen.findByRole("navigation", { name: "Instance" });
-      expect(bar.closest("header")).toBe(screen.getByRole("banner"));
-      expect(within(bar).getByRole("link", { name: "Switch instance" })).toHaveAttribute(
+      const links = await screen.findByRole("navigation", { name: "Instance" });
+      expect(links.closest("header")).toBe(screen.getByRole("banner"));
+      expect(within(links).getByRole("link", { name: "Statistics" })).toHaveAttribute(
+        "href",
+        "#/statistics?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F",
+      );
+      fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Menu" }));
+      const menu = within(screen.getByRole("group", { name: "Main" }));
+      expect(menu.getByRole("menuitem", { name: "Switch instance" })).toHaveAttribute(
         "href",
         "#/instances",
       );
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
       // The main content opens on the screen, not on the site's header.
       expect(
         await within(screen.getByRole("main")).findByRole("heading", { name: "Decks" }),
@@ -696,7 +709,7 @@ describe("AppShell", () => {
       if (window.location.hash !== "#/") throw new Error("screen failed");
       return (
         <>
-          <header class="site-header">{banner}</header>
+          <header class="site-header">{banner()}</header>
           <main id={MAIN_ID}>
             {children}
             <p>The deck list</p>
@@ -763,7 +776,7 @@ describe("AppShell", () => {
       expect(within(banner).getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
       expect(screen.getByRole("contentinfo")).toHaveTextContent("Report an issue");
       // The masthead's own questions still come up, above the error.
-      fireEvent.click(within(banner).getByRole("button", { name: "Discard" }));
+      await chooseFromMenu("Discard");
       expect(
         within(screen.getByRole("main")).getByRole("region", {
           name: "Discard your study as a guest",
@@ -1137,9 +1150,9 @@ describe("AppShell", () => {
     expect(
       screen.getAllByRole("link").filter((link) => link.getAttribute("href") === "#/"),
     ).toHaveLength(1);
-    // The masthead and instance bar make the banner, above the main content.
+    // The masthead, with the instance's links and its menu, makes the banner, above the main content.
     const banner = screen.getByRole("banner");
-    expect(within(banner).getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(within(banner).getByRole("button", { name: "Menu" })).toBeInTheDocument();
     expect(container.querySelector("main .masthead")).toBeNull();
     expect(useCases.discoverAccount).not.toHaveBeenCalled();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Created by antwika");
@@ -1189,9 +1202,9 @@ describe("AppShell", () => {
     });
     renderApp(useCases);
 
-    const logOut = await screen.findByRole("button", { name: "Log out" });
+    const menu = await screen.findByRole("button", { name: "Menu" });
     const banner = screen.getByRole("banner");
-    expect(banner).toContainElement(logOut);
+    expect(banner).toContainElement(menu);
     expect(within(banner).getByRole("combobox", { name: "Language" })).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByText("Loading your Solid Memo instances", {
@@ -1215,9 +1228,8 @@ describe("AppShell", () => {
         "pod unreachable",
       ),
     );
-    expect(
-      within(screen.getByRole("banner")).getByRole("button", { name: "Log out" }),
-    ).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("menuitem", { name: "Log out" })).toBeInTheDocument();
   });
 
   describe("after a completed login", () => {
@@ -1239,7 +1251,7 @@ describe("AppShell", () => {
         expect(useCases.discoverAccount).toHaveBeenCalledWith(session);
       });
       // The workspace is not there yet.
-      expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
 
       await act(async () =>
         resolveAccount({
@@ -1255,7 +1267,7 @@ describe("AppShell", () => {
       expect(screen.getByText("https://alice.example/")).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-      expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
       expect(screen.getByText(/Logged in as/)).toHaveTextContent("Logged in as Alice");
       // Whole in its title, where the Studio's header cuts it short.
       expect(screen.getByText(/Logged in as/)).toHaveAttribute("title", "Logged in as Alice");
@@ -1334,7 +1346,7 @@ describe("AppShell", () => {
             connectedScreenChoice: vi.fn(async () => ({ instances: [instance], skipped: true })),
           }),
         );
-        expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
         expect(screen.getByText(/Logged in as/)).toHaveTextContent("Logged in as Alice");
         expect(shown()).toBe(false);
       });
@@ -1345,7 +1357,7 @@ describe("AppShell", () => {
         expect(await screen.findByRole("heading", { name: CONNECTED })).toBeInTheDocument();
         fireEvent.click(screen.getByRole("checkbox", { name: SKIP }));
         fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-        expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
         expect(useCases.skipConnectedScreen).toHaveBeenCalledWith([instance]);
       });
 
@@ -1403,7 +1415,7 @@ describe("AppShell", () => {
       it("is not asked about by a session restored without a login", async () => {
         const useCases = makeUseCases({ restoreSession: vi.fn(async () => restored) });
         renderApp(useCases);
-        expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
         expect(useCases.connectedScreenChoice).not.toHaveBeenCalled();
       });
     });
@@ -1478,18 +1490,18 @@ describe("AppShell", () => {
         recoverSession: vi.fn(() => new Promise<void>(() => {})),
       });
       renderApp(useCases);
-      await screen.findByRole("button", { name: "Log out" });
+      await screen.findByRole("button", { name: "Menu" });
 
       expire();
       await waitFor(() => expect(useCases.recoverSession).toHaveBeenCalledOnce());
-      expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
       expect(screen.queryByText("Your session has expired. Please log in again.")).toBeNull();
     });
 
     it("waits for the writes under way before it reloads", async () => {
       const { useCases, expire } = expiring();
       const { queryClient } = renderApp(useCases);
-      await screen.findByRole("button", { name: "Log out" });
+      await screen.findByRole("button", { name: "Menu" });
       /** A write under way, and what finishes it. */
       function writing() {
         let finish!: () => void;
@@ -1522,7 +1534,7 @@ describe("AppShell", () => {
       try {
         const { useCases, expire } = expiring();
         const { queryClient } = renderApp(useCases);
-        await screen.findByRole("button", { name: "Log out" });
+        await screen.findByRole("button", { name: "Menu" });
         void queryClient
           .getMutationCache()
           .build(queryClient, { mutationFn: () => new Promise<void>(() => {}) })
@@ -1545,7 +1557,7 @@ describe("AppShell", () => {
         }),
       });
       renderApp(useCases);
-      await screen.findByRole("button", { name: "Log out" });
+      await screen.findByRole("button", { name: "Menu" });
 
       expire();
       expect(
@@ -1571,13 +1583,13 @@ describe("AppShell", () => {
     it("goes to the landing, logging in first, its cache cleared, starting no logout", async () => {
       const { useCases, hear } = hearing({ restoreSession: vi.fn(async () => restored) });
       const { queryClient } = renderApp(useCases);
-      await screen.findByRole("button", { name: "Log out" });
+      await screen.findByRole("button", { name: "Menu" });
       queryClient.setQueryData(["pod data"], "kept until now");
 
       hear();
 
       expect(await screen.findByRole("button", { name: "Log in with Solid" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
       expect(landingSections()).toEqual([
         "Log in with your Pod",
         "Try it right away",
@@ -1627,7 +1639,7 @@ describe("AppShell", () => {
     });
     renderApp(useCases);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+    await chooseFromMenu("Log out");
 
     await waitFor(() => {
       expect(useCases.logout).toHaveBeenCalledOnce();
@@ -1651,7 +1663,9 @@ describe("AppShell", () => {
         expect.stringMatching(/^You are trying Solid Memo as a guest/),
       );
       expect(useCases.startGuest).toHaveBeenCalledWith("My study");
-      expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+      expect(screen.getByRole("menuitem", { name: "Discard" })).toBeInTheDocument();
+      expect(screen.queryByRole("menuitem", { name: "Log out" })).toBeNull();
       expect(useCases.findGuestStudy).not.toHaveBeenCalled();
     });
 
@@ -1686,7 +1700,7 @@ describe("AppShell", () => {
         window.history.replaceState(null, "", link);
         const useCases = makeUseCases({ restoreSession: vi.fn(async () => restored) });
         renderApp(useCases);
-        expect(await screen.findByRole("button", { name: "Log out" })).toBeInTheDocument();
+        expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
         expect(useCases.startGuest).not.toHaveBeenCalled();
       });
 
@@ -1754,9 +1768,8 @@ describe("AppShell", () => {
         restoreSession: vi.fn(async () => ({ session: guest, origin: "restored" as const })),
       });
       renderApp(useCases);
-      const discard = await screen.findByRole("button", { name: "Discard" });
-      discard.focus();
-      fireEvent.click(discard);
+      const menu = await screen.findByRole("button", { name: "Menu" });
+      await chooseFromMenu("Discard");
       // The question takes the focus, read out as its description; Cancel gives it back.
       const region = screen.getByRole("region", { name: "Discard your study as a guest" });
       expect(region).toHaveTextContent("This cannot be undone.");
@@ -1765,15 +1778,15 @@ describe("AppShell", () => {
       screen.getByRole("button", { name: "Cancel" }).focus();
       fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
       expect(screen.queryByRole("region", { name: "Discard your study as a guest" })).toBeNull();
-      expect(discard).toHaveFocus();
+      expect(menu).toHaveFocus();
       // Escape cancels too.
-      fireEvent.click(discard);
+      await chooseFromMenu("Discard");
       fireEvent.keyDown(screen.getByRole("region", { name: "Discard your study as a guest" }), {
         key: "Escape",
       });
       expect(screen.queryByRole("region", { name: "Discard your study as a guest" })).toBeNull();
-      expect(discard).toHaveFocus();
-      fireEvent.click(discard);
+      expect(menu).toHaveFocus();
+      await chooseFromMenu("Discard");
       fireEvent.keyDown(screen.getByRole("region", { name: "Discard your study as a guest" }), {
         key: "Enter",
       });
@@ -1782,7 +1795,7 @@ describe("AppShell", () => {
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
       expect(useCases.discardGuest).not.toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+      await chooseFromMenu("Discard");
       fireEvent.click(screen.getByRole("button", { name: "Delete it" }));
       expect(
         await screen.findByRole("heading", { name: "Log in with your Pod" }),
@@ -1796,7 +1809,7 @@ describe("AppShell", () => {
         discardGuest: vi.fn(async () => Promise.reject(new Error("storage refused"))),
       });
       renderApp(useCases);
-      fireEvent.click(await screen.findByRole("button", { name: "Discard" }));
+      await chooseFromMenu("Discard");
       fireEvent.click(screen.getByRole("button", { name: "Delete it" }));
       expect(
         (await screen.findByText("storage refused")).closest("[role=alert]"),

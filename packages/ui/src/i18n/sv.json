@@ -843,13 +843,14 @@
     "studyLabel": "Studera {deck}",
     "studyButton": "Studera"
   },
-  "instanceBar": {
+  "masthead": {
+    "label": "Instans",
     "statistics": "Statistik",
+    "studio": "Studio",
+    "menu": "Meny",
     "preferences": "Inställningar",
-    "switch": "Byt instans",
-    "inBrowser": "Sparas i den här webbläsaren",
     "openInPod": "Öppna i din Pod",
-    "label": "Instans"
+    "switch": "Byt instans"
   },
   "instanceCreator": {
     "heading": "Ny instans av Solid Memo",
@@ -881,7 +882,9 @@
     "deleted": "Tog bort instansen ”{name}”.",
     "removed": "Tog bort instansen ”{name}” från din lista.",
     "outsidePod": "Utanför din Pod, så Solid Memo kan inte ta bort den.",
-    "listFull": "Solid Memo visar högst {limit} instanser, så alla dina kanske inte finns här."
+    "listFull": "Solid Memo visar högst {limit} instanser, så alla dina kanske inte finns här.",
+    "inBrowser": "Sparas i den här webbläsaren",
+    "openInPod": "Öppna i din Pod"
   },
   "keptFolder": {
     "text": "Solid Memo tog bort sina egna data och behöll {link}: en annan app har lagt filer där.",

@@ -15,7 +15,9 @@ What the app does today:
 - **Keyboard**: the screens work with the keyboard alone. The first
   Tab reaches "Skip to content", and as a screen opens, the focus moves
   to its heading, so a screen reader says where the learner is
-  ([user-guide.md](user-guide.md#on-every-screen)).
+  ([user-guide.md](user-guide.md#on-every-screen)). A learner who moves
+  the focus elsewhere while the screen loads, into the masthead's menu
+  say, keeps it there.
 - **Languages**: each text, the app's and a deck's, is marked with its
   language for a screen reader, and right-to-left text, such as Arabic,
   reads right to left
