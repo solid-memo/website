@@ -21,6 +21,16 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.0](https://github.com/solid-memo/website/compare/v8.6.7...v8.7.0) (2026-11-30)
+
+### Features
+
+* **ui:** fold the instance bar into the masthead, behind one menu ([9b645ea](https://github.com/solid-memo/website/commit/9b645eafda72749d7a2504fe3302573bdf26ee53)), closes [#1109](https://github.com/solid-memo/website/issues/1109)
+
+### Fixes
+
+* **ui:** leave the focus where the learner moved it while a screen loads ([d1478d7](https://github.com/solid-memo/website/commit/d1478d7271833f2e063d30a886a477724973ccf0)), closes [#1109](https://github.com/solid-memo/website/issues/1109)
+
 ## [8.6.7](https://github.com/solid-memo/website/compare/v8.6.6...v8.6.7) (2026-11-29)
 
 ### Fixes
