@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.4](https://github.com/solid-memo/website/compare/v8.7.3...v8.7.4) (2026-11-30)
+
+### Fixes
+
+* **ui:** show the language chosen at once, while its messages load ([fada6ee](https://github.com/solid-memo/website/commit/fada6ee67bdd3997d7a8b23edcc7a0bc4b27597e)), closes [#1126](https://github.com/solid-memo/website/issues/1126)
+
 ## [8.7.3](https://github.com/solid-memo/website/compare/v8.7.2...v8.7.3) (2026-11-30)
 
 ### Fixes
