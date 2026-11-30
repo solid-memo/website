@@ -8,6 +8,7 @@ import {
   createThing,
   type Dataset,
   getStringNoLocale,
+  getTermAll,
   getThing,
   getThingAll,
   getUrl,
@@ -61,6 +62,10 @@ const EXTENDED_PROFILE = "https://alice.example/profile";
 const STORAGE_ROOT = "https://alice.example/";
 
 const noFetch = vi.fn() as unknown as typeof globalThis.fetch;
+
+/** The values, of any kind, the subject has for the property. */
+const getTermAllOf = (thing: NamedSubject, predicate: string) =>
+  getTermAll(thing, predicate).map((term) => term.value);
 
 /** Alice's WebID document, naming her storage, with `build` applied. */
 function profileDataset(build: (thing: SubjectBuilder) => SubjectBuilder = (t) => t): Dataset {
@@ -1727,15 +1732,15 @@ describe("removeInstanceRegistrations", () => {
     let dataset = datasetFrom(PRIVATE_INDEX);
     dataset = setThing(
       dataset,
-      registration("a", SOLID.instanceContainer, "https://alice.example/solid-memo/a/"),
+      registration("sm-inst-a", SOLID.instanceContainer, "https://alice.example/solid-memo/a/"),
     );
     dataset = setThing(
       dataset,
-      registration("a2", SOLID.instance, "https://alice.example/solid-memo/a"),
+      registration("sm-inst-a2", SOLID.instance, "https://alice.example/solid-memo/a"),
     );
     dataset = setThing(
       dataset,
-      registration("b", SOLID.instanceContainer, "https://alice.example/solid-memo/b/"),
+      registration("sm-inst-b", SOLID.instanceContainer, "https://alice.example/solid-memo/b/"),
     );
     dataset = setThing(
       dataset,
@@ -1747,7 +1752,7 @@ describe("removeInstanceRegistrations", () => {
     );
     dataset = setThing(
       dataset,
-      buildThing(createThing({ url: `${PRIVATE_INDEX}#cat-a` }))
+      buildThing(createThing({ url: `${PRIVATE_INDEX}#sm-cat-a` }))
         .addIri(RDF.type, SOLID.TypeRegistration)
         .addIri(SOLID.forClass, DCAT.Catalog)
         .addIri(SOLID.instance, "https://alice.example/solid-memo/a/catalog.ttl#catalog")
@@ -1755,7 +1760,7 @@ describe("removeInstanceRegistrations", () => {
     );
     dataset = setThing(
       dataset,
-      buildThing(createThing({ url: `${PRIVATE_INDEX}#cat-b` }))
+      buildThing(createThing({ url: `${PRIVATE_INDEX}#sm-cat-b` }))
         .addIri(RDF.type, SOLID.TypeRegistration)
         .addIri(SOLID.forClass, DCAT.Catalog)
         .addIri(SOLID.instance, "https://alice.example/solid-memo/b/catalog.ttl#catalog")
@@ -1804,9 +1809,9 @@ describe("removeInstanceRegistrations", () => {
     expect(saveUrl).toBe(PRIVATE_INDEX);
     const remaining = getThingAll(saved as Dataset).map((t) => t.url);
     expect(remaining).toEqual([
-      `${PRIVATE_INDEX}#b`,
+      `${PRIVATE_INDEX}#sm-inst-b`,
       `${PRIVATE_INDEX}#other`,
-      `${PRIVATE_INDEX}#cat-b`,
+      `${PRIVATE_INDEX}#sm-cat-b`,
       `${PRIVATE_INDEX}#cat-elsewhere`,
       `${PRIVATE_INDEX}#cat-shared`,
       `${PRIVATE_INDEX}#inst-shared`,
@@ -1827,13 +1832,13 @@ describe("removeInstanceRegistrations", () => {
     const MAIN = "https://alice.example/solid-memo/a/";
     mockDatasets({
       [PRIVATE_INDEX]: privateIndex(
-        registered("cat", DCAT.Catalog, SOLID.instance, `${MAIN}catalog.ttl#catalog`),
-        registered("deck", SM.Deck, SOLID.instance, `${MAIN}catalog.ttl`),
-        registered("draft", SM.Deck, SOLID.instanceContainer, `${MAIN}drafts/`),
-        registered("card", SM.Card, SOLID.instanceContainer, `${MAIN}decks/`),
-        registered("review", SM.ReviewState, SOLID.instanceContainer, `${MAIN}reviews/`),
+        registered("sm-cat-1", DCAT.Catalog, SOLID.instance, `${MAIN}catalog.ttl#catalog`),
+        registered("sm-deck-1", SM.Deck, SOLID.instance, `${MAIN}catalog.ttl`),
+        registered("sm-draft-1", SM.Deck, SOLID.instanceContainer, `${MAIN}drafts/`),
+        registered("sm-card-1", SM.Card, SOLID.instanceContainer, `${MAIN}decks/`),
+        registered("sm-review-1", SM.ReviewState, SOLID.instanceContainer, `${MAIN}reviews/`),
         // Under the other predicate: still the instance's answers' container.
-        registered("answer", SM.Answer, SOLID.instance, `${MAIN}history/`),
+        registered("sm-answer-1", SM.Answer, SOLID.instance, `${MAIN}history/`),
         // Another app's, below the folder, and another instance's.
         registered("their-cards", SM.Card, SOLID.instanceContainer, `${MAIN}decks/theirs/`),
         registered("their-decks", SM.Deck, SOLID.instance, `${MAIN}attachments/decks.ttl`),
@@ -1872,7 +1877,7 @@ describe("removeInstanceRegistrations", () => {
     vi.mocked(readDocument).mockImplementation((async () =>
       readOf(
         privateIndex(
-          registered("inst", SM.Instance, SOLID.instanceContainer, MAIN),
+          registered("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN),
           // Meanwhile another app registered its notes.
           ...(++reads === 1
             ? []
@@ -1895,11 +1900,211 @@ describe("removeInstanceRegistrations", () => {
     expect(getThingAll(saved).map((thing) => thing.url)).toEqual([`${PRIVATE_INDEX}#notes`]);
   });
 
+  it("removes only the links to the instance's data from a subject that says more than a registration of its own, the index's own subject too", async () => {
+    const A = "https://alice.example/solid-memo/a/";
+    const NOTE = "https://example.org/app#note";
+    const RECIPE = "https://schema.org/Recipe";
+    const LOCATION = "https://example.org/app#location";
+    mockDatasets({
+      [PUBLIC_INDEX]: [
+        // The index document's own subject, given a registration's statements besides.
+        buildThing(createThing({ url: PUBLIC_INDEX }))
+          .addIri(RDF.type, SOLID.TypeIndex)
+          .addIri(RDF.type, SOLID.ListedDocument)
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .build(),
+        // Named as Solid Memo names one, for another class besides, given another app's note.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-2` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, RECIPE)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .addStringNoLocale(DCTERMS.title, "Recipes")
+          .addStringNoLocale(NOTE, "kept")
+          .build(),
+        // Named as Solid Memo names one, with another app's class besides.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-3` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(RDF.type, "https://example.org/app#Entry")
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instance, A)
+          .addStringNoLocale(DCTERMS.title, "Notes")
+          .build(),
+        // Named as Solid Memo names one, naming something else besides.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-6` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .addIri(SOLID.instanceContainer, "https://alice.example/notes/")
+          .addStringNoLocale(NOTE, "kept")
+          .build(),
+        // Named as Solid Memo names one, for a class it registered too, naming data under another property.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-4` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, DCAT.Catalog)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .addIri(LOCATION, "https://alice.example/catalogs/")
+          .build(),
+        // Named as Solid Memo names one, saying nothing but a registration's statements, for another class besides.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-5` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, RECIPE)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .addStringNoLocale(DCTERMS.title, "Cookbook")
+          .build(),
+        // Solid Memo's own, which goes whole.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#sm-inst-1` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, A)
+          .addStringNoLocale(DCTERMS.title, "Main")
+          .build(),
+      ].reduce((dataset, thing) => setThing(dataset, thing), datasetFrom(PUBLIC_INDEX)),
+    });
+
+    await removeInstanceRegistrations(PUBLIC_INDEX, A, noFetch);
+
+    expect(writeDocument).toHaveBeenCalledOnce();
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    expect(getThing(saved, `${PUBLIC_INDEX}#sm-inst-1`)).toBeNull();
+    const index = getThing(saved, PUBLIC_INDEX)!;
+    expect(getUrlAll(index, RDF.type)).toEqual([
+      SOLID.TypeIndex,
+      SOLID.ListedDocument,
+      SOLID.TypeRegistration,
+    ]);
+    expect(getUrlAll(index, SOLID.forClass)).toEqual([SM.Instance]);
+    expect(getUrlAll(index, SOLID.instanceContainer)).toEqual([]);
+    const recipes = getThing(saved, `${PUBLIC_INDEX}#sm-inst-2`)!;
+    expect(getUrlAll(recipes, RDF.type)).toEqual([SOLID.TypeRegistration]);
+    expect(getUrlAll(recipes, SOLID.forClass)).toEqual([RECIPE, SM.Instance]);
+    expect(getUrlAll(recipes, SOLID.instanceContainer)).toEqual([]);
+    expect(getStringNoLocale(recipes, DCTERMS.title)).toBe("Recipes");
+    expect(getStringNoLocale(recipes, NOTE)).toBe("kept");
+    const notes = getThing(saved, `${PUBLIC_INDEX}#sm-inst-3`)!;
+    expect(getUrlAll(notes, RDF.type)).toEqual([
+      SOLID.TypeRegistration,
+      "https://example.org/app#Entry",
+    ]);
+    expect(getUrlAll(notes, SOLID.forClass)).toEqual([SM.Instance]);
+    expect(getUrlAll(notes, SOLID.instance)).toEqual([]);
+    expect(getStringNoLocale(notes, DCTERMS.title)).toBe("Notes");
+    const shared = getThing(saved, `${PUBLIC_INDEX}#sm-inst-6`)!;
+    expect(getUrlAll(shared, RDF.type)).toEqual([SOLID.TypeRegistration]);
+    expect(getUrlAll(shared, SOLID.forClass)).toEqual([SM.Instance]);
+    expect(getUrlAll(shared, SOLID.instanceContainer)).toEqual(["https://alice.example/notes/"]);
+    expect(getStringNoLocale(shared, NOTE)).toBe("kept");
+    const catalogs = getThing(saved, `${PUBLIC_INDEX}#sm-inst-4`)!;
+    expect(getUrlAll(catalogs, RDF.type)).toEqual([SOLID.TypeRegistration]);
+    expect(getUrlAll(catalogs, SOLID.forClass)).toEqual([DCAT.Catalog, SM.Instance]);
+    expect(getUrlAll(catalogs, SOLID.instanceContainer)).toEqual([]);
+    expect(getUrlAll(catalogs, LOCATION)).toEqual(["https://alice.example/catalogs/"]);
+    const cookbook = getThing(saved, `${PUBLIC_INDEX}#sm-inst-5`)!;
+    expect(getUrlAll(cookbook, RDF.type)).toEqual([SOLID.TypeRegistration]);
+    expect(getUrlAll(cookbook, SOLID.forClass)).toEqual([RECIPE, SM.Instance]);
+    expect(getUrlAll(cookbook, SOLID.instanceContainer)).toEqual([]);
+    expect(getStringNoLocale(cookbook, DCTERMS.title)).toBe("Cookbook");
+  });
+
+  it("removes only the links to the instance's data from a subject it did not name, or that has a value of a kind it does not write, keeping its type, classes and title", async () => {
+    const A = "https://alice.example/solid-memo/a/";
+    const own = (id: string) =>
+      buildThing(createThing({ url: `${PUBLIC_INDEX}#${id}` }))
+        .addIri(RDF.type, SOLID.TypeRegistration)
+        .addIri(SOLID.forClass, SM.Instance)
+        .addIri(SOLID.instanceContainer, A);
+    mockDatasets({
+      [PUBLIC_INDEX]: [
+        // Says nothing but what Solid Memo writes, but not named as it names one.
+        buildThing(own("foo").build()).addStringNoLocale(DCTERMS.title, "Foreign title").build(),
+        // A catalog registration of another app's, named its own way, given the instance's catalog.
+        buildThing(createThing({ url: `${PUBLIC_INDEX}#catalogs` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, DCAT.Catalog)
+          .addIri(SOLID.instance, `${A}catalog.ttl#catalog`)
+          .addStringNoLocale(DCTERMS.title, "My catalogs")
+          .build(),
+        // Named as Solid Memo names one, with a literal where it writes an IRI, or an IRI for its title.
+        buildThing(own("sm-inst-type").build())
+          .addStringNoLocale(RDF.type, "ex:Thing")
+          .addStringNoLocale(DCTERMS.title, "Typed")
+          .build(),
+        buildThing(own("sm-inst-for").build())
+          .addStringNoLocale(SOLID.forClass, "ex:Thing")
+          .addStringNoLocale(DCTERMS.title, "For")
+          .build(),
+        buildThing(own("sm-inst-link").build())
+          .addStringNoLocale(SOLID.instance, "elsewhere")
+          .addStringNoLocale(DCTERMS.title, "Link")
+          .build(),
+        buildThing(own("sm-inst-title").build())
+          .addIri(DCTERMS.title, "https://example.org/title")
+          .build(),
+      ].reduce((dataset, thing) => setThing(dataset, thing), datasetFrom(PUBLIC_INDEX)),
+    });
+
+    await removeInstanceRegistrations(PUBLIC_INDEX, A, noFetch);
+
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    const left = (id: string) => {
+      const thing = getThing(saved, `${PUBLIC_INDEX}#${id}`)!;
+      return {
+        types: getTermAllOf(thing, RDF.type),
+        forClasses: getTermAllOf(thing, SOLID.forClass),
+        links: [
+          ...getTermAllOf(thing, SOLID.instanceContainer),
+          ...getTermAllOf(thing, SOLID.instance),
+        ],
+        titles: getTermAllOf(thing, DCTERMS.title),
+      };
+    };
+    expect(left("foo")).toEqual({
+      types: [SOLID.TypeRegistration],
+      forClasses: [SM.Instance],
+      links: [],
+      titles: ["Foreign title"],
+    });
+    expect(left("catalogs")).toEqual({
+      types: [SOLID.TypeRegistration],
+      forClasses: [DCAT.Catalog],
+      links: [],
+      titles: ["My catalogs"],
+    });
+    expect(left("sm-inst-type")).toEqual({
+      types: [SOLID.TypeRegistration, "ex:Thing"],
+      forClasses: [SM.Instance],
+      links: [],
+      titles: ["Typed"],
+    });
+    expect(left("sm-inst-for")).toEqual({
+      types: [SOLID.TypeRegistration],
+      forClasses: [SM.Instance, "ex:Thing"],
+      links: [],
+      titles: ["For"],
+    });
+    expect(left("sm-inst-link")).toEqual({
+      types: [SOLID.TypeRegistration],
+      forClasses: [SM.Instance],
+      links: ["elsewhere"],
+      titles: ["Link"],
+    });
+    expect(left("sm-inst-title")).toEqual({
+      types: [SOLID.TypeRegistration],
+      forClasses: [SM.Instance],
+      links: [],
+      titles: ["https://example.org/title"],
+    });
+  });
+
   it("does not save when nothing matched", async () => {
     mockDatasets({
       [PRIVATE_INDEX]: setThing(
         datasetFrom(PRIVATE_INDEX),
-        registration("b", SOLID.instanceContainer, "https://alice.example/solid-memo/b/"),
+        registration("sm-inst-b", SOLID.instanceContainer, "https://alice.example/solid-memo/b/"),
       ),
     });
 
@@ -2019,6 +2224,30 @@ describe("readOldRegistrations and removeOldRegistrations", () => {
     ]);
   });
 
+  it("of an old registration that says more than the app writes, removes only what registers the instance's data", async () => {
+    const NOTE = "https://example.org/app#note";
+    const more = buildThing(
+      registered("sm-card-x", SM.Card, SOLID.instanceContainer, `${MAIN}decks/`),
+    )
+      .addIri(RDF.type, "https://example.org/app#Shelf")
+      .addStringNoLocale(NOTE, "kept")
+      .build();
+    mockDatasets({ [PRIVATE_INDEX]: privateIndex(instance(), more) });
+
+    await removeOldRegistrations(PRIVATE_INDEX, MAIN, noFetch);
+
+    expect(writeDocument).toHaveBeenCalledOnce();
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    const kept = getThing(saved, `${PRIVATE_INDEX}#sm-card-x`)!;
+    expect(getUrlAll(kept, SOLID.instanceContainer)).toEqual([]);
+    expect(getUrlAll(kept, SOLID.forClass)).toEqual([SM.Card]);
+    expect(getUrlAll(kept, RDF.type)).toEqual([
+      SOLID.TypeRegistration,
+      "https://example.org/app#Shelf",
+    ]);
+    expect(getStringNoLocale(kept, NOTE)).toBe("kept");
+  });
+
   it("reads the index again and removes what is still there when it changed meanwhile", async () => {
     let reads = 0;
     vi.mocked(readDocument).mockImplementation((async () =>
@@ -2087,21 +2316,26 @@ describe("renameInstanceRegistrations", () => {
   it("renames the instance's registration and each one earlier versions wrote for its data, in one save, and no other", async () => {
     mockDatasets({
       [PRIVATE_INDEX]: index(
-        registration("inst", SM.Instance, SOLID.instance, "https://alice.example/solid-memo/main"),
-        registration("cat", DCAT.Catalog, SOLID.instance, `${MAIN}catalog.ttl#catalog`),
-        registration("deck", SM.Deck, SOLID.instance, `${MAIN}catalog.ttl`),
-        registration("card", SM.Card, SOLID.instanceContainer, `${MAIN}decks/`),
-        registration("review", SM.ReviewState, SOLID.instanceContainer, `${MAIN}reviews/`),
-        registration("answer", SM.Answer, SOLID.instanceContainer, `${MAIN}history/`),
-        registration("draft", SM.Deck, SOLID.instanceContainer, `${MAIN}drafts/`),
         registration(
-          "other",
+          "sm-inst-1",
+          SM.Instance,
+          SOLID.instance,
+          "https://alice.example/solid-memo/main",
+        ),
+        registration("sm-cat-1", DCAT.Catalog, SOLID.instance, `${MAIN}catalog.ttl#catalog`),
+        registration("sm-deck-1", SM.Deck, SOLID.instance, `${MAIN}catalog.ttl`),
+        registration("sm-card-1", SM.Card, SOLID.instanceContainer, `${MAIN}decks/`),
+        registration("sm-review-1", SM.ReviewState, SOLID.instanceContainer, `${MAIN}reviews/`),
+        registration("sm-answer-1", SM.Answer, SOLID.instanceContainer, `${MAIN}history/`),
+        registration("sm-draft-1", SM.Deck, SOLID.instanceContainer, `${MAIN}drafts/`),
+        registration(
+          "sm-inst-2",
           SM.Instance,
           SOLID.instanceContainer,
           "https://alice.example/solid-memo/b/",
         ),
         registration(
-          "other-cat",
+          "sm-cat-2",
           DCAT.Catalog,
           SOLID.instance,
           "https://alice.example/solid-memo/b/catalog.ttl#catalog",
@@ -2114,25 +2348,112 @@ describe("renameInstanceRegistrations", () => {
     await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
     expect(writeDocument).toHaveBeenCalledOnce();
     const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
-    expect(titleOf(saved, "inst")).toBe("Languages");
-    expect(titleOf(saved, "cat")).toBe("Languages");
-    expect(titleOf(saved, "deck")).toBe("Languages");
-    expect(titleOf(saved, "card")).toBe("Languages");
-    expect(titleOf(saved, "review")).toBe("Languages");
-    expect(titleOf(saved, "answer")).toBe("Languages");
-    expect(titleOf(saved, "draft")).toBe("Languages");
-    expect(titleOf(saved, "other")).toBe("Main");
-    expect(titleOf(saved, "other-cat")).toBe("Main");
+    expect(titleOf(saved, "sm-inst-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-cat-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-deck-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-card-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-review-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-answer-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-draft-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-inst-2")).toBe("Main");
+    expect(titleOf(saved, "sm-cat-2")).toBe("Main");
     expect(titleOf(saved, "note")).toBe("x");
+  });
+
+  it("retitles only a registration that says nothing but what Solid Memo writes, never the index's own subject", async () => {
+    const NOTE = "https://example.org/app#note";
+    mockDatasets({
+      [PRIVATE_INDEX]: index(
+        registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN),
+        buildThing(createThing({ url: PRIVATE_INDEX }))
+          .addIri(RDF.type, SOLID.TypeIndex)
+          .addIri(RDF.type, SOLID.UnlistedDocument)
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, MAIN)
+          .addStringNoLocale(DCTERMS.title, "Index")
+          .build(),
+        buildThing(createThing({ url: `${PRIVATE_INDEX}#sm-inst-3` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, MAIN)
+          .addStringNoLocale(DCTERMS.title, "Other app")
+          .addStringNoLocale(NOTE, "kept")
+          .build(),
+        buildThing(createThing({ url: `${PRIVATE_INDEX}#sm-inst-4` }))
+          .addIri(RDF.type, SOLID.TypeRegistration)
+          .addIri(SOLID.forClass, "https://schema.org/Recipe")
+          .addIri(SOLID.forClass, SM.Instance)
+          .addIri(SOLID.instanceContainer, MAIN)
+          .addStringNoLocale(DCTERMS.title, "Cookbook")
+          .build(),
+      ),
+    });
+    await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
+    expect(writeDocument).toHaveBeenCalledOnce();
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    expect(titleOf(saved, "sm-inst-1")).toBe("Languages");
+    expect(getStringNoLocale(getThing(saved, PRIVATE_INDEX)!, DCTERMS.title)).toBe("Index");
+    expect(titleOf(saved, "sm-inst-3")).toBe("Other app");
+    expect(titleOf(saved, "sm-inst-4")).toBe("Cookbook");
+  });
+
+  it("retitles no registration Solid Memo did not name, nor one with a value of a kind it does not write", async () => {
+    const own = (id: string) => registration(id, SM.Instance, SOLID.instanceContainer, MAIN);
+    mockDatasets({
+      [PRIVATE_INDEX]: index(
+        own("sm-inst-1"),
+        own("foo"),
+        registration("catalogs", DCAT.Catalog, SOLID.instance, `${MAIN}catalog.ttl#catalog`),
+        buildThing(own("sm-inst-type")).addStringNoLocale(RDF.type, "ex:Thing").build(),
+        buildThing(own("sm-inst-for")).addStringNoLocale(SOLID.forClass, "ex:Thing").build(),
+        buildThing(own("sm-inst-link")).addStringNoLocale(SOLID.instance, "elsewhere").build(),
+      ),
+    });
+    await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    expect(titleOf(saved, "sm-inst-1")).toBe("Languages");
+    for (const id of ["foo", "catalogs", "sm-inst-type", "sm-inst-for", "sm-inst-link"]) {
+      expect(titleOf(saved, id)).toBe("Main");
+    }
+  });
+
+  it("retitles no registration that names something besides the instance's data", async () => {
+    const B = "https://alice.example/solid-memo/b/";
+    mockDatasets({
+      [PRIVATE_INDEX]: index(
+        registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN),
+        buildThing(registration("sm-inst-b", SM.Instance, SOLID.instanceContainer, B, "B title"))
+          .addIri(SOLID.instanceContainer, MAIN)
+          .build(),
+        buildThing(
+          registration(
+            "sm-cat-3",
+            DCAT.Catalog,
+            SOLID.instance,
+            "https://alice.example/cats/index.ttl#it",
+            "My catalogs",
+          ),
+        )
+          .addIri(SOLID.instance, `${MAIN}catalog.ttl#catalog`)
+          .build(),
+      ),
+    });
+    await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
+    expect(writeDocument).toHaveBeenCalledOnce();
+    const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
+    expect(titleOf(saved, "sm-inst-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-inst-b")).toBe("B title");
+    expect(titleOf(saved, "sm-cat-3")).toBe("My catalogs");
   });
 
   it("leaves the registrations of an instance kept inside this one", async () => {
     mockDatasets({
       [PRIVATE_INDEX]: index(
-        registration("inst", SM.Instance, SOLID.instanceContainer, MAIN),
-        registration("nested", SM.Instance, SOLID.instanceContainer, `${MAIN}archive/`),
+        registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN),
+        registration("sm-inst-nested", SM.Instance, SOLID.instanceContainer, `${MAIN}archive/`),
         registration(
-          "nested-cat",
+          "sm-cat-nested",
           DCAT.Catalog,
           SOLID.instance,
           `${MAIN}archive/catalog.ttl#catalog`,
@@ -2141,15 +2462,15 @@ describe("renameInstanceRegistrations", () => {
     });
     await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
     const saved = vi.mocked(writeDocument).mock.calls[0][1] as Dataset;
-    expect(titleOf(saved, "inst")).toBe("Languages");
-    expect(titleOf(saved, "nested")).toBe("Main");
-    expect(titleOf(saved, "nested-cat")).toBe("Main");
+    expect(titleOf(saved, "sm-inst-1")).toBe("Languages");
+    expect(titleOf(saved, "sm-inst-nested")).toBe("Main");
+    expect(titleOf(saved, "sm-cat-nested")).toBe("Main");
   });
 
   it("saves nothing when the registrations already say so", async () => {
     mockDatasets({
       [PRIVATE_INDEX]: index(
-        registration("inst", SM.Instance, SOLID.instanceContainer, MAIN, "Languages"),
+        registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN, "Languages"),
       ),
     });
     await renameInstanceRegistrations(PRIVATE_INDEX, args, noFetch);
@@ -2158,7 +2479,7 @@ describe("renameInstanceRegistrations", () => {
 
   it("reads and renames again while the index changes elsewhere, three times in all", async () => {
     mockDatasets({
-      [PRIVATE_INDEX]: index(registration("inst", SM.Instance, SOLID.instanceContainer, MAIN)),
+      [PRIVATE_INDEX]: index(registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN)),
     });
     const changed = Object.assign(new Error("412"), { statusCode: 412 });
     vi.mocked(writeDocument).mockRejectedValueOnce(changed);
@@ -2174,7 +2495,7 @@ describe("renameInstanceRegistrations", () => {
 
   it("gives up at once on any other failure", async () => {
     mockDatasets({
-      [PRIVATE_INDEX]: index(registration("inst", SM.Instance, SOLID.instanceContainer, MAIN)),
+      [PRIVATE_INDEX]: index(registration("sm-inst-1", SM.Instance, SOLID.instanceContainer, MAIN)),
     });
     vi.mocked(writeDocument).mockRejectedValue(
       Object.assign(new Error("403"), { statusCode: 403 }),

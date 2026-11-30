@@ -340,22 +340,19 @@ const ROWS: { [Name in keyof UseCases]: Row } = {
     })),
   attachInstanceByUrl: async ({ u, instance }) => {
     await u.detachInstance(SESSION, instance);
+    // A registration that says more than this version writes of one keeps the rest.
     await u.attachInstanceByUrl(SESSION, INSTANCE, "private");
-    return { removed: ({ document }) => document.includes("TypeIndex") };
   },
   deleteInstance: async ({ u, instance }) => {
     await u.deleteInstance(SESSION, instance);
-    // Solid Memo's data goes, what a later version of it wrote too, and the registration.
+    // Solid Memo's data goes, and what a later version of it wrote too. The registration
+    // keeps what it says beyond what this version writes of one.
     // A state of a scheduler this app does not know is not its to judge, and stays.
-    return {
-      removed: (one) =>
-        one.kind !== "state" &&
-        (one.document.startsWith(INSTANCE) || one.document.includes("TypeIndex")),
-    };
+    return { removed: (one) => one.kind !== "state" && one.document.startsWith(INSTANCE) };
   },
   detachInstance: async ({ u, instance }) => {
+    // A registration that says more than this version writes of one keeps the rest.
     await u.detachInstance(SESSION, instance);
-    return { removed: (one) => known(one) && one.subject.includes("TypeIndex.ttl#") };
   },
   oldRegistrations: async ({ u, instance }) => void (await u.oldRegistrations(SESSION, instance)),
   removeOldRegistrations: async ({ u, instance }) =>

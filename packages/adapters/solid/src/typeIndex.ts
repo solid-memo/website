@@ -32,7 +32,7 @@ import {
 import { ensureTrailingSlash } from "./urls";
 import { DCAT, DCTERMS, RDF, SM, SOLID } from "./vocab";
 import { PROFILE_TERMS, TYPE_REGISTRATION_TERMS } from "@solid-memo/vocab/descriptors.generated";
-import { hasClass, hasIri, readTerms } from "./records";
+import { everyIri, everyProperty, everyValue, hasClass, hasIri, readTerms } from "./records";
 import {
   createPlacesFetch,
   isInPlaces,
@@ -612,15 +612,20 @@ function instanceRegistrationsIn(dataset: Dataset): InstanceRegistration[] {
 /**
  * The registrations of an instance's data Solid Memo recognizes as its
  * own (docs/data-model.md "Discovery chain"): the class and what it
- * names. Only the instance's own is written. Earlier versions of the
- * app wrote the others too, one per class of the instance's data, each
- * with a subject whose fragment starts with the class's `idPrefix` and
- * a dash (`#sm-card-…`); they are known here so that removing or
- * renaming an instance still finds them in the user's type indexes, and
- * so that the user can remove them (removeOldRegistrations).
+ * names, and the `idPrefix` its subject's fragment starts with, before
+ * a dash, as every version of the app named it in the index document
+ * (`#sm-inst-…`, `#sm-card-…`). Only the instance's own is written.
+ * Earlier versions of the app wrote the others too, one per class of the
+ * instance's data; they are known here so that removing or renaming an
+ * instance still finds them in the user's type indexes, and so that the
+ * user can remove them (removeOldRegistrations).
  */
 const REGISTERED_CLASSES = {
-  instance: { forClass: SM.Instance, target: (container: string) => container },
+  instance: {
+    forClass: SM.Instance,
+    target: (container: string) => container,
+    idPrefix: "sm-inst",
+  },
   catalog: { forClass: DCAT.Catalog, target: catalogNodeUrlOf, idPrefix: "sm-cat" },
   deck: { forClass: SM.Deck, target: catalogUrlOf, idPrefix: "sm-deck" },
   card: { forClass: SM.Card, target: cardsContainerOf, idPrefix: "sm-card" },
@@ -630,10 +635,93 @@ const REGISTERED_CLASSES = {
   draft: { forClass: SM.Deck, target: draftsContainerOf, idPrefix: "sm-draft" },
 } satisfies Record<
   "instance" | OldRegistrationClass,
-  { forClass: string; target: (container: string) => string; idPrefix?: string }
+  { forClass: string; target: (container: string) => string; idPrefix: string }
 >;
 type RegisteredClass = keyof typeof REGISTERED_CLASSES;
 const REGISTERED_CLASS_NAMES = Object.keys(REGISTERED_CLASSES) as RegisteredClass[];
+
+/** The properties Solid Memo writes of a registration. */
+const REGISTRATION_PROPERTIES: ReadonlySet<string> = new Set([
+  RDF.type,
+  SOLID.forClass,
+  SOLID.instanceContainer,
+  SOLID.instance,
+  DCTERMS.title,
+]);
+
+/**
+ * The kind of value Solid Memo writes for each property of a
+ * registration: an IRI, and for its title a literal.
+ */
+const REGISTRATION_VALUE_KINDS: readonly (readonly [string, "NamedNode" | "Literal"])[] = [
+  [RDF.type, "NamedNode"],
+  [SOLID.forClass, "NamedNode"],
+  [SOLID.instanceContainer, "NamedNode"],
+  [SOLID.instance, "NamedNode"],
+  [DCTERMS.title, "Literal"],
+];
+
+/** What a registration registers of the instance's data (matchedOf). */
+interface Matched {
+  /** The links to the instance's data. */
+  urls: string[];
+  /** The classes of Solid Memo's (solid:forClass) it registers them under. */
+  forClasses: Set<string>;
+  /** The `idPrefix` of each class of the instance's data it registers. */
+  idPrefixes: Set<string>;
+}
+
+/**
+ * Whether a subject of a type index document is Solid Memo's to remove
+ * whole or retitle: it is named as Solid Memo names a registration, in
+ * the index document with a fragment that starts with the idPrefix of a
+ * class it was found to register and a dash (`#sm-inst-…`), which the
+ * index document's own subject never is; and all it says is what a
+ * registration of Solid Memo's says: its one class
+ * solid:TypeRegistration, each of its properties one of
+ * REGISTRATION_PROPERTIES with the kind of value Solid Memo writes
+ * (REGISTRATION_VALUE_KINDS), and each class it is for
+ * (solid:forClass) one of those it was found to register the instance's
+ * data under. Any other subject may be another app's, and what it said
+ * before stays (as isDeckEntryShaped for a deck's entries).
+ */
+function isRegistrationShaped(
+  registration: Subject,
+  indexUrl: string,
+  { forClasses, idPrefixes }: Matched,
+): boolean {
+  const document = documentUrlOf(indexUrl);
+  return (
+    [...idPrefixes].some((idPrefix) => registration.url.startsWith(`${document}#${idPrefix}-`)) &&
+    REGISTRATION_VALUE_KINDS.every(([predicate, kind]) =>
+      everyValue(registration, predicate, (value) => value.termType === kind),
+    ) &&
+    everyIri(registration, RDF.type, (type) => type === SOLID.TypeRegistration) &&
+    everyIri(registration, SOLID.forClass, (forClass) => forClasses.has(forClass)) &&
+    everyProperty(registration, (predicate) => REGISTRATION_PROPERTIES.has(predicate))
+  );
+}
+
+/**
+ * What a registration registers of the instance's data (`registered`,
+ * for each of `dataClasses`): the links, the classes of Solid Memo's
+ * (solid:forClass) it registers them under, and those classes' idPrefix.
+ */
+function matchedOf<Class extends RegisteredClass>(
+  registration: Subject,
+  dataClasses: readonly Class[],
+  registered: (registration: Subject, dataClass: Class) => string[],
+): Matched {
+  const matched: Matched = { urls: [], forClasses: new Set(), idPrefixes: new Set() };
+  for (const dataClass of dataClasses) {
+    const found = registered(registration, dataClass);
+    if (found.length === 0) continue;
+    for (const url of found) matched.urls.push(url);
+    matched.forClasses.add(REGISTERED_CLASSES[dataClass].forClass);
+    matched.idPrefixes.add(REGISTERED_CLASSES[dataClass].idPrefix);
+  }
+  return matched;
+}
 
 /**
  * What a registration registers of the instance's data of one class,
@@ -704,8 +792,9 @@ export async function addInstanceRegistration(
  * `reviews/`, `history/` and `drafts/`, never anything else below the
  * container, which may be another app's. A registration that names
  * something else besides keeps it, and loses only the links to the
- * instance's data. Saves only when something was removed
- * (removeRegistered).
+ * instance's data; one Solid Memo did not name, or that says more than
+ * it writes, keeps what else it says (withoutRegistered). Saves only
+ * when something was removed (removeRegistered).
  */
 export async function removeInstanceRegistrations(
   indexUrl: string,
@@ -713,8 +802,8 @@ export async function removeInstanceRegistrations(
   fetch: Fetch,
 ): Promise<void> {
   const container = ensureTrailingSlash(containerUrl);
-  await removeRegistered(indexUrl, fetch, (thing) =>
-    REGISTERED_CLASS_NAMES.flatMap((dataClass) => registeredOf(thing, dataClass, container)),
+  await removeRegistered(indexUrl, fetch, REGISTERED_CLASS_NAMES, (thing, dataClass) =>
+    registeredOf(thing, dataClass, container),
   );
 }
 
@@ -748,10 +837,8 @@ export async function removeOldRegistrations(
   fetch: Fetch,
 ): Promise<void> {
   const container = ensureTrailingSlash(containerUrl);
-  await removeRegistered(indexUrl, fetch, (thing) =>
-    OLD_REGISTRATION_CLASSES.flatMap((dataClass) =>
-      oldRegisteredOf(thing, dataClass, indexUrl, container),
-    ),
+  await removeRegistered(indexUrl, fetch, OLD_REGISTRATION_CLASSES, (thing, dataClass) =>
+    oldRegisteredOf(thing, dataClass, indexUrl, container),
   );
 }
 
@@ -777,17 +864,20 @@ function oldRegisteredOf(
 
 /**
  * Take out of a type index document (see editDocument) what each
- * registration registers of the instance's data (`registered`): the
- * registration whole when it registers nothing else (withoutRegistered).
+ * registration registers of the instance's data (`registered`, for
+ * each of `dataClasses`, matchedOf): the registration whole when it
+ * registers nothing else, Solid Memo named it and it says nothing but
+ * what Solid Memo writes (withoutRegistered).
  * Saves only when something was removed. The registrations changed are
  * set in one edit and those removed taken out in one (setThings,
  * removeThings), so many take time that grows with them, not their
  * square.
  */
-async function removeRegistered(
+async function removeRegistered<Class extends RegisteredClass>(
   indexUrl: string,
   fetch: Fetch,
-  registered: (registration: Subject) => string[],
+  dataClasses: readonly Class[],
+  registered: (registration: Subject, dataClass: Class) => string[],
 ): Promise<void> {
   await editDocument(
     indexUrl,
@@ -797,9 +887,9 @@ async function removeRegistered(
       const changed: Subject[] = [];
       const removed: Subject[] = [];
       for (const thing of getThingAll(dataset)) {
-        const ours = registered(thing);
-        if (ours.length === 0) continue;
-        const kept = withoutRegistered(thing, ours);
+        const ours = matchedOf(thing, dataClasses, registered);
+        if (ours.urls.length === 0) continue;
+        const kept = withoutRegistered(thing, ours, indexUrl);
         if (kept === null) removed.push(thing);
         else changed.push(kept);
       }
@@ -807,6 +897,29 @@ async function removeRegistered(
       return { dataset: removeThings(setThings(dataset, changed), removed), result: undefined };
     },
     { read: readDataset },
+  );
+}
+
+/**
+ * Whether every link of a registration, under either predicate, is one
+ * of `urls`, those to the instance's data: it registers nothing else.
+ */
+function linksOnly(registration: Subject, urls: readonly string[]): boolean {
+  const ours = new Set(urls);
+  return registeredUrls(registration).every((url) => ours.has(url));
+}
+
+/**
+ * Whether a registration is Solid Memo's own of the instance's data
+ * (`matched`, matchedOf): it names nothing else (linksOnly), Solid Memo
+ * named it, and it says nothing but what Solid Memo writes
+ * (isRegistrationShaped), which also takes a registration of some of
+ * the instance's data. Only such a registration is removed whole, or
+ * retitled.
+ */
+function isOwnRegistration(registration: Subject, matched: Matched, indexUrl: string): boolean {
+  return (
+    linksOnly(registration, matched.urls) && isRegistrationShaped(registration, indexUrl, matched)
   );
 }
 
@@ -818,18 +931,24 @@ function registeredUrls(registration: Subject): string[] {
 
 /**
  * The registration without its links to `urls`; null when it registers
- * nothing else, and so is to be removed whole.
+ * nothing else, Solid Memo named it and it says nothing but what Solid
+ * Memo writes (isOwnRegistration), and so is to be removed whole.
+ * Any other loses only those links, and every other statement of it
+ * stays: its types, the classes it is for, its title. Once it has no
+ * link left it is no longer read as a registration of the instance's
+ * data (registeredOf).
  */
-function withoutRegistered(registration: Subject, urls: readonly string[]): Subject | null {
-  const gone = new Set(urls);
-  if (registeredUrls(registration).every((url) => gone.has(url))) return null;
-  return urls
-    .reduce(
-      (current, url) =>
-        current.removeUrl(SOLID.instanceContainer, url).removeUrl(SOLID.instance, url),
-      buildThing(registration),
-    )
-    .build();
+function withoutRegistered(
+  registration: Subject,
+  matched: Matched,
+  indexUrl: string,
+): Subject | null {
+  if (isOwnRegistration(registration, matched, indexUrl)) return null;
+  const builder = buildThing(registration);
+  for (const url of matched.urls) {
+    builder.removeUrl(SOLID.instanceContainer, url).removeUrl(SOLID.instance, url);
+  }
+  return builder.build();
 }
 
 /**
@@ -838,7 +957,11 @@ function withoutRegistered(registration: Subject, urls: readonly string[]): Subj
  * instance's, and each one earlier versions wrote for a class of
  * its data, by what it names (registeredOf), all set in one
  * edit (setThings), so many take time that grows with them, not their
- * square. Saves nothing when no registration needs the title.
+ * square. Only a registration Solid Memo named, that says nothing but
+ * what Solid Memo writes and names nothing but the instance's data
+ * (isOwnRegistration), is retitled: the title of any other may be
+ * another app's, or another instance's. Saves nothing when no registration
+ * needs the title.
  */
 export async function renameInstanceRegistrations(
   indexUrl: string,
@@ -852,13 +975,13 @@ export async function renameInstanceRegistrations(
     (dataset) => {
       // Every registration retitled set at once (setThings).
       const renamed = getThingAll(dataset)
-        .filter(
-          (thing) =>
-            readTerms(thing, TYPE_REGISTRATION_TERMS).title !== title &&
-            REGISTERED_CLASS_NAMES.some(
-              (dataClass) => registeredOf(thing, dataClass, container).length > 0,
-            ),
-        )
+        .filter((thing) => {
+          if (readTerms(thing, TYPE_REGISTRATION_TERMS).title === title) return false;
+          const matched = matchedOf(thing, REGISTERED_CLASS_NAMES, (registration, dataClass) =>
+            registeredOf(registration, dataClass, container),
+          );
+          return isOwnRegistration(thing, matched, indexUrl);
+        })
         .map((thing) => buildThing(thing).setStringNoLocale(DCTERMS.title, title).build());
       if (renamed.length === 0) return { result: undefined };
       return { dataset: setThings(dataset, renamed), result: undefined };

@@ -405,9 +405,28 @@ by the exact IRI it names (`<container>catalog.ttl#catalog`,
 `<container>history/`, `<container>drafts/`). None is removed by what
 lies under the container, where another app may have registered its own
 data. A registration that registers something else too keeps it, and
-loses only the link to the instance's data. Those an earlier version
-wrote for an instance whose `sm:Instance` registration went some other
-way stay, as the app no longer lists that instance to remove.
+loses only the link to the instance's data. A registration is removed
+whole only when the app named it and it says nothing but what the app
+writes of one. The app named it when its id is in the index document,
+with a fragment that starts with the prefix of a class it was found
+under and a dash. Every version of the app named them so: `#sm-inst-`
+for `sm:Instance`, and the prefixes listed below for the others. It says
+nothing but what the app writes when it has its type
+`solid:TypeRegistration`, `solid:forClass` for the class it was found
+under and no other, the links, each an IRI, and a `dcterms:title`
+literal. The index's own subject is never removed. Any other
+registration loses only the links to the instance's data. Every other
+statement stays, its type, classes and title among them, so a
+registration a later version gave more statements than these stays
+too, without the links. With no link left, it no longer registers the
+instance's data.
+Renaming an instance retitles only a registration the app named, that
+says nothing but what the app writes and names nothing but the
+instance's data, so it never changes another app's title, nor another
+instance's. Those an earlier
+version wrote for an instance whose `sm:Instance` registration went
+some other way stay, as the app no longer lists that instance to
+remove.
 
 From Preferences, the user can remove those an earlier version wrote
 for the open instance on the list, keeping the instance. "Old
@@ -427,7 +446,8 @@ A registration that names the same IRI under another id stays: it may
 be another app's. An `sm:Instance` registration is never removed or
 changed, even one that also registers a class above. A registration
 that names something else too loses only the link to the instance's
-data. Each index is written once, with `If-Match` as above, and only
+data, and one that says more than the app writes keeps the rest, as
+above. Each index is written once, with `If-Match` as above, and only
 when it holds one. An index that can't be read is said to be so, and
 isn't written.
 

@@ -276,6 +276,22 @@ describe("a record of Solid Memo's own that also says it is a card", () => {
     expect(getStringNoLocale(thing, SM.back)).toBeNull();
   });
 
+  it("keeps a class given as a literal when the card is removed", () => {
+    const card = buildThing(createThing({ url: `${DOC}#card` }))
+      .addUrl(RDF.type, SM.Card)
+      .addStringNoLocale(RDF.type, "ex:Thing")
+      .addStringNoLocale(SM.front, "Front")
+      .addStringNoLocale(SM.back, "Back")
+      .build();
+    const thing = getThing(
+      withoutDeckEntries(setThing(createSolidDataset(), card), [card.url]),
+      card.url,
+    )!;
+    expect(getUrlAll(thing, RDF.type)).toEqual([]);
+    expect(getStringNoLocale(thing, RDF.type)).toBe("ex:Thing");
+    expect(getStringNoLocale(thing, SM.front)).toBeNull();
+  });
+
   it("passes by a url the document has no subject at", () => {
     const dataset = createSolidDataset();
     expect(withoutDeckEntries(dataset, [`${DOC}#none`])).toBe(dataset);

@@ -13,7 +13,7 @@ import {
 } from "@solid-memo/solid-client/rdf";
 import { SHAPES } from "@solid-memo/vocab/descriptors.generated";
 import type { ShapeDescriptor } from "@solid-memo/vocab/shapeDescriptor";
-import { allIris, everyIri, everyProperty, unlessNewer } from "./records";
+import { allIris, everyProperty, everyValue, unlessNewer } from "./records";
 import { RDF, SCHEMA, SM, SM_NS } from "./vocab";
 
 /**
@@ -109,17 +109,21 @@ const CARD_ONLY_PROPERTIES: readonly string[] = (() => {
 
 /**
  * Whether all a subject says is what a card, distractor or review state
- * of Solid Memo's says: each of its classes one of DECK_ENTRY_TYPES and
- * each of its properties one of DECK_ENTRY_PROPERTIES. Any other class
- * or property, Solid Memo's own or not, keeps it: anyone who may
+ * of Solid Memo's says: each of its classes an IRI, one of
+ * DECK_ENTRY_TYPES, and each of its properties one of
+ * DECK_ENTRY_PROPERTIES. Any other class, a literal one too, or
+ * property, Solid Memo's own or not, keeps it: anyone who may
  * append to a document can add a class to a subject of someone else's
  * in it, such as the user's preferences, but what that subject said
  * before stays.
  */
 export function isDeckEntryShaped(thing: Subject): boolean {
   return (
-    everyIri(thing, RDF.type, (type) => DECK_ENTRY_TYPES.has(type)) &&
-    everyProperty(thing, (predicate) => DECK_ENTRY_PROPERTIES.has(predicate))
+    everyValue(
+      thing,
+      RDF.type,
+      (type) => type.termType === "NamedNode" && DECK_ENTRY_TYPES.has(type.value),
+    ) && everyProperty(thing, (predicate) => DECK_ENTRY_PROPERTIES.has(predicate))
   );
 }
 
