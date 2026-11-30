@@ -398,7 +398,6 @@ main.workspace {
 .theme-toggle:hover:not(:disabled) {
   background: var(--surface-hover);
   box-shadow: 0 0 0 1px var(--toggle-hover-edge);
-  transform: none;
 }
 
 .theme-toggle svg.icon {
@@ -761,11 +760,10 @@ h2 a:hover {
 .masthead :is(button, a.button):hover:not(:disabled, [aria-disabled="true"]),
 .masthead :is(button, a.button):focus-visible {
   background: var(--masthead-button-hover);
-  transform: translateY(-1px) rotate(2deg);
 }
 
 .masthead :is(button, a.button):active:not(:disabled) {
-  transform: rotate(2deg) scale(0.96);
+  transform: scale(0.96);
 }
 
 /* A link of the instance's still on its way (the instance being read):
@@ -1014,15 +1012,17 @@ a.button {
     box-shadow 0.12s ease;
 }
 
+/* A button under the pointer changes color but stays where it is: a lift
+   or a tilt would move its edge off a pointer resting there, which would
+   end the hover, put the button back under the pointer and start it
+   again, over and over. */
 button:hover:not(:disabled, [aria-disabled="true"]),
 a.button:hover:not([aria-disabled="true"]) {
   background: var(--surface-hover);
-  transform: translateY(-1px);
 }
 
 button:active:not(:disabled, [aria-disabled="true"]),
 a.button:active:not([aria-disabled="true"]) {
-  transform: translateY(0);
   box-shadow: none;
 }
 
@@ -1632,7 +1632,6 @@ a[role="menuitem"] {
 .actions-menu :is([role="menuitem"], [role="menuitemcheckbox"]):hover:not([aria-disabled="true"]),
 .actions-menu :is([role="menuitem"], [role="menuitemcheckbox"]):focus {
   background: var(--surface-hover);
-  transform: none;
 }
 
 /* Ringed inside, clear of the menu's own clipping. */
@@ -1729,7 +1728,6 @@ a[role="menuitem"] {
 
 .deck-group-header .group-toggle:hover:not(:disabled) {
   background: var(--surface-hover);
-  transform: none;
 }
 
 .group-toggle svg.icon {
@@ -2942,7 +2940,6 @@ form.card-edit {
 .picture-zoom-button:hover:not(:disabled, [aria-disabled="true"]),
 .picture-zoom-button:active:not(:disabled, [aria-disabled="true"]) {
   background: none;
-  transform: none;
 }
 
 /* The picture keeps its place, unseen, while its copy is enlarged:
@@ -4024,10 +4021,6 @@ table.contrast-table tr.refused td:last-child {
   border-block-start: 1px solid var(--border-strong);
   border-start-end-radius: 0;
   border-end-start-radius: calc(var(--joined-radius) - 1px);
-}
-
-.text-with-language > button:hover {
-  transform: none;
 }
 
 /* Under the pointer a chosen language darkens; one still to choose, or
