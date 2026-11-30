@@ -21,6 +21,14 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.5](https://github.com/solid-memo/website/compare/v8.7.4...v8.7.5) (2026-11-30)
+
+### Fixes
+
+* **domain:** bound completed chapters by length as well as count ([0f54aa9](https://github.com/solid-memo/website/commit/0f54aa95886e4019a21d75fe15d70f0c5f127afb))
+* **solid:** charge a refusal to the server that sent it ([d0d4812](https://github.com/solid-memo/website/commit/d0d4812ca82394d0be9c9483514a07d0ef15feea))
+* **ui:** keep a button under the pointer where it is on hover ([23ae5db](https://github.com/solid-memo/website/commit/23ae5db66d32edcced1c1c1ffe641d16d883b185)), closes [#1124](https://github.com/solid-memo/website/issues/1124)
+
 ## [8.7.4](https://github.com/solid-memo/website/compare/v8.7.3...v8.7.4) (2026-11-30)
 
 ### Fixes
