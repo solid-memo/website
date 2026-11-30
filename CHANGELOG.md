@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.2](https://github.com/solid-memo/website/compare/v8.7.1...v8.7.2) (2026-11-30)
+
+### Fixes
+
+* **ui:** hold the learner's name's place while the profile is read ([748b730](https://github.com/solid-memo/website/commit/748b7306cb7f87f90eb9aaf943a939f646d769d4)), closes [#1116](https://github.com/solid-memo/website/issues/1116)
+* **ui:** hold the masthead's links in place while the instance loads ([f032840](https://github.com/solid-memo/website/commit/f0328403bb607cf1999978df1668f510e5aa6377)), closes [#1116](https://github.com/solid-memo/website/issues/1116)
+
 ## [8.7.1](https://github.com/solid-memo/website/compare/v8.7.0...v8.7.1) (2026-11-30)
 
 ### Fixes
