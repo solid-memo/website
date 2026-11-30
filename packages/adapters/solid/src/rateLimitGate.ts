@@ -10,7 +10,9 @@
  * every request to its origin for as long as it asks, or, when the
  * browser doesn't show how long, for a backoff that grows while it keeps
  * refusing. The refused request is sent again after the wait, so neither
- * the queries' own retries nor the answer queue send into the limit.
+ * the queries' own retries nor the answer queue send into the limit. A
+ * refusal counts against the server that sent it: one that comes after
+ * a redirect to another origin pauses that origin, not the one asked.
  */
 
 import type { PodWaits } from "@solid-memo/application/ports/pod";
@@ -141,6 +143,14 @@ export interface RateLimitGate extends PodWaits {
  * instead. A request whose wait at the gate, its first try's too, would
  * end after GATE_WAIT_MS fails with podBusy. A request aborted while it
  * waits fails as its signal says.
+ *
+ * A response that came after a redirect to another origin is that
+ * origin's server's answer, not the asked one's: its refusal pauses the
+ * origin it came from, its wait shared with every request to it, and is
+ * passed on as it is, neither sent again nor counted for the origin
+ * asked, nor starting that origin's backoff again. One whose address
+ * can't be read pauses no origin. A failure with no status names no
+ * server that sent it, so it is counted by the origin asked, as above.
  *
  * A limited request takes a turn of its server's after its wait, and
  * gives it up once its answer's headers come or it fails, before any
@@ -348,18 +358,22 @@ export function createRateLimitGate({
     },
     pace(fetch, { limited = false } = {}) {
       /**
-       * One try: its turn waited for, then the request sent, and its
-       * server paused if it refused it, before the turn is given up, so
-       * the next in line finds the server paused. A failure comes back as
-       * its `error`, with whether it counts as a refusal.
+       * One try: its turn waited for, then the request sent, and the
+       * server that answered paused if it refused it, before the turn is
+       * given up, so the next in line finds the server paused. A response
+       * comes back with whether `origin`'s server, the one at `key`, sent
+       * it, and not one a redirect led to. A failure comes back as its
+       * `error`, with whether it counts as a refusal: it carries no
+       * address, so it is `origin`'s.
        */
       const send = async (
         origin: Origin,
+        key: string,
         input: RequestInfo | URL,
         init: RequestInit | undefined,
         signal: AbortSignal | null | undefined,
         start: number,
-      ): Promise<{ response: Response } | { error: unknown; refused: boolean }> => {
+      ): Promise<{ response: Response; own: boolean } | { error: unknown; refused: boolean }> => {
         let release = () => {};
         if (limited) {
           await take(origin, signal ?? undefined, start);
@@ -367,9 +381,14 @@ export function createRateLimitGate({
         } else await turn(origin, signal ?? undefined, start);
         try {
           const response = await fetch(input, init);
+          const elsewhere = answeredElsewhere(response, key);
+          if (elsewhere !== undefined) {
+            if (elsewhere !== null && isRefusal(response)) refused(originOf(elsewhere), response);
+            return { response, own: false };
+          }
           if (isRefusal(response)) refused(origin, response);
           else origin.refusals = 0;
-          return { response };
+          return { response, own: true };
         } catch (error) {
           return { error, refused: !signal?.aborted && failedAsRefused(origin, error) };
         } finally {
@@ -393,13 +412,21 @@ export function createRateLimitGate({
         try {
           for (let tries = 1; ; tries++) {
             // Each try sends a copy, so a Request's body is there to send again.
-            const sent = await send(origin, request?.clone() ?? input, init, signal, start);
+            const sent = await send(
+              origin,
+              asked.url.origin,
+              request?.clone() ?? input,
+              init,
+              signal,
+              start,
+            );
             if ("error" in sent) {
               if (!sent.refused || !reads || tooLong(tries)) throw sent.error;
               continue;
             }
-            const { response } = sent;
-            if (!isRefusal(response) || (response.status === 503 && !reads)) return response;
+            const { response, own } = sent;
+            if (!own || !isRefusal(response) || (response.status === 503 && !reads))
+              return response;
             // The refusal's body is let go: the request is sent again, or fails.
             await response.body?.cancel().catch(() => undefined);
             if (tooLong(tries)) throw busy(origin);
@@ -433,6 +460,17 @@ function requestOf(input: RequestInfo | URL, init: RequestInit | undefined) {
     signal: init?.signal ?? request?.signal,
     again: !(init?.body instanceof ReadableStream),
   };
+}
+
+/**
+ * The address of the server that answered `response` when a redirect
+ * led to another origin than `asked`, null when that address can't be
+ * read; undefined when the origin asked answered.
+ */
+function answeredElsewhere(response: Response, asked: string): URL | null | undefined {
+  if (!response.redirected) return undefined;
+  const url = URL.parse(response.url);
+  return url?.origin === asked ? undefined : url;
 }
 
 /** Whether `response` refuses its request for now: a 429, or a 503 that says how long to wait. */

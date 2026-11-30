@@ -53,6 +53,13 @@ function server(...answers: (() => Response | Error)[]) {
 
 const ok = () => new Response("ok");
 
+/** `response` as the browser gives it after following a redirect to `url`. */
+function redirectedTo(url: string, response: Response): Response {
+  Object.defineProperty(response, "url", { value: url });
+  Object.defineProperty(response, "redirected", { value: true });
+  return response;
+}
+
 describe("createRateLimitGate", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -192,6 +199,66 @@ describe("createRateLimitGate", () => {
     const read = gate().pace(pod.fetch)(`${POD}a.ttl`);
     await vi.advanceTimersByTimeAsync(1000);
     expect((await read).status).toBe(200);
+  });
+
+  describe("a response that came after a redirect", () => {
+    it("pauses the server a redirect led to, not the origin asked, and sends the refused request no more", async () => {
+      const shared = gate();
+      const asked = server(() => redirectedTo("https://other.example/r", tooMany("120")));
+      const pod = server(ok);
+      const other = server(ok);
+      const response = await shared.pace(asked.fetch)(`${POD}.oidc/auth?x=1`);
+      expect(response.status).toBe(429);
+      expect(asked.sent).toHaveLength(1);
+      expect(shared.current()).toMatchObject([{ host: "other.example", asked: true }]);
+      // The origin asked answers a limited request at once; the other waits as it asked.
+      const own = await shared.pace(pod.fetch, { limited: true })(`${POD}alice/settings.ttl`);
+      expect(own.status).toBe(200);
+      const elsewhere = shared.pace(other.fetch)("https://other.example/a.ttl");
+      await vi.advanceTimersByTimeAsync(119_999);
+      expect(other.sent).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await elsewhere).status).toBe(200);
+    });
+
+    it("pauses no origin for a refusal whose address can't be read", async () => {
+      const shared = gate();
+      const asked = server(() => redirectedTo("", tooMany("120")));
+      expect((await shared.pace(asked.fetch)(`${POD}a.ttl`)).status).toBe(429);
+      expect(shared.current()).toEqual([]);
+    });
+
+    it("leaves the origin asked's backoff as it is, though another origin answered", async () => {
+      const pod = server(
+        () => tooMany(),
+        () => redirectedTo("https://other.example/r", ok()),
+        () => tooMany(),
+        ok,
+      );
+      const shared = createRateLimitGate({ random: () => 0 });
+      const paced = shared.pace(pod.fetch);
+      const start = Date.now();
+      const first = paced(`${POD}a.ttl`);
+      await vi.advanceTimersByTimeAsync(500);
+      await first;
+      const second = paced(`${POD}b.ttl`);
+      await vi.advanceTimersByTimeAsync(10_000);
+      await second;
+      // The second refusal backs off as the second in a row: half of 2 s.
+      expect(pod.sent.map(({ at }) => at - start)).toEqual([0, 500, 500, 1500]);
+    });
+
+    it("pauses the origin asked, and sends the request again, when a redirect within it led to its refusal", async () => {
+      const shared = gate();
+      const pod = server(() => redirectedTo(`${POD}b.ttl`, tooMany("30")), ok);
+      const start = Date.now();
+      const read = shared.pace(pod.fetch)(`${POD}a.ttl`);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(shared.current()).toMatchObject([{ host: "pod.example", asked: true }]);
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect((await read).status).toBe(200);
+      expect(pod.sent.map(({ at }) => at - start)).toEqual([0, 30_000]);
+    });
   });
 
   it("passes a 503 without Retry-After on as it is, pausing nothing", async () => {

@@ -175,6 +175,14 @@ times, fails with `podBusy`. That holds for its first wait too, a
 write's as much as a read's, so a wait that others keep making longer
 holds no request for good.
 
+A refusal counts against the server that sent it. When a request was
+redirected to another origin, a `429`, or a `503` with `Retry-After`,
+from there pauses that origin, not the one asked, and is passed on as
+it is. The gate doesn't send it again, and it doesn't count toward the
+backoff of the origin asked. A redirect within the same origin changes
+nothing. A failure with no status names no server, so it counts against
+the origin asked, as below.
+
 A browser shows a `429` sent without CORS headers as a network failure
 with no status ([interop.md](interop.md#a-server-that-rate-limits)).
 Such a failure counts as a refusal only after the server has refused a
