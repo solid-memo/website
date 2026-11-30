@@ -977,6 +977,27 @@ describe("target size", () => {
       parseFloat(getComputedStyle(document.querySelector("button")!).minHeight),
     ).toBeGreaterThanOrEqual(44);
   });
+
+  // A button lifted or tilted under the pointer leaves a pointer on its
+  // edge, which ends the hover and puts it back under the pointer, over
+  // and over: a flicker for the learner, and a click that never lands.
+  it("moves no button out from under the pointer on its edge", () => {
+    document.body.innerHTML = `
+      <button>b</button><a class="button" href="#/">a</a>
+      <header class="masthead"><button>m</button><a class="button" href="#/">l</a></header>`;
+    const lifts = [...document.querySelectorAll("button, a.button")].flatMap((element) =>
+      [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule && rule.selectorText.includes(":hover"),
+        )
+        .filter((rule) => element.matches(rule.selectorText.replaceAll(":hover", "")))
+        .map((rule) => rule.style.getPropertyValue("transform"))
+        .filter((transform) => /translate|rotate/.test(transform)),
+    );
+    expect(lifts).toEqual([]);
+  });
 });
 
 describe("dragging the deck list", () => {
