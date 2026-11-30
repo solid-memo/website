@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.3](https://github.com/solid-memo/website/compare/v8.7.2...v8.7.3) (2026-11-30)
+
+### Fixes
+
+* **solid:** keep other apps' statements in type-index registrations ([adb30a2](https://github.com/solid-memo/website/commit/adb30a2b172f519f02311a3eef434a2d3800978e))
+
 ## [8.7.2](https://github.com/solid-memo/website/compare/v8.7.1...v8.7.2) (2026-11-30)
 
 ### Fixes
