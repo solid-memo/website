@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { createContext, Fragment, type ComponentChildren, type VNode } from "preact";
-import { useContext, useMemo } from "preact/hooks";
+import { useContext, useMemo, useRef, useState } from "preact/hooks";
 import type { DeckDirection } from "@solid-memo/domain/deck";
 import type { Violation } from "@solid-memo/domain/validation";
 import { AppError, type ErrorVars } from "@solid-memo/domain/appError";
@@ -509,6 +509,12 @@ export function createI18n(locale: Locale, appName?: string): I18n {
 
 interface I18nState extends I18n {
   /**
+   * The language chosen last: the one whose messages are being fetched,
+   * or else the one spoken. A language control shows it, so the choice
+   * shows at once, not once the messages are here.
+   */
+  choice: Locale;
+  /**
    * Speak another language from now on, once its messages are here;
    * rejects, the language unchanged, when they cannot be fetched.
    */
@@ -520,6 +526,7 @@ const keepLocale = async () => undefined;
 
 const I18nContext = createContext<I18nState>({
   ...createI18n(DEFAULT_LOCALE),
+  choice: DEFAULT_LOCALE,
   chooseLocale: keepLocale,
 });
 
@@ -539,9 +546,30 @@ export function I18nProvider({
 }) {
   // One I18n per language and name, so what it keeps (languageParts) lasts from one drawing to the next.
   const i18n = useMemo(() => createI18n(locale, appName), [locale, appName]);
+  // The language whose messages are being fetched, chosen last; null once they are here or cannot be.
+  const [loading, setLoading] = useState<Locale | null>(null);
+  const latest = useRef<Locale | null>(null);
   const chooseLocale =
-    onChoose === undefined ? keepLocale : async (chosen: Locale) => onChoose(chosen);
-  return <I18nContext.Provider value={{ ...i18n, chooseLocale }}>{children}</I18nContext.Provider>;
+    onChoose === undefined
+      ? keepLocale
+      : async (chosen: Locale) => {
+          latest.current = chosen;
+          setLoading(chosen);
+          try {
+            await onChoose(chosen);
+          } finally {
+            // A later choice still loading stays shown.
+            if (latest.current === chosen) {
+              latest.current = null;
+              setLoading(null);
+            }
+          }
+        };
+  return (
+    <I18nContext.Provider value={{ ...i18n, choice: loading ?? locale, chooseLocale }}>
+      {children}
+    </I18nContext.Provider>
+  );
 }
 
 /** The app's text in the language the user reads; English outside a provider. */
