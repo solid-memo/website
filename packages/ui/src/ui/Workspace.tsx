@@ -507,9 +507,17 @@ export function Workspace({
 
   const { instanceUrl, deckUrl, cardUrl, libraryDeckUrl, libraryCardId, chapterUrl } =
     routeAddresses(route);
-  const activeInstance = found(
-    lookupOf(instanceUrl !== null, instancesQuery, (i) => i.url === instanceUrl),
+  const instanceLookup = lookupOf(
+    instanceUrl !== null,
+    instancesQuery,
+    (i) => i.url === instanceUrl,
   );
+  const activeInstance = found(instanceLookup);
+  // The masthead holds the instance's links, disabled, while the instance
+  // is read: the one the route names, or the one a route still to be
+  // resolved (the home hash) will.
+  const instanceComing =
+    instanceLookup.status === "loading" || (route === null && !instancesQuery.isError);
 
   useInstanceTheme(useCases, activeInstance?.url ?? null);
 
@@ -1233,7 +1241,7 @@ export function Workspace({
   return (
     <>
       <header class="site-header">
-        {banner?.(activeInstance === null ? undefined : instanceNav(activeInstance))}
+        {banner?.(instanceNav(instanceComing ? "coming" : activeInstance))}
       </header>
       <main id={MAIN_ID} tabIndex={-1} class="workspace">
         {children}

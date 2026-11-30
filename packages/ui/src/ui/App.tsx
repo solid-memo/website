@@ -354,20 +354,26 @@ function restoreUnanswered(error: unknown): boolean {
 /**
  * The learner's name for the masthead: the account's, once discovered
  * after a login; read from the WebID document alone when a restored
- * session skips discovery.
+ * session skips discovery. `reading` while that document is on its way,
+ * so the masthead can hold the name's place rather than show the WebID
+ * for a moment.
  */
 function useProfileName(
   useCases: UseCases,
   session: Session | null,
   connecting: boolean,
   account: SolidAccount | undefined,
-): string | undefined {
+): { name: string | undefined; reading: boolean } {
+  const enabled = session?.guest !== true && !connecting && account === undefined;
   const profileNameQuery = useQuery({
     ...queries.webIdDocument(useCases, session),
     select: (document) => profileNameOf(document, session!.webId),
-    enabled: session?.guest !== true && !connecting && account === undefined,
+    enabled,
   });
-  return account?.name ?? profileNameQuery.data;
+  return {
+    name: account?.name ?? profileNameQuery.data,
+    reading: enabled && profileNameQuery.isPending,
+  };
 }
 
 function AppContent({
@@ -464,7 +470,12 @@ function AppContent({
   }, [useCases, queryClient]);
 
   const accountQuery = useQuery({ ...queries.account(useCases, session), enabled: connecting });
-  const profileName = useProfileName(useCases, session, connecting, accountQuery.data);
+  const { name: profileName, reading: readingName } = useProfileName(
+    useCases,
+    session,
+    connecting,
+    accountQuery.data,
+  );
   const connected = useConnectedScreen({
     useCases,
     session,
@@ -678,7 +689,11 @@ function AppContent({
               }
             >
               {tx("app.loggedInAs", {
-                name: <ExternalLink url={session.webId}>{profileName}</ExternalLink>,
+                name: readingName ? (
+                  <span class="name-skeleton" />
+                ) : (
+                  <ExternalLink url={session.webId}>{profileName}</ExternalLink>
+                ),
               })}
             </p>
           )}

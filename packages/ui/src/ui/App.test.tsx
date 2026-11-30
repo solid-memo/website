@@ -14,6 +14,7 @@ import { Workspace } from "./Workspace";
 import type { UseCases } from "@solid-memo/application/useCases";
 import { AppError } from "@solid-memo/domain/appError";
 import type { SolidAccount } from "@solid-memo/domain/account";
+import type { WebIdDocument } from "@solid-memo/domain/webIdDocument";
 import { POD_PROVIDERS } from "@solid-memo/domain/podProvider";
 import type { EstablishedSession, Session } from "@solid-memo/domain/session";
 import { PALETTES } from "@solid-memo/domain/palette";
@@ -622,6 +623,8 @@ describe("AppShell", () => {
         }),
       );
       const links = await screen.findByRole("navigation", { name: "Instance" });
+      // Disabled while the instance is read, then the instance's own.
+      await waitFor(() => expect(links).not.toHaveAttribute("aria-busy"));
       expect(links.closest("header")).toBe(screen.getByRole("banner"));
       expect(within(links).getByRole("link", { name: "Statistics" })).toHaveAttribute(
         "href",
@@ -1195,7 +1198,30 @@ describe("AppShell", () => {
     expect(useCases.discoverAccount).not.toHaveBeenCalled();
   });
 
+  it("holds the learner's name's place while their profile is read, not showing the WebID meanwhile", async () => {
+    let answer: (document: WebIdDocument) => void = () => undefined;
+    const useCases = makeUseCases({
+      restoreSession: vi.fn(async () => restored),
+      viewWebIdDocument: vi.fn(() => new Promise<WebIdDocument>((resolve) => (answer = resolve))),
+    });
+    const { container } = renderApp(useCases);
+
+    const line = await screen.findByText(/Logged in as/);
+    expect(line.querySelector(".name-skeleton")).not.toBeNull();
+    expect(line).not.toHaveTextContent(session.webId);
+    expect(line).not.toHaveAttribute("title");
+
+    await waitFor(() => expect(useCases.viewWebIdDocument).toHaveBeenCalled());
+    answer({ url: session.webId, subjects: [] });
+    // A profile with no name: the WebID after all.
+    expect(
+      await screen.findByRole("link", { name: `${session.webId} (opens in a new tab)` }),
+    ).toBeInTheDocument();
+    expect(container.querySelector(".name-skeleton")).toBeNull();
+  });
+
   it("keeps the banner and main content while the instances load", async () => {
+    window.location.hash = "";
     const useCases = makeUseCases({
       restoreSession: vi.fn(async () => restored),
       listInstances: vi.fn(() => new Promise<never>(() => undefined)),
@@ -1206,6 +1232,17 @@ describe("AppShell", () => {
     const banner = screen.getByRole("banner");
     expect(banner).toContainElement(menu);
     expect(within(banner).getByRole("combobox", { name: "Language" })).toBeInTheDocument();
+    // The instance's links hold their place, disabled, so the masthead does not move when they come.
+    const links = within(banner).getByRole("navigation", { name: "Instance" });
+    expect(links).toHaveAttribute("aria-busy", "true");
+    for (const name of ["Statistics", "Studio"]) {
+      const link = within(links).getByRole("link", { name });
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      expect(link).not.toHaveAttribute("href");
+    }
+    // The menu works meanwhile: Log out is in it.
+    fireEvent.click(menu);
+    expect(screen.getByRole("menuitem", { name: "Log out" })).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByText("Loading your Solid Memo instances", {
         exact: false,

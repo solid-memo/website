@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
+import type { ComponentChildren } from "preact";
 import { isGuestUrl } from "@solid-memo/domain/guest";
 import type { Instance } from "@solid-memo/domain/instance";
 import { MenuExternalLink, MenuGroup, MenuLink } from "./ActionsMenu";
@@ -15,25 +16,51 @@ import { routeToHash, statisticsHref, studioHref } from "./router";
  * instance's name, those used now and then (Preferences, its folder in
  * the Pod, Switch instance). Every way to another page is a link, so it
  * can be opened in a new tab and is listed with the page's links.
+ *
+ * While the instance is still being read ("coming"), the links are in
+ * their place, disabled and each with a spinner, so the masthead keeps
+ * its shape when they come; the menu, Log out in it, works meanwhile.
+ * With no instance open, nothing.
  */
-export function instanceNav(instance: Instance): MastheadNav {
+export function instanceNav(instance: Instance | "coming" | null): MastheadNav | undefined {
+  if (instance === null) return undefined;
+  if (instance === "coming") return { links: <InstanceLinks instance={null} /> };
   return {
     links: <InstanceLinks instance={instance} />,
     menu: <InstanceMenu instance={instance} />,
   };
 }
 
-function InstanceLinks({ instance }: { instance: Instance }) {
+function InstanceLinks({ instance }: { instance: Instance | null }) {
   const { t } = useI18n();
   return (
-    <nav class="masthead-nav" aria-label={t("masthead.label")}>
-      <a class="button" href={statisticsHref(instance.url)}>
-        {t("masthead.statistics")}
-      </a>
-      <a class="button" href={studioHref(instance.url)}>
-        {t("masthead.studio")}
-      </a>
+    <nav
+      class="masthead-nav"
+      aria-label={t("masthead.label")}
+      aria-busy={instance === null ? "true" : undefined}
+    >
+      <NavLink href={instance && statisticsHref(instance.url)}>{t("masthead.statistics")}</NavLink>
+      <NavLink href={instance && studioHref(instance.url)}>{t("masthead.studio")}</NavLink>
     </nav>
+  );
+}
+
+/** A link of the masthead's, or, with no address yet, the same link disabled, with a spinner. */
+function NavLink({ href, children }: { href: string | null; children: ComponentChildren }) {
+  if (href !== null) {
+    return (
+      <a class="button" href={href}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    // Without an address an a is no link, so it is named one, disabled.
+    // biome-ignore lint/a11y/useValidAnchor: a link that is not there yet, said so with aria-disabled
+    <a class="button" role="link" aria-disabled="true">
+      {children}
+      <span class="masthead-spinner" aria-hidden="true" />
+    </a>
   );
 }
 

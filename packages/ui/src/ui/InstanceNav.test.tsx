@@ -25,6 +25,7 @@ function renderOpen(shown: Instance = instance) {
 describe("instanceNav", () => {
   it("links to the instance's statistics and to the instance in the Studio, in a landmark named for the instance", () => {
     render(<MastheadActions nav={instanceNav(instance)} />);
+    expect(screen.getByRole("navigation", { name: "Instance" })).not.toHaveAttribute("aria-busy");
     const links = within(screen.getByRole("navigation", { name: "Instance" }));
     expect(links.getByRole("link", { name: "Statistics" })).toHaveAttribute(
       "href",
@@ -34,6 +35,24 @@ describe("instanceNav", () => {
       "href",
       studioHref(instance.url),
     );
+  });
+
+  it("holds the links' place while the instance is read, disabled, each with a spinner, and adds nothing to the menu", () => {
+    const { container } = render(<MastheadActions nav={instanceNav("coming")} />);
+    const nav = screen.getByRole("navigation", { name: "Instance" });
+    expect(nav).toHaveAttribute("aria-busy", "true");
+    for (const name of ["Statistics", "Studio"]) {
+      const link = within(nav).getByRole("link", { name });
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      expect(link).not.toHaveAttribute("href");
+      expect(link.querySelector(".masthead-spinner")).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    expect(container.querySelectorAll(".masthead-spinner")).toHaveLength(2);
+  });
+
+  it("adds nothing to the masthead with no instance open", () => {
+    expect(instanceNav(null)).toBeUndefined();
   });
 
   it("names the instance in the menu, over its preferences, its folder in the Pod and the instance picker", () => {
