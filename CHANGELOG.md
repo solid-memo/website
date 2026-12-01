@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.7.6](https://github.com/solid-memo/website/compare/v8.7.5...v8.7.6) (2026-12-01)
+
+### Fixes
+
+* **decks:** follow a name handed over and back to its last concept ([68286ca](https://github.com/solid-memo/website/commit/68286ca7378d2265adae05ba2d0df069f888694d)), closes [#1119](https://github.com/solid-memo/website/issues/1119)
+
 ## [8.7.5](https://github.com/solid-memo/website/compare/v8.7.4...v8.7.5) (2026-11-30)
 
 ### Fixes
