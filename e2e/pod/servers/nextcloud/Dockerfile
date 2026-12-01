@@ -12,7 +12,7 @@ FROM nextcloud:32.0.15-apache@sha256:7032779c2121b26919ad36dc7bcb68b94ef37c451bf
 # v0.11.0, for Nextcloud 31 to 35, with the December 2025 authorization
 # fix (CLN-012); Renovate follows the branch (renovate.json5).
 # renovate: datasource=git-refs depName=https://github.com/pdsinterop/solid-nextcloud branch=main
-ARG SOLID_NEXTCLOUD_SHA=dc4135ad3c9bf14d65b4895913ed4b4692c04826
+ARG SOLID_NEXTCLOUD_SHA=fd71449d852496db8c64080ec621fe44f99198dc
 COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/* \
  && git init -q /tmp/solid-nextcloud && cd /tmp/solid-nextcloud \
