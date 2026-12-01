@@ -645,7 +645,10 @@ def build_cards(snaps: dict[int, dict[str, Concept]], since: int,
 
     for label, these in candidates.items():
         these = [c for c in these
-                 if not any(handed_over(c.concept_ids[0], o.concept_ids[0]) for o in these if o is not c)]
+                 if not any(handed_over(c.concept_ids[0], o.concept_ids[0]) for o in these if o is not c)] or [
+            # Handed over and back again (each concept, in turn, replaced by
+            # the other): the card follows the name to the concept that had it last.
+            max(these, key=lambda c: c.version)]
         for c in candidates[label]:
             if c not in these:
                 met["handed_over"].append(f"{label}: from {c.concept_ids[0]} to a new concept with the same name")
