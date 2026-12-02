@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.8.0](https://github.com/solid-memo/website/compare/v8.7.6...v8.8.0) (2026-12-02)
+
+### Features
+
+* **decks:** add taxonomy version 32 to the occupation names deck ([7553f73](https://github.com/solid-memo/website/commit/7553f732cd75b8d70dd48bb720f8afa96cfb2c79)), closes [#1133](https://github.com/solid-memo/website/issues/1133)
+
 ## [8.7.6](https://github.com/solid-memo/website/compare/v8.7.5...v8.7.6) (2026-12-01)
 
 ### Fixes
