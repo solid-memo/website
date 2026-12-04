@@ -9,7 +9,7 @@
 # seed is a root that lets anyone read and write, and the root ACL
 # template solid-server 6.0.0 copies on first start but does not ship.
 # What the server stores stays in the container, gone with it.
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 ARG MAJOR
 WORKDIR /srv/solid
 COPY ${MAJOR}/package.json ${MAJOR}/package-lock.json ./
