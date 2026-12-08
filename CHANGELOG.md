@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.9.0](https://github.com/solid-memo/website/compare/v8.8.3...v8.9.0) (2026-12-08)
+
+### Features
+
+* **decks:** show The Starry Night again in Famous paintings ([e2e8b3a](https://github.com/solid-memo/website/commit/e2e8b3a80efb8f3c16d2a4ff0c989b3b16744c97)), closes [#1144](https://github.com/solid-memo/website/issues/1144)
+
 ## [8.8.3](https://github.com/solid-memo/website/compare/v8.8.2...v8.8.3) (2026-12-08)
 
 ### Fixes
