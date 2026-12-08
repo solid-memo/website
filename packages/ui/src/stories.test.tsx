@@ -63,24 +63,27 @@ function snapshot(): string {
   return JSON.stringify(queries) + document.body.innerHTML;
 }
 
-/** How long a story must stay unchanged to count as settled, and how long it may take, in ms. */
-const STILL = 100;
+/** How many looks, 10 ms apart, must find a story unchanged for it to count as settled, and how long it may take, in ms. */
+const STILL_LOOKS = 10;
 const AT_MOST = 3_000;
 
 /**
  * Waits until a story has settled: what it asked for answered and drawn,
- * nothing changed for STILL ms. A story that is loading on purpose (a fake
- * that never answers) settles too, as it stops changing.
+ * nothing changed for STILL_LOOKS looks in a row. Looks are counted, not
+ * time: a busy machine that stalls for longer than they take is one look,
+ * and the effects that were due meanwhile still run before the next. A
+ * story that is loading on purpose (a fake that never answers) settles
+ * too, as it stops changing.
  */
 async function settle() {
   const start = Date.now();
   let last = snapshot();
-  let since = start;
-  while (Date.now() - start < AT_MOST) {
+  let still = 0;
+  while (still < STILL_LOOKS && Date.now() - start < AT_MOST) {
     await new Promise((resolve) => setTimeout(resolve, 10));
     const now = snapshot();
-    if (now !== last) [last, since] = [now, Date.now()];
-    else if (Date.now() - since >= STILL) return;
+    still = now === last ? still + 1 : 0;
+    last = now;
   }
 }
 
