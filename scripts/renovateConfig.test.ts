@@ -521,6 +521,19 @@ describe("renovate.json5", () => {
     expect(config.npmrcMerge).toBe(true);
   });
 
+  it("lets lock file maintenance, which has no release date, pass the release age status, for a person to merge", () => {
+    // With Renovate's default, 'timestamp-required', the pull request's
+    // renovate/stability-days status stays pending forever. The .npmrc
+    // files and uv.toml hold what is locked to the 3 days.
+    for (const manager of ["npm", "pip-compile"] as const) {
+      expect(config[manager]?.lockFileMaintenance, manager).toMatchObject({
+        enabled: true,
+        minimumReleaseAgeBehaviour: "timestamp-optional",
+        automerge: false,
+      });
+    }
+  });
+
   it("keeps npm's weekly locking apart from pip-compile's monthly one", () => {
     // On one branch, the first manager's schedule and commit type would
     // be the branch's, and pip-compile's run would come every Monday.

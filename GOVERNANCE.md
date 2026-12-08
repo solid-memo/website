@@ -208,7 +208,10 @@ ranges allow, so that the packages the dependencies need get their
 fixes too. That moves many packages at once, so a person merges it,
 after reading what moved, which CI's `dependency-review` job lists in
 its run's summary
-([docs/testing.md](docs/testing.md#dependency-review)). Every update waits too:
+([docs/testing.md](docs/testing.md#dependency-review)). That pull request's
+`renovate/stability-days` status passes without Renovate reading a
+release date, since the update names no version. npm's and uv's own
+settings, below, keep its packages to the wait. Every update waits too:
 Renovate proposes a version only once it has been public for 3 days, so
 that a bad or malicious version can be found and pulled before it
 reaches `main`. The Dependency Dashboard lists an update that is still
