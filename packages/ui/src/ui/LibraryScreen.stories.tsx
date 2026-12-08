@@ -28,7 +28,7 @@ const meta = {
     deckHref: fn((deck: LibraryDeck) => `#/library-deck?deck=${deck.seriesUrl}`),
     previewHref: fn((deck: LibraryDeck) => `#/library-preview?deck=${deck.seriesUrl}`),
     importUrlHref: "#/import-url",
-    isImported: fn(() => false),
+    isImported: fn((_deck: LibraryDeck) => false),
     busy: false,
     error: null,
     onImport: fn(),
