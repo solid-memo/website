@@ -3,7 +3,7 @@
   "private": true,
   "description": "Renovate, run read-only by the Pending updates workflow (.github/workflows/pending-updates.yml) to estimate when each waiting update will be proposed.",
   "dependencies": {
-    "renovate": "45.1.0"
+    "renovate": "45.15.3"
   },
   "overrides": {
     "glob@>=9.0.0 <14.0.2": "^14.0.2",
