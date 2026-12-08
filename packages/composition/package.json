@@ -23,7 +23,7 @@
     "@solid-memo/vocab": "*"
   },
   "devDependencies": {
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
     "vite": "^8.4.1"
   }
