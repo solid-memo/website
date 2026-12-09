@@ -57,7 +57,7 @@
     "@solid-memo/domain": "*",
     "@solid-memo/markdown": "*",
     "@solid-memo/vocab": "*",
-    "@tanstack/react-query": "^5.108.5",
+    "@tanstack/react-query": "^5.108.6",
     "preact": "^11.3.0"
   },
   "devDependencies": {
