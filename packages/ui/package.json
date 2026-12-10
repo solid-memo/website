@@ -62,7 +62,7 @@
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
-    "@storybook/preact-vite": "^11.0.2",
+    "@storybook/preact-vite": "^11.0.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/preact": "^3.2.6",
     "happy-dom": "^21.0.4",
