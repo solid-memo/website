@@ -50,9 +50,9 @@
     "build:storybook": "storybook build --output-dir dist --quiet"
   },
   "dependencies": {
-    "@fontsource-variable/fredoka": "^5.3.0",
-    "@fontsource-variable/noto-naskh-arabic": "^5.3.0",
-    "@fontsource/bangers": "^5.3.0",
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/noto-naskh-arabic": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
     "@solid-memo/application": "*",
     "@solid-memo/domain": "*",
     "@solid-memo/markdown": "*",
