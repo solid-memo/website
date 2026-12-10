@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.9.2](https://github.com/solid-memo/website/compare/v8.9.1...v8.9.2) (2026-12-10)
+
+### Fixes
+
+* **deps:** update dependency @tanstack/react-query to ^5.108.6 ([69e4e61](https://github.com/solid-memo/website/commit/69e4e615e1dcc4258bb7619e62e3224a66d94707))
+* **deps:** update fontsource monorepo to ^5.3.1 ([9355161](https://github.com/solid-memo/website/commit/93551614b2b6e4efed8ec3b14b6990d41473fdaa))
+
 ## [8.9.1](https://github.com/solid-memo/website/compare/v8.9.0...v8.9.1) (2026-12-08)
 
 ### Fixes
