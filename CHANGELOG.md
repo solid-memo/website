@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.10.0](https://github.com/solid-memo/website/compare/v8.9.2...v8.10.0) (2026-12-11)
+
+### Features
+
+* **decks:** add a course on running applications on Kubernetes ([a8d8d1b](https://github.com/solid-memo/website/commit/a8d8d1bd4ed94b83aacd997030db1b19d9d28404)), closes [#1158](https://github.com/solid-memo/website/issues/1158)
+
 ## [8.9.2](https://github.com/solid-memo/website/compare/v8.9.1...v8.9.2) (2026-12-10)
 
 ### Fixes
