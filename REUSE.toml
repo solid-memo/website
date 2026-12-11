@@ -99,6 +99,7 @@ path = [
     "decks/korean-at-the-table/*.ttl",
     "decks/korean-basics/*.ttl",
     "decks/korean-phrases/*.ttl",
+    "decks/kubernetes/*.ttl",
     "decks/latin-phrases/*.ttl",
     "decks/mathematical-symbols/*.ttl",
     "decks/media-types/*.ttl",
