@@ -118,6 +118,7 @@ path = [
     "decks/norse-mythology/*.ttl",
     "decks/olympic-games/*.ttl",
     "decks/open-licenses/*.ttl",
+    "decks/openshift/*.ttl",
     "decks/periodic-table/*.ttl",
     "decks/physics-equations/*.ttl",
     "decks/portuguese-basics/*.ttl",
