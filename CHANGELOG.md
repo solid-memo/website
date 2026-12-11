@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.11.0](https://github.com/solid-memo/website/compare/v8.10.0...v8.11.0) (2026-12-11)
+
+### Features
+
+* **decks:** add a course on running applications on OpenShift ([9d7212c](https://github.com/solid-memo/website/commit/9d7212c42043e2b5bdcc8f20ad03a3065b600673)), closes [#1159](https://github.com/solid-memo/website/issues/1159)
+
 ## [8.10.0](https://github.com/solid-memo/website/compare/v8.9.2...v8.10.0) (2026-12-11)
 
 ### Features
