@@ -425,8 +425,8 @@ export function parseQuads(
 ): Promise<Quad[]> {
   return new Promise((resolve, reject) => {
     const quads: Quad[] = [];
-    // A Turtle read's blank nodes are named anew; JSON-LD's keep their labels, held to the bound as a write
-    // holds them (BlankLabels) and to Turtle's grammar on write.
+    // A Turtle read's blank nodes are named anew; JSON-LD's keep the labels its parser named anew, held to
+    // the bound as a write holds them (BlankLabels) and to Turtle's grammar on write.
     const past = quadTally(limits, format === "turtle" ? "renamed" : "kept");
     const named = format === "turtle" ? readBlankNodes() : (quad: Quad) => quad;
     let refused = false;

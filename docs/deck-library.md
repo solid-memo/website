@@ -1190,8 +1190,8 @@ flowchart LR
   back comes back longer. A write counts a blank node 32 characters
   more for it (`isTermTooLong`). A Turtle read names each blank node
   anew, short, so it never writes back the label it read. A JSON-LD
-  read keeps its labels, so it counts them as a write does
-  (`BlankLabels`). V8, the JavaScript engine of Chrome and Edge,
+  read's parser names them anew too, and the read still counts them
+  as a write does (`BlankLabels`). V8, the JavaScript engine of Chrome and Edge,
   hashes a longer string by its length alone. A map keyed by many
   such strings of one length then compares each key with every other,
   in time growing with the square of their number. The app, and the

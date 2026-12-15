@@ -746,9 +746,10 @@ let namingReads = 0;
  * the bound on a term (isTermTooLong): the read would refuse a document
  * the app had written itself. A label means nothing outside its
  * document. A quad is named once quadTally has held its labels to the
- * bound, so no label past it keys the names. A JSON-LD read keeps its
- * labels, held to the bound as a write holds them (BlankLabels), and a
- * write holds them to Turtle's grammar too (writableTerms.ts).
+ * bound, so no label past it keys the names. A JSON-LD read's parser
+ * names its blank nodes anew itself; their labels are held to the bound
+ * as a write holds them (BlankLabels), and a write holds them to
+ * Turtle's grammar too (writableTerms.ts).
  */
 export function blankNodeNamer(factory: DataFactory): (quad: Quad) => Quad {
   const prefix = `r${namingReads++}_`;
@@ -772,9 +773,10 @@ export function blankNodeNamer(factory: DataFactory): (quad: Quad) => Quad {
  * What a read does with the labels of its blank nodes. A Turtle read
  * names them anew (blankNodeNamer), so a label is held to the bound as
  * the parser gave it, its prefix included, and what is written back is
- * the short name. A JSON-LD read keeps them, and writes them back as
- * they are, so a label is held to the bound as a write holds it, with
- * room for the prefix a later Turtle read puts before it (isTermTooLong).
+ * the short name. A JSON-LD read writes them back as its parser gave
+ * them, short too, as the parser names them anew; a label is held to
+ * the bound as a write holds it all the same, with room for the prefix
+ * a later Turtle read puts before it (isTermTooLong).
  * Either way, whatever a read keeps can be written back and read again.
  */
 export type BlankLabels = "renamed" | "kept";
