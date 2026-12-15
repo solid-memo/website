@@ -567,9 +567,10 @@
       "one": "{count} deck",
       "other": "{count} decks"
     },
-    "empty": "No decks yet. Create your first deck below, or import one from the deck library.",
+    "empty": "No decks yet. Add one from the deck library above, or create your own.",
     "createButton": "Create deck",
     "libraryLink": "Deck library",
+    "addDeck": "Add deck",
     "emptyGroup": "Nothing in this group yet.",
     "readOnly": "A newer version of Solid Memo arranged these decks, so they cannot be rearranged here. Use a newer version of Solid Memo instead.",
     "arrangementSetAside": "The arrangement of these decks has invalid data, so they cannot be rearranged until it is fixed.",

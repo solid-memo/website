@@ -9,8 +9,9 @@ import { Screen } from "./Screen.ts";
 /**
  * "Decks": the instance's home, its decks as the user arranged them into
  * groups, each row a link to the deck's page, what it offers today ("Study
- * {deck}" or "Done for today") and its actions menu (DeckGroups); under
- * them, Create deck and Deck library (Library.open). With no decks yet,
+ * {deck}" or "Done for today") and its actions menu (DeckGroups); above
+ * them, under the heading, Deck library (Library.open) and the Add deck
+ * menu: Create deck, and Add from a link (ImportUrl). With no decks yet,
  * the library's course for newcomers is offered under the heading; the
  * strip of courses above them points to the library too while every deck
  * is a course. A
@@ -255,12 +256,20 @@ export class DeckList extends Screen {
     );
   }
 
-  /** Follows "Create deck" to the deck creator. */
+  /** Opens the Add deck menu above the list, which offers Create deck and Add from a link. */
+  async openAddDeckMenu(): Promise<void> {
+    await this.page
+      .getByRole("main")
+      .getByRole("button", { name: this.t("deckList.addDeck"), exact: true })
+      .click();
+  }
+
+  /** Follows "Create deck", in the Add deck menu, to the deck creator. */
   async openDeckCreator(): Promise<void> {
     await this.intent("Open the deck creator", async () => {
+      await this.openAddDeckMenu();
       await this.page
-        .getByRole("main")
-        .getByRole("link", { name: this.t("deckList.createButton"), exact: true })
+        .getByRole("menuitem", { name: this.t("deckList.createButton"), exact: true })
         .click();
       await expect(
         this.page.getByRole("heading", { name: this.t("deckCreator.heading") }),

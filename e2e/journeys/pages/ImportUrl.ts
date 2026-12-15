@@ -13,12 +13,12 @@ import { Screen } from "./Screen.ts";
  * imported or, a course, started.
  */
 export class ImportUrl extends Screen {
-  /** Opens the screen from the deck list's "Add from a link". */
+  /** Opens the screen from "Add from a link", in the deck list's Add deck menu. */
   async openFromDeckList(): Promise<void> {
     await this.intent("Open Add from a link", async () => {
+      await this.app.decks.openAddDeckMenu();
       await this.page
-        .getByRole("main")
-        .getByRole("link", { name: this.t("deckList.fromLink"), exact: true })
+        .getByRole("menuitem", { name: this.t("deckList.fromLink"), exact: true })
         .click();
       await expect(
         this.page.getByRole("heading", { level: 2, name: this.t("importUrl.heading") }),

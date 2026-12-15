@@ -591,9 +591,10 @@
       "many": "{count} de mazos",
       "other": "{count} mazos"
     },
-    "empty": "Aún no hay mazos. Crea tu primer mazo abajo o importa uno de la biblioteca de mazos.",
+    "empty": "Aún no hay mazos. Añade uno de la biblioteca de mazos de arriba o crea el tuyo.",
     "createButton": "Crear mazo",
     "libraryLink": "Biblioteca de mazos",
+    "addDeck": "Añadir mazo",
     "emptyGroup": "Este grupo aún está vacío.",
     "readOnly": "Una versión más reciente de Solid Memo ordenó estos mazos, así que aquí no se pueden reordenar. Usa en su lugar una versión más reciente de Solid Memo.",
     "arrangementSetAside": "El orden de estos mazos tiene datos no válidos, así que no se pueden reordenar hasta que se corrija.",

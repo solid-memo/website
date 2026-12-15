@@ -591,9 +591,10 @@
       "many": "{count} de paquets",
       "other": "{count} paquets"
     },
-    "empty": "Aucun paquet pour l’instant. Créez votre premier paquet ci-dessous, ou importez-en un depuis la bibliothèque de paquets.",
+    "empty": "Aucun paquet pour l’instant. Ajoutez-en un depuis la bibliothèque de paquets ci-dessus, ou créez le vôtre.",
     "createButton": "Créer un paquet",
     "libraryLink": "Bibliothèque de paquets",
+    "addDeck": "Ajouter un paquet",
     "emptyGroup": "Ce groupe est encore vide.",
     "readOnly": "Une version plus récente de Solid Memo a organisé ces paquets : ils ne peuvent donc pas être réorganisés ici. Utilisez plutôt une version plus récente de Solid Memo.",
     "arrangementSetAside": "L’organisation de ces paquets contient des données non valides : ils ne pourront pas être réorganisés tant qu’elle n’aura pas été corrigée.",
