@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.12.1](https://github.com/solid-memo/website/compare/v8.12.0...v8.12.1) (2026-12-15)
+
+### Fixes
+
+* **deps:** update dependency jsonld-streaming-parser to ^5.0.4 ([dce931a](https://github.com/solid-memo/website/commit/dce931a55a6e55cb87f467058a0456be00ed8c7b))
+
 ## [8.12.0](https://github.com/solid-memo/website/compare/v8.11.2...v8.12.0) (2026-12-15)
 
 ### Features
