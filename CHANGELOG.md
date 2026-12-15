@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.13.0](https://github.com/solid-memo/website/compare/v8.12.1...v8.13.0) (2026-12-15)
+
+### Features
+
+* **ui:** put the deck list's ways to add a deck above the list ([23739ee](https://github.com/solid-memo/website/commit/23739eed0934b372baa47ddfb22f572b980b6853)), closes [#1180](https://github.com/solid-memo/website/issues/1180)
+
 ## [8.12.1](https://github.com/solid-memo/website/compare/v8.12.0...v8.12.1) (2026-12-15)
 
 ### Fixes
