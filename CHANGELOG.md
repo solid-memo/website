@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.12.0](https://github.com/solid-memo/website/compare/v8.11.2...v8.12.0) (2026-12-15)
+
+### Features
+
+* **decks:** say where the RDFS questions' triples are ([7635a67](https://github.com/solid-memo/website/commit/7635a67c789da9d7570ba46937ef91dbe36214b9)), closes [#863](https://github.com/solid-memo/website/issues/863) [#868](https://github.com/solid-memo/website/issues/868)
+
 ## [8.11.2](https://github.com/solid-memo/website/compare/v8.11.1...v8.11.2) (2026-12-14)
 
 ### Fixes
