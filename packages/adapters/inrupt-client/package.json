@@ -19,7 +19,7 @@
     "@inrupt/solid-client-authn-browser": "^5.0.3",
     "@solid-memo/domain": "*",
     "@solid-memo/solid-client": "*",
-    "jsonld-streaming-parser": "^5.0.2",
+    "jsonld-streaming-parser": "^5.0.4",
     "n3": "^2.13.12"
   },
   "devDependencies": {

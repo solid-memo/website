@@ -140,8 +140,8 @@ function resourceOf(response: Response): Resource {
  * more is kept, and `refused` says to stop the parser. A quad that
  * names an IRI kept for subjects not saved yet is tallied and not kept
  * (LOCAL_NODE). A Turtle read names its blank nodes anew (blankNodeNamer)
- * as it keeps each quad; a JSON-LD read keeps their labels, held to the
- * bound as a write holds them (BlankLabels).
+ * as it keeps each quad; a JSON-LD read keeps the labels its parser
+ * named anew, held to the bound as a write holds them (BlankLabels).
  */
 function collector(
   url: string,

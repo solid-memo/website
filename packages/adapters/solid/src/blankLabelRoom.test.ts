@@ -132,25 +132,17 @@ describe("a blank node label near the bound on a term", () => {
     expect(refused).toContain(MAX_TERM_CHARACTERS);
   });
 
-  it("in a JSON-LD file is refused at import, or imported, written and read back", async () => {
-    // A JSON-LD read keeps its labels and writes them back as they are, so it holds one to the bound as
-    // a write does: with room for the prefix a later Turtle read puts before it.
+  it("in a JSON-LD file is imported, written back short and read back, up to a text's bound", async () => {
+    // A JSON-LD read names its blank nodes anew (the parser does), so a label near the bound is never
+    // written back as it was read. Only a text past the bound, `_:` and its label, is refused.
     const base = "https://pod.example/decks/deck.ttl";
     const file = (length: number) =>
       JSON.stringify({ "@id": `${base}#a`, [OTHER]: { "@id": `_:${"x".repeat(length)}` } });
-    const imported: number[] = [];
-    const refused: number[] = [];
-    for (let length = MAX_TERM_CHARACTERS - 40; length <= MAX_TERM_CHARACTERS - 28; length++) {
-      const quads = await parseDeckFile(file(length), "jsonld", base, null).catch(
-        (error: { code: string }) => error.code,
-      );
-      if (typeof quads === "string") {
-        expect(quads, `label of ${length}`).toBe("deckFileUnreadable");
-        refused.push(length);
-        continue;
-      }
+    for (const length of lengthsFrom(MAX_TERM_CHARACTERS - 40, MAX_TERM_CHARACTERS - 2)) {
+      const quads = await parseDeckFile(file(length), "jsonld", base, null);
       refuseUnwritable(quads);
       const written = solidDatasetAsTurtle(datasetFromQuads(quads));
+      expect(written, `label of ${length}`).toMatch(new RegExp(`<${OTHER}> _:[\\w.-]{1,40} [;.]`));
       await expect(parseQuads(written, "turtle", base), `label of ${length}`).resolves.toHaveLength(
         1,
       );
@@ -159,10 +151,10 @@ describe("a blank node label near the bound on a term", () => {
         getSolidDatasetLinear(base, { fetch }),
         `label of ${length}`,
       ).resolves.toBeDefined();
-      imported.push(length);
     }
-    expect(imported).toContain(MAX_TERM_CHARACTERS - 34);
-    expect(refused).toEqual(lengthsFrom(MAX_TERM_CHARACTERS - 33, MAX_TERM_CHARACTERS - 28));
+    expect(() => parseDeckFile(file(MAX_TERM_CHARACTERS - 1), "jsonld", base, null)).toThrow(
+      expect.objectContaining({ code: "deckFileUnreadable" }),
+    );
   });
 
   it("is written back short, however often the document is saved", async () => {

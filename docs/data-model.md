@@ -2380,8 +2380,9 @@ by one.
   parser puts before its label (`isTermTooLong`). A Turtle read gives
   each blank node a short label of its own (`blankNodeNamer`), so the
   label it writes back is short and doesn't grow with each save. A
-  JSON-LD read keeps its labels and writes them back as they are, so
-  it holds a label to the bound with the same room as a write
+  JSON-LD read gets short labels from its parser, which names each
+  blank node anew too. It still holds a label to the bound with the
+  same room as a write, as if it kept the label as it is
   (`BlankLabels`). Either way, a term a read keeps never blocks a
   later save of the whole document, and what the app writes it can
   read again. A record brought up from an older format in memory is

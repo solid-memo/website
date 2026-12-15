@@ -1259,8 +1259,8 @@ _:shared ex:p "shared" .
 
     it("holds a blank node's label to the bound as the read keeps it, so what it keeps is written and read back", async () => {
       // A Turtle read names a label anew, so it is held as the parser gave it, the parser's prefix in it. A
-      // JSON-LD read keeps it and writes it back as it is, so it is held as a write holds it: with room for
-      // the prefix a later Turtle read puts before it.
+      // JSON-LD read names it anew too (the parser does), so a label past the bound is kept short, and
+      // what it keeps is written and read back.
       const turtleOf = (length: number) => `<#a> <${EX}p> _:${"x".repeat(length)}, "y" .`;
       const jsonLdOf = (length: number) =>
         JSON.stringify({ "@id": "#a", [`${EX}p`]: [{ "@id": `_:${"x".repeat(length)}` }, "y"] });
@@ -1272,17 +1272,10 @@ _:shared ex:p "shared" .
       ).rejects.toMatchObject({
         name: "ReadLimitError",
       });
-      await expect(
-        parseQuads(jsonLdOf(MAX_TERM_CHARACTERS - 33), "jsonld", URL_),
-      ).rejects.toMatchObject({
-        name: "ReadLimitError",
-      });
-      for (const length of [
-        MAX_TERM_CHARACTERS - 36,
-        MAX_TERM_CHARACTERS - 35,
-        MAX_TERM_CHARACTERS - 34,
-      ]) {
+      for (const length of [MAX_TERM_CHARACTERS - 34, MAX_TERM_CHARACTERS - 1]) {
         const quads = await parseQuads(jsonLdOf(length), "jsonld", URL_);
+        const blank = quads.find(({ object }) => object.termType === "BlankNode")!.object;
+        expect(blank.value.length, `label of ${length}`).toBeLessThan(40);
         const written = solidDatasetAsTurtle(rdf.datasetFromQuads(quads));
         await expect(
           parseQuads(written, "turtle", URL_),
