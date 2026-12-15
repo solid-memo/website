@@ -681,9 +681,9 @@ jobs:
       # from Ubuntu's signed mirror, in the step after it.
       - shell: bash
         env:
-          CHROMIUM_HEADLESS_SHELL_VERSION: 159.0.8154.6
-          CHROMIUM_HEADLESS_SHELL_REVISION: "1255"
-          CHROMIUM_HEADLESS_SHELL_SHA256: 77a6442fd3c8acd3bef9e1067fc26f5ef464277d22f0e8cb58dc3e4077a3e458
+          CHROMIUM_HEADLESS_SHELL_VERSION: 160.0.8195.19
+          CHROMIUM_HEADLESS_SHELL_REVISION: "1259"
+          CHROMIUM_HEADLESS_SHELL_SHA256: 0809928b7d89fff5fbb0f135afd93b950be8d4260631eda83f9ab7bda23e5e2b
         run: |
           set -eo pipefail
           if [ "$RUNNER_OS" != Linux ] || [ "$RUNNER_ARCH" != X64 ]; then
