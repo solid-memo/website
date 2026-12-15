@@ -1530,7 +1530,8 @@ describe("Workspace", () => {
       }),
     );
 
-    fireEvent.click(await screen.findByRole("link", { name: "Create deck" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add deck" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Create deck" }));
     expect(await screen.findByRole("heading", { name: "New deck" })).toBeInTheDocument();
 
     fireEvent.input(screen.getByLabelText("Name"), {

@@ -543,9 +543,10 @@
     "deckCount": {
       "other": "덱 {count}개"
     },
-    "empty": "아직 덱이 없어요. 아래에서 첫 덱을 만들거나 덱 라이브러리에서 가져와 주세요.",
+    "empty": "아직 덱이 없어요. 위의 덱 라이브러리에서 추가하거나 직접 만들어 보세요.",
     "createButton": "덱 만들기",
     "libraryLink": "덱 라이브러리",
+    "addDeck": "덱 추가",
     "emptyGroup": "이 그룹은 아직 비어 있어요.",
     "readOnly": "더 새로운 버전의 Solid Memo가 이 덱들을 배치해서, 여기서는 순서를 바꿀 수 없어요. 대신 더 새로운 버전의 Solid Memo를 사용해 주세요.",
     "arrangementSetAside": "이 덱들의 배치에 잘못된 데이터가 있어서, 고쳐질 때까지 순서를 바꿀 수 없어요.",

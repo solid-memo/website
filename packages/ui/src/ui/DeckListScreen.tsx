@@ -51,6 +51,9 @@ interface FocusRequest {
   met: boolean;
 }
 
+/** The open menu's key while the Add deck menu is open: no deck's or group's, which are URLs. */
+const ADD_DECK_MENU = "add-deck";
+
 /**
  * Decks to open or study, as the user arranged them into groups (see
  * domain/deckTree.ts): a group folds open and shut. Each deck and
@@ -188,7 +191,7 @@ export function DeckListScreen({
   const readOnly = tree.readOnly || arrangementSetAside || checking;
   /** The deck or group whose name field is open. */
   const [naming, setNaming] = useState<string | null>(null);
-  /** The deck or group whose actions menu is open. */
+  /** The deck or group whose actions menu is open, or the Add deck menu (ADD_DECK_MENU). */
   const [menu, setMenu] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   /** The decks being removed, by URL: until they are gone or stay, nothing more is done with them. */
@@ -614,6 +617,31 @@ export function DeckListScreen({
           {t("deckList.deckCount", { count: decksOf(shown.children).length })}
         </span>
       </header>
+      {/* Above the list, so a long one never hides how to add a deck: the library first, as most learners
+          start there, then a deck of one's own, made here or added from a link. */}
+      <div class="actions deck-list-actions">
+        <a class="button primary" href={libraryHref}>
+          <LibraryIcon />
+          {t("deckList.libraryLink")}
+        </a>
+        {importUrlHref === undefined ? (
+          <a class="button" href={createDeckHref}>
+            {t("deckList.createButton")}
+          </a>
+        ) : (
+          <ActionsMenu
+            label={t("deckList.addDeck")}
+            text={t("deckList.addDeck")}
+            buttonClass=""
+            open={menu === ADD_DECK_MENU}
+            onOpen={() => setMenu(ADD_DECK_MENU)}
+            onClose={() => setMenu(null)}
+          >
+            <MenuLink href={createDeckHref}>{t("deckList.createButton")}</MenuLink>
+            <MenuLink href={importUrlHref}>{t("deckList.fromLink")}</MenuLink>
+          </ActionsMenu>
+        )}
+      </div>
       {offer}
       {tree.readOnly ? (
         <p class="hint">{t("deckList.readOnly")}</p>
@@ -653,20 +681,6 @@ export function DeckListScreen({
         {announcement}
       </p>
       <ErrorMessage error={error} />
-      <div class="actions">
-        <a class="button primary" href={createDeckHref}>
-          {t("deckList.createButton")}
-        </a>
-        <a class="button" href={libraryHref}>
-          <LibraryIcon />
-          {t("deckList.libraryLink")}
-        </a>
-        {importUrlHref !== undefined && (
-          <a class="button" href={importUrlHref}>
-            {t("deckList.fromLink")}
-          </a>
-        )}
-      </div>
     </section>
   );
 }

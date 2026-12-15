@@ -564,7 +564,8 @@ describe("DeckListContainer", () => {
       "href",
       courseHref(instance.url, linkedCourse.url),
     );
-    expect(screen.getByRole("link", { name: "Add from a link" })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "Add deck" }));
+    expect(screen.getByRole("menuitem", { name: "Add from a link" })).toHaveAttribute(
       "href",
       routeToHash({ screen: "importUrl", instanceUrl: instance.url }),
     );
@@ -828,7 +829,8 @@ describe("DeckListContainer", () => {
 
   it("links to this instance's deck creator", async () => {
     renderContainer(makeUseCasesFake({ listDecks: vi.fn(async () => []) }));
-    expect(await screen.findByRole("link", { name: "Create deck" })).toHaveAttribute(
+    fireEvent.click(await screen.findByRole("button", { name: "Add deck" }));
+    expect(screen.getByRole("menuitem", { name: "Create deck" })).toHaveAttribute(
       "href",
       routeToHash({ screen: "deckCreator", instanceUrl: instance.url }),
     );

@@ -567,9 +567,10 @@
       "one": "{count} Stapel",
       "other": "{count} Stapel"
     },
-    "empty": "Noch keine Stapel. Erstelle unten deinen ersten Stapel oder importiere einen aus der Stapelbibliothek.",
+    "empty": "Noch keine Stapel. Füge oben einen aus der Stapelbibliothek hinzu oder erstelle einen eigenen.",
     "createButton": "Stapel erstellen",
     "libraryLink": "Stapelbibliothek",
+    "addDeck": "Stapel hinzufügen",
     "emptyGroup": "Diese Gruppe ist noch leer.",
     "readOnly": "Eine neuere Version von Solid Memo hat diese Stapel angeordnet, daher lassen sie sich hier nicht umsortieren. Verwende stattdessen eine neuere Version von Solid Memo.",
     "arrangementSetAside": "Die Anordnung dieser Stapel enthält ungültige Daten, daher lassen sie sich erst umsortieren, wenn sie korrigiert ist.",

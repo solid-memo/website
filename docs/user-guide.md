@@ -150,6 +150,8 @@ The deck list is home. From the top:
   now** puts it away for good on every device, since your Pod's
   preferences keep it
   ([srs.md](srs.md#the-invitation-to-switch)).
+- Under the **Decks** heading, above your decks: **Deck library**,
+  then **Add deck**, a menu of **Create deck** and **Add from a link**.
 - **Decks**: each deck, with a **Study** button when cards are waiting
   today, or "Done for today". Once you've learned every card of a
   deck, so that it has no new cards left, its row turns gold. A large
@@ -167,8 +169,6 @@ The deck list is home. From the top:
   "Open in Studio", **Pause** (or **Resume**), Rename, moves up, down
   and into groups, and "Delete deck". Drag a deck onto another to make a
   group, and in and out of groups. Deleting a group keeps its decks.
-- At the bottom: **Create deck**, **Deck library** and **Add from a
-  link**.
 
 ### Pausing a deck
 
@@ -280,8 +280,8 @@ leech only through your normal study
 
 ## Adding and editing cards
 
-- **Create deck**, under the deck list, asks for a name and the
-  language it's in.
+- **Create deck**, in the **Add deck** menu above the deck list, asks
+  for a name and the language it's in.
 - The **Browser**, from a deck's page, lists every card, ten to a page
   ([browsing.md](browsing.md)). There you describe the deck, choose
   which way it's studied (front to back, back to front, or both), add
@@ -296,7 +296,7 @@ leech only through your normal study
 
 ## The deck library
 
-**Deck library**, under the deck list, lists ready-made decks
+**Deck library**, above the deck list, lists ready-made decks
 ([deck-library.md](deck-library.md#in-the-app)), each with the
 languages its cards are in. Search by name, description or keyword, or
 narrow the list to topics, or to decks with cards in the languages you
@@ -317,9 +317,10 @@ adjectives.
   ([guest-mode.md](guest-mode.md#from-a-link)).
 - Check several decks and press **Import**, or import one from its own
   page. The copy is yours to edit. A deck you've imported is marked so.
-- **Add from a link** adds a deck or a course someone published in
-  their own Pod. Paste the link, and Solid Memo shows what it is and
-  where it's published before you add it
+- **Add from a link**, in the deck list's **Add deck** menu, adds a
+  deck or a course someone published in their own Pod. Paste the link,
+  and Solid Memo shows what it is and where it's published before you
+  add it
   ([deck-library.md](deck-library.md#from-a-link)). Its **Copy link**
   copies a link anyone can open, as a library deck's does. In the
   Studio, a public release's screen has **Copy a link to try it**, which

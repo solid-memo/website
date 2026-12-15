@@ -10,11 +10,12 @@ The [Studio](studio.md) does the same work in bulk. Routes are in
 
 ## The deck creator
 
-`#/new-deck`, from "Create deck" under the deck list, asks for the
-deck's name and the language it's in, which starts as the last one
-chosen on this device for a deck's text, else none (never guessed
-from the page). Creating a deck whose name has no language says so
-and focuses the language picker. A created deck is on the deck list
+`#/new-deck` opens from "Create deck" in the Add deck menu above the
+deck list. It asks for the deck's name and the language it's in, which
+starts as the last one chosen on this device for a deck's text, else
+none (never guessed from the page). Creating a deck whose name has no
+language says so and focuses the language picker. A created deck is
+on the deck list
 ([DeckCreatorScreen.tsx](../packages/ui/src/ui/DeckCreatorScreen.tsx),
 [DeckCreatorContainer.tsx](../packages/ui/src/ui/DeckCreatorContainer.tsx)).
 

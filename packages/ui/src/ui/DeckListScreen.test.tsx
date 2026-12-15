@@ -154,6 +154,13 @@ function renderScreen(
   return { ...view, onEdit, onToggle, onUnfold };
 }
 
+/** The names of the links in the list of decks and groups, in order: not the ways to add a deck above it. */
+function treeLinks(): (string | null)[] {
+  return within(document.querySelector<HTMLElement>(".deck-tree")!)
+    .getAllByRole("link")
+    .map((link) => link.textContent);
+}
+
 /** The row (a deck's `li`, a group's header) of a deck or group. */
 function row(key: string): HTMLElement {
   return document.querySelector<HTMLElement>(`[data-row-key="${key}"]`)!;
@@ -479,12 +486,7 @@ describe("DeckListScreen", () => {
       node: kanji.url,
       to: { parent: null, after: kana.url },
     });
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Kana",
-      "Kanji N5",
-      "Create deck",
-      "Deck library",
-    ]);
+    expect(treeLinks()).toEqual(["Kana", "Kanji N5"]);
     expect(statusTexts()).toEqual(["Moved Kanji N5: 2 of 2 at the top level."]);
     expect(screen.getByRole("button", { name: "Actions for Kanji N5" })).toHaveFocus();
     expect(screen.queryByRole("menu")).toBeNull();
@@ -632,12 +634,7 @@ describe("DeckListScreen", () => {
       node: japanese,
       to: { parent: null, after: null },
     });
-    expect(
-      screen
-        .getAllByRole("link")
-        .map((link) => link.textContent)
-        .slice(0, 4),
-    ).toEqual(["Kana", "Verbs", "Kanji N5", "Nouns"]);
+    expect(treeLinks()).toEqual(["Kana", "Verbs", "Kanji N5", "Nouns"]);
     expect(screen.getByRole("button", { name: "Actions for Japanese" })).toHaveFocus();
   });
 
@@ -668,12 +665,7 @@ describe("DeckListScreen", () => {
     expect(onEdit).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "combine", dragged: kana.url, target: kanji.url }),
     );
-    expect(
-      screen
-        .getAllByRole("link")
-        .map((link) => link.textContent)
-        .slice(0, 2),
-    ).toEqual(["Kanji N5", "Kana"]);
+    expect(treeLinks()).toEqual(["Kanji N5", "Kana"]);
   });
 
   it("names a new group with Enter, in the page's language, and focuses it", async () => {
@@ -1299,15 +1291,48 @@ describe("DeckListScreen", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Your decks were rearranged elsewhere.");
   });
 
-  it("links to the deck library and to the deck creator, styled as the primary button", () => {
+  it("links to the deck library, styled as the primary button, then to the deck creator, above the list", () => {
     renderScreen();
-    expect(screen.getByRole("link", { name: "Deck library" })).toHaveAttribute(
-      "href",
-      "#/library?instance=a",
+    const library = screen.getByRole("link", { name: "Deck library" });
+    expect(library).toHaveClass("button", "primary");
+    expect(library).toHaveAttribute("href", "#/library?instance=a");
+    const create = screen.getByRole("link", { name: "Create deck" });
+    expect(create).toHaveClass("button");
+    expect(create).not.toHaveClass("primary");
+    expect(create).toHaveAttribute("href", "#/new-deck?instance=a");
+    // Under the heading and above the list, the library first.
+    const heading = screen.getByRole("heading", { name: "Decks" });
+    const list = document.querySelector(".deck-tree")!;
+    expect(
+      heading.compareDocumentPosition(library) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(library.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(create.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add deck" })).toBeNull();
+  });
+
+  it("offers Create deck and Add from a link in one Add deck menu, where adding from a link is offered", () => {
+    renderScreen(tree, { importUrlHref: "#/import-url?instance=a" });
+    expect(screen.queryByRole("link", { name: "Create deck" })).toBeNull();
+    const button = screen.getByRole("button", { name: "Add deck" });
+    expect(button).toHaveTextContent("Add deck");
+    expect(button.compareDocumentPosition(document.querySelector(".deck-tree")!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    const link = screen.getByRole("link", { name: "Create deck" });
-    expect(link).toHaveClass("button", "primary");
-    expect(link).toHaveAttribute("href", "#/new-deck?instance=a");
+    fireEvent.click(button);
+    const menu = screen.getByRole("menu", { name: "Add deck" });
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => [item.textContent, item.getAttribute("href")]),
+    ).toEqual([
+      ["Create deck", "#/new-deck?instance=a"],
+      ["Add from a link", "#/import-url?instance=a"],
+    ]);
+    // One menu at a time: a deck's menu opening closes it.
+    openMenu("Kana");
+    expect(screen.getAllByRole("menu")).toHaveLength(1);
+    expect(screen.queryByRole("menu", { name: "Add deck" })).toBeNull();
   });
 });
 
@@ -1894,11 +1919,7 @@ describe("DeckListScreen dragging while the list changes", () => {
     };
   }
 
-  const titles = () =>
-    screen
-      .getAllByRole("link")
-      .map((link) => link.textContent)
-      .slice(0, -2);
+  const titles = treeLinks;
 
   /** Lifts the row at `index` with a long press, and moves to `y`. */
   function liftTo(index: number, y: number) {

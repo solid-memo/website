@@ -567,9 +567,10 @@
       "one": "{count} kortlek",
       "other": "{count} kortlekar"
     },
-    "empty": "Inga kortlekar än. Skapa din första kortlek nedan, eller importera en från kortleksbiblioteket.",
+    "empty": "Inga kortlekar än. Lägg till en från kortleksbiblioteket ovan, eller skapa en egen.",
     "createButton": "Skapa kortlek",
     "libraryLink": "Kortleksbiblioteket",
+    "addDeck": "Lägg till kortlek",
     "emptyGroup": "Inget i den här gruppen än.",
     "readOnly": "En nyare version av Solid Memo har ordnat kortlekarna, så de kan inte ordnas om här. Använd en nyare version av Solid Memo i stället.",
     "arrangementSetAside": "Ordningen av kortlekarna har ogiltig data, så de kan inte ordnas om förrän den är rättad.",
