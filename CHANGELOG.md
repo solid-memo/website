@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.14.0](https://github.com/solid-memo/website/compare/v8.13.0...v8.14.0) (2026-12-16)
+
+### Features
+
+* **statistics:** let a leech go once it is learned again ([6bba5f9](https://github.com/solid-memo/website/commit/6bba5f95c0fc14eb5fcb0f6079897e6bbe036ae6)), closes [#1183](https://github.com/solid-memo/website/issues/1183)
+
 ## [8.13.0](https://github.com/solid-memo/website/compare/v8.12.1...v8.13.0) (2026-12-15)
 
 ### Features
