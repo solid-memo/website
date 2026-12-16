@@ -2274,9 +2274,9 @@
     "whatIsHard": "Ce qui est difficile",
     "hardest": "Cartes les plus difficiles",
     "hardestHint": {
-      "one": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note.",
-      "many": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} de fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note.",
-      "other": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note."
+      "one": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens.",
+      "many": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} de fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens.",
+      "other": "Les cartes que vous avez oubliées le plus souvent lors de leurs révisions ces 12 derniers mois, dans un sens ou dans l’autre. Une carte oubliée {count} fois ou plus est une sangsue : elle continue de coûter des révisions, alors ouvrez-la pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens."
     },
     "noHardest": "Aucune carte n’a été oubliée lors d’une révision ces 12 derniers mois.",
     "forgottenTimes": {
@@ -2295,9 +2295,9 @@
     },
     "leeches": "Sangsues de tous vos paquets",
     "leechesHint": {
-      "one": "Les cartes oubliées {count} fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note.",
-      "many": "Les cartes oubliées {count} de fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note.",
-      "other": "Les cartes oubliées {count} fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note."
+      "one": "Les cartes oubliées {count} fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens.",
+      "many": "Les cartes oubliées {count} de fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens.",
+      "other": "Les cartes oubliées {count} fois ou plus lors de leurs révisions ces 12 derniers mois, dans n’importe quel paquet. Elles continuent de coûter des révisions : ouvrez-en une pour la rendre plus claire ou y ajouter une note. Une carte cesse d’être une sangsue dès que vous vous en souvenez {recalls} fois de suite depuis le dernier oubli, dans chaque sens."
     },
     "noLeeches": "Aucune sangsue : aucune carte n’a été oubliée aussi souvent.",
     "moreLeeches": {

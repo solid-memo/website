@@ -174,7 +174,7 @@ export function CardWorkbenchContainer({
             today!,
             plain,
             languages,
-            lapses?.lapses,
+            lapses,
           ),
     [cards, reviews, prefs, today, kept, deck.direction, plain, languages, lapses, needsLapses],
   );

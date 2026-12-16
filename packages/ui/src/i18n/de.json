@@ -2153,8 +2153,8 @@
     "whatIsHard": "Was schwerfällt",
     "hardest": "Schwierigste Karten",
     "hardestHint": {
-      "one": "Die Karten, die du in den letzten 12 Monaten in ihren Wiederholungen am häufigsten vergessen hast, in beiden Richtungen. Eine Karte, die {count}-mal oder öfter vergessen wurde, ist eine Problemkarte: Sie kostet immer wieder Wiederholungen. Öffne sie, um sie klarer zu formulieren oder eine Notiz hinzuzufügen.",
-      "other": "Die Karten, die du in den letzten 12 Monaten in ihren Wiederholungen am häufigsten vergessen hast, in beiden Richtungen. Eine Karte, die {count}-mal oder öfter vergessen wurde, ist eine Problemkarte: Sie kostet immer wieder Wiederholungen. Öffne sie, um sie klarer zu formulieren oder eine Notiz hinzuzufügen."
+      "one": "Die Karten, die du in den letzten 12 Monaten in ihren Wiederholungen am häufigsten vergessen hast, in beiden Richtungen. Eine Karte, die {count}-mal oder öfter vergessen wurde, ist eine Problemkarte: Sie kostet immer wieder Wiederholungen. Öffne sie, um sie klarer zu formulieren oder eine Notiz hinzuzufügen. Eine Karte ist keine Problemkarte mehr, sobald du sie seit dem letzten Vergessen {recalls}-mal hintereinander gewusst hast, in jeder Richtung.",
+      "other": "Die Karten, die du in den letzten 12 Monaten in ihren Wiederholungen am häufigsten vergessen hast, in beiden Richtungen. Eine Karte, die {count}-mal oder öfter vergessen wurde, ist eine Problemkarte: Sie kostet immer wieder Wiederholungen. Öffne sie, um sie klarer zu formulieren oder eine Notiz hinzuzufügen. Eine Karte ist keine Problemkarte mehr, sobald du sie seit dem letzten Vergessen {recalls}-mal hintereinander gewusst hast, in jeder Richtung."
     },
     "noHardest": "In den letzten 12 Monaten wurde keine Karte in einer Wiederholung vergessen.",
     "forgottenTimes": {
@@ -2171,8 +2171,8 @@
     },
     "leeches": "Problemkarten in all deinen Stapeln",
     "leechesHint": {
-      "one": "Karten, die in den letzten 12 Monaten {count}-mal oder öfter in ihren Wiederholungen vergessen wurden, in jedem Stapel. Sie kosten immer wieder Wiederholungen: Öffne eine, um sie klarer zu formulieren oder eine Notiz hinzuzufügen.",
-      "other": "Karten, die in den letzten 12 Monaten {count}-mal oder öfter in ihren Wiederholungen vergessen wurden, in jedem Stapel. Sie kosten immer wieder Wiederholungen: Öffne eine, um sie klarer zu formulieren oder eine Notiz hinzuzufügen."
+      "one": "Karten, die in den letzten 12 Monaten {count}-mal oder öfter in ihren Wiederholungen vergessen wurden, in jedem Stapel. Sie kosten immer wieder Wiederholungen: Öffne eine, um sie klarer zu formulieren oder eine Notiz hinzuzufügen. Eine Karte ist keine Problemkarte mehr, sobald du sie seit dem letzten Vergessen {recalls}-mal hintereinander gewusst hast, in jeder Richtung.",
+      "other": "Karten, die in den letzten 12 Monaten {count}-mal oder öfter in ihren Wiederholungen vergessen wurden, in jedem Stapel. Sie kosten immer wieder Wiederholungen: Öffne eine, um sie klarer zu formulieren oder eine Notiz hinzuzufügen. Eine Karte ist keine Problemkarte mehr, sobald du sie seit dem letzten Vergessen {recalls}-mal hintereinander gewusst hast, in jeder Richtung."
     },
     "noLeeches": "Keine Problemkarten: Keine Karte wurde so oft vergessen.",
     "moreLeeches": {

@@ -2153,8 +2153,8 @@
     "whatIsHard": "Det som är svårt",
     "hardest": "Svåraste korten",
     "hardestHint": {
-      "one": "Korten du glömt oftast i sina repetitioner de senaste 12 månaderna, åt båda hållen. Ett kort som glömts {count} gång eller fler är en blodigel: det kostar repetition efter repetition, så öppna det och gör det tydligare eller lägg till en anteckning.",
-      "other": "Korten du glömt oftast i sina repetitioner de senaste 12 månaderna, åt båda hållen. Ett kort som glömts {count} gånger eller fler är en blodigel: det kostar repetition efter repetition, så öppna det och gör det tydligare eller lägg till en anteckning."
+      "one": "Korten du glömt oftast i sina repetitioner de senaste 12 månaderna, åt båda hållen. Ett kort som glömts {count} gång eller fler är en blodigel: det kostar repetition efter repetition, så öppna det och gör det tydligare eller lägg till en anteckning. Ett kort slutar vara en blodigel när du har kommit ihåg det {recalls} gånger i rad sedan du senast glömde det, åt varje håll.",
+      "other": "Korten du glömt oftast i sina repetitioner de senaste 12 månaderna, åt båda hållen. Ett kort som glömts {count} gånger eller fler är en blodigel: det kostar repetition efter repetition, så öppna det och gör det tydligare eller lägg till en anteckning. Ett kort slutar vara en blodigel när du har kommit ihåg det {recalls} gånger i rad sedan du senast glömde det, åt varje håll."
     },
     "noHardest": "Inget kort har glömts i en repetition de senaste 12 månaderna.",
     "forgottenTimes": {
@@ -2171,8 +2171,8 @@
     },
     "leeches": "Blodiglar i alla dina kortlekar",
     "leechesHint": {
-      "one": "Kort som glömts {count} gång eller fler i sina repetitioner de senaste 12 månaderna, i vilken kortlek som helst. De kostar repetition efter repetition: öppna ett och gör det tydligare eller lägg till en anteckning.",
-      "other": "Kort som glömts {count} gånger eller fler i sina repetitioner de senaste 12 månaderna, i vilken kortlek som helst. De kostar repetition efter repetition: öppna ett och gör det tydligare eller lägg till en anteckning."
+      "one": "Kort som glömts {count} gång eller fler i sina repetitioner de senaste 12 månaderna, i vilken kortlek som helst. De kostar repetition efter repetition: öppna ett och gör det tydligare eller lägg till en anteckning. Ett kort slutar vara en blodigel när du har kommit ihåg det {recalls} gånger i rad sedan du senast glömde det, åt varje håll.",
+      "other": "Kort som glömts {count} gånger eller fler i sina repetitioner de senaste 12 månaderna, i vilken kortlek som helst. De kostar repetition efter repetition: öppna ett och gör det tydligare eller lägg till en anteckning. Ett kort slutar vara en blodigel när du har kommit ihåg det {recalls} gånger i rad sedan du senast glömde det, åt varje håll."
     },
     "noLeeches": "Inga blodiglar: inget kort har glömts så ofta.",
     "moreLeeches": {

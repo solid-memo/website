@@ -185,7 +185,7 @@ export interface DeckInsight {
   eases: Bin[];
   /** How often each card was forgotten, by its fragment id (`Card.id`). */
   lapses: LapseIndex;
-  /** The deck's cards in use forgotten LEECH_LAPSES times or more, the most forgotten first. */
+  /** The deck's cards in use that are leeches (isLeech), the most forgotten first. */
   leeches: { card: Card; lapses: number }[];
 }
 

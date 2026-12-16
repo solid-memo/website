@@ -28,7 +28,7 @@ const insight: DeckInsight = {
   scheduled: 3,
   intervals: intervalHistogram(states),
   eases: easeHistogram(states),
-  lapses: { lapses: new Map([[water.id, 5]]), since: "2025-03" },
+  lapses: { lapses: new Map([[water.id, 5]]), struggling: new Set([water.id]), since: "2025-03" },
   leeches: [{ card: water, lapses: 5 }],
 };
 
@@ -142,7 +142,7 @@ describe("DeckInsightScreen", () => {
       ...insight,
       forecast: [],
       scheduled: 0,
-      lapses: { lapses: new Map(), since: null },
+      lapses: { lapses: new Map(), struggling: new Set(), since: null },
       leeches: [],
     });
     expect(screen.getByRole("group", { name: "Reviews today" })).toHaveTextContent("0");

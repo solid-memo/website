@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { LEECH_LAPSES, type LapseIndex } from "./cardHistory";
+import { isLeech, type LapseIndex } from "./cardHistory";
 import { activeCardsOf, studyDirections, type Card, type DeckDirection } from "./deck";
 import type { Scheduler } from "./fsrs";
 import { reviewKeyOf, type DueState, type ReviewKey, type ReviewState } from "./review";
@@ -208,13 +208,10 @@ export interface Leech {
   lapses: number;
 }
 
-/** The cards forgotten `minLapses` times or more (LEECH_LAPSES by default), the most forgotten first. */
-export function leechesOf(
-  index: LapseIndex,
-  { minLapses = LEECH_LAPSES }: { minLapses?: number } = {},
-): Leech[] {
+/** The leeches of the index (isLeech: lapsed often, not learned again since), the most forgotten first. */
+export function leechesOf(index: LapseIndex): Leech[] {
   return [...index.lapses]
-    .filter(([, lapses]) => lapses >= minLapses)
+    .filter(([cardId, lapses]) => isLeech(cardId, lapses, index.struggling))
     .map(([cardId, lapses]) => ({ cardId, lapses }))
     .sort((a, b) => b.lapses - a.lapses || a.cardId.localeCompare(b.cardId));
 }

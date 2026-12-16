@@ -296,19 +296,18 @@ describe("leechesOf", () => {
       ["a", 4],
       ["c", 7],
       ["d", 3],
+      ["e", 4],
     ]),
+    // "e" was forgotten as often as "a", but learned again since.
+    struggling: new Set(["a", "b", "c", "d"]),
     since: "2026-01",
   };
 
-  it("lists the cards forgotten four times or more, the most forgotten first", () => {
+  it("lists the cards forgotten four times or more and not learned again since, the most forgotten first", () => {
     expect(leechesOf(index)).toEqual([
       { cardId: "c", lapses: 7 },
       { cardId: "a", lapses: 4 },
       { cardId: "b", lapses: 4 },
     ]);
-  });
-
-  it("takes another least", () => {
-    expect(leechesOf(index, { minLapses: 5 })).toEqual([{ cardId: "c", lapses: 7 }]);
   });
 });

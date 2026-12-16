@@ -12,7 +12,7 @@ import {
 } from "./deck";
 import { canonicalTag } from "./languageTag";
 import { folded, shown, sortText, type LangText } from "./langText";
-import { LEECH_LAPSES } from "./cardHistory";
+import { isLeech, type LapseIndex } from "./cardHistory";
 import { reviewKeyOf, type DueState, type ReviewState } from "./review";
 import { MATURE_INTERVAL_DAYS } from "./answer";
 
@@ -41,8 +41,9 @@ export const CARD_FIELDS: readonly CardField[] = [
  * is learning; one at an interval below MATURE_INTERVAL_DAYS is young,
  * and at it or above mature; one whose due day has come is due. A card
  * studied both ways is in a state when either of its prompts is. A
- * leech lapsed LEECH_LAPSES times or more in its reviews, as the
- * answer log tells (lapseIndex in domain/cardHistory.ts).
+ * leech lapsed LEECH_LAPSES times or more in its reviews and was not
+ * learned again since (isLeech), as the answer log tells (lapseIndex in
+ * domain/cardHistory.ts).
  */
 export type CardState =
   | "live"
@@ -304,7 +305,8 @@ function hasFeature(card: Card, feature: CardFeature): boolean {
 /**
  * Whether a card is in the state; a card's prompts are those of
  * `directions`, `states` their review states (absent: never reviewed),
- * and `lapses` how often it was forgotten (absent: not known).
+ * `lapses` how often it was forgotten (absent: not known), and
+ * `struggling` the cards not learned again since (LapseIndex).
  */
 function inState(
   card: Card,
@@ -312,6 +314,7 @@ function inState(
   states: readonly (PromptStanding | undefined)[],
   today: string,
   lapses: number | undefined,
+  struggling: ReadonlySet<string>,
 ): boolean {
   if (state === "retired") return card.retired === true;
   if (card.retired === true) return false;
@@ -331,7 +334,7 @@ function inState(
     case "due":
       return states.some((s) => s !== undefined && s.due <= today);
     case "leech":
-      return (lapses ?? 0) >= LEECH_LAPSES;
+      return isLeech(card.id, lapses ?? 0, struggling);
   }
 }
 
@@ -356,10 +359,10 @@ function least<T>(values: readonly T[], compare: (a: T, b: T) => number): T | un
  * `sortText`. It is compared as the first
  * of those languages sorts text: case and accents aside, as the search sets them aside, but a
  * letter the language counts as one of its own as that letter (Swedish
- * puts "ä" after "z"); and numbers by value. `lapses`, by card id, says
- * how often each card lapsed in its reviews (lapseIndex; a card it leaves out
- * never was): without it, no card is a leech, and sorting by lapses
- * keeps the deck's order.
+ * puts "ä" after "z"); and numbers by value. `lapses` (lapseIndex) says
+ * by card id how often each card lapsed in its reviews (a card it leaves
+ * out never was) and which it still makes leeches: without it, no card
+ * is a leech, and sorting by lapses keeps the deck's order.
  */
 export function queryCards(
   cards: readonly Card[],
@@ -368,8 +371,9 @@ export function queryCards(
   today: string,
   plain: (text: string) => string,
   languages: readonly string[],
-  lapses?: ReadonlyMap<string, number>,
+  lapses?: Pick<LapseIndex, "lapses" | "struggling">,
 ): CardRow[] {
+  const struggling = lapses?.struggling ?? new Set<string>();
   const directions = studyDirections(reviews.direction);
   const stateOf = new Map(reviews.states.map((state) => [reviewKeyOf(state), state]));
   const dueOf = new Map((reviews.due ?? []).map((state) => [reviewKeyOf(state), state]));
@@ -410,8 +414,11 @@ export function queryCards(
       stateOf.get(reviewKeyOf({ cardId: card.id, direction })),
     );
     const prompts = held.map(standingOf);
-    const forgotten = lapses === undefined ? undefined : (lapses.get(card.id) ?? 0);
-    if (query.state !== undefined && !inState(card, query.state, prompts, today, forgotten))
+    const forgotten = lapses === undefined ? undefined : (lapses.lapses.get(card.id) ?? 0);
+    if (
+      query.state !== undefined &&
+      !inState(card, query.state, prompts, today, forgotten, struggling)
+    )
       continue;
     if (wanted !== "" || query.lang !== undefined) {
       if (!fieldMatches(card, query.field, test, option)) continue;

@@ -670,8 +670,9 @@ from its end screen for the last answer.
 ### Cramming the leeches
 
 A deck's leeches are its cards forgotten `LEECH_LAPSES` (4) times or
-more in their reviews of the last 12 months
-([statistics.md](statistics.md#a-decks-own-figures)). The learner can
+more in their reviews of the last 12 months, and not recalled
+`LEECH_RECALLS` (3) times in a row since
+([statistics.md](statistics.md#what-the-figures-count)). The learner can
 cram them now, as often as they like, due or not. **Cram the
 leeches** opens the cram (`#/cram`, [routing.md](routing.md)), shown
 only when there's a leech. It sits under a deck's hardest cards, on
@@ -692,7 +693,8 @@ starts over with the same cards, shuffled afresh.
 A cram records nothing. It never calls `recordReview`, `undoReview` or
 `refreshStudyDigest`: it writes no review state, logs no answer and
 changes no cached review state or queue. The statistics don't count it,
-and a leech stays one until study brings its 12-month lapses below 4.
+and a leech stays one until study recalls it 3 times in a row in each
+direction that lapsed, or its 12-month lapses fall below 4.
 The grades show no interval, there's no undo, and the screen says
 nothing is recorded. The cards' progress read at the start is the
 statistics' read: it may log answers still queued from earlier study and

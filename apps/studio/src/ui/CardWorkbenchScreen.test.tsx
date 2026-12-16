@@ -49,7 +49,7 @@ function Harness({
         rows={rows}
         total={4}
         languages={["en", "ja", "unstated"]}
-        lapses={{ lapses: new Map([[water.id, 2]]), since: "2025-03" }}
+        lapses={{ lapses: new Map([[water.id, 2]]), struggling: new Set(), since: "2025-03" }}
         lapsesFailed={false}
         healthHref="#/health"
         query={query}
@@ -106,7 +106,7 @@ describe("CardWorkbenchScreen", () => {
     ).toBeInTheDocument();
     rerender(<Harness lapses={undefined} />);
     expect(screen.getByText("Reading the answer log for the lapses…")).toBeInTheDocument();
-    rerender(<Harness lapses={{ lapses: new Map(), since: null }} />);
+    rerender(<Harness lapses={{ lapses: new Map(), struggling: new Set(), since: null }} />);
     expect(
       screen.getByText("Lapses count the card's forgotten reviews: none are logged yet."),
     ).toBeInTheDocument();

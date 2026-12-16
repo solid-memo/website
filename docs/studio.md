@@ -760,7 +760,8 @@ The URL holds the query, which the domain applies
   was answered wrong last time. `young` has an interval under 21 days
   and `mature` one of 21 or more (`MATURE_INTERVAL_DAYS`). `due` is due
   by today's study day, and `leech` has 4 lapses or more
-  (`LEECH_LAPSES`). A card studied both ways is in a state when either
+  (`LEECH_LAPSES`) and wasn't recalled 3 times in a row since in each
+  direction that lapsed (`isLeech`). A card studied both ways is in a state when either
   direction is.
 - `has`: a `picture`, `distractors` (wrong options), `markdown` or
   `notes`.
@@ -1297,7 +1298,10 @@ case `deckInsight` reads what it needs, writing nothing.
     ([statistics.md](statistics.md#why-the-figures-changed)).
   - The screen names the month of the deck's first answer in the log.
   - A leech is a card in use with 4 lapses or more (`LEECH_LAPSES`,
-    `leechesOf`), the most forgotten first. Each links to its card's
+    `leechesOf`), until it's recalled `LEECH_RECALLS` (3) times in a
+    row since its last lapse in each direction that lapsed
+    ([statistics.md](statistics.md#what-the-figures-count)), the most
+    forgotten first. Each links to its card's
     history, and a link shows them all in the workbench
     (`state=leech&sort=lapses&order=desc`). The list shows 50 at a
     time (`LIST_LIMIT`), says how many more there are and has a button
