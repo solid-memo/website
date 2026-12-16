@@ -1307,7 +1307,7 @@ describe("Workspace", () => {
         today: "2026-09-21",
         decks: [
           deckProgressOf(deck, {
-            hardest: { reviews: 6, cards: [{ card: leech, lapses: 4, reviews: 6 }] },
+            hardest: { reviews: 6, cards: [{ card: leech, lapses: 4, reviews: 6, leech: true }] },
           }),
         ],
       })),
@@ -1374,7 +1374,12 @@ describe("Workspace", () => {
               hardest: {
                 reviews: 6,
                 cards: [
-                  { card: of === kana ? leeches.kana : leeches.kanji, lapses: 4, reviews: 6 },
+                  {
+                    card: of === kana ? leeches.kana : leeches.kanji,
+                    lapses: 4,
+                    reviews: 6,
+                    leech: true,
+                  },
                 ],
               },
             }),
@@ -1435,7 +1440,7 @@ describe("Workspace", () => {
         today: "2026-09-21",
         decks: [
           deckProgressOf(deck, {
-            hardest: { reviews: 6, cards: [{ card: leech, lapses: 4, reviews: 6 }] },
+            hardest: { reviews: 6, cards: [{ card: leech, lapses: 4, reviews: 6, leech: true }] },
           }),
         ],
       })),

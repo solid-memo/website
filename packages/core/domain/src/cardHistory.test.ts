@@ -100,7 +100,64 @@ describe("lapseIndex", () => {
       ["c-1", 3],
       ["c-2", 1],
     ]);
+    // Neither was recalled three times in a row since its last lapse.
+    expect([...index.struggling].sort()).toEqual(["c-1", "c-2"]);
     expect(index.since).toBe("2025-03");
+  });
+
+  it("lets go of a card once each prompt that lapsed was recalled three times in a row since", () => {
+    const day = (n: number) => ({
+      answeredAt: `2026-11-${String(n).padStart(2, "0")}T10:00:00.000Z`,
+      studyDay: `2026-11-${String(n).padStart(2, "0")}`,
+    });
+    const review = (n: number, card: string, grade: Answer["grade"], extra: Partial<Answer> = {}) =>
+      answer(1, {
+        id: `answer-${card}-${n}-${extra.direction ?? "f"}`,
+        cardUrl: `${CARDS}#${card}`,
+        grade,
+        priorIntervalDays: 1,
+        ...day(n),
+        ...extra,
+      });
+    const back = { direction: "back-to-front" as const };
+    const index = lapseIndex([
+      // Learned again: three recalls after its last lapse.
+      review(1, "c-again", 1),
+      review(2, "c-again", 4),
+      review(3, "c-again", 3),
+      review(4, "c-again", 5),
+      // Two recalls only, then a lapse broke an earlier run.
+      review(1, "c-short", 4),
+      review(2, "c-short", 4),
+      review(3, "c-short", 4),
+      review(4, "c-short", 0),
+      review(5, "c-short", 4),
+      review(6, "c-short", 4),
+      // Learned again one way, not the other.
+      review(1, "c-half", 1),
+      review(2, "c-half", 4),
+      review(3, "c-half", 4),
+      review(4, "c-half", 4),
+      review(1, "c-half", 1, back),
+      review(2, "c-half", 4, back),
+      // A repeat the same day, a course answer and a first answer add nothing to the run.
+      review(1, "c-repeat", 1),
+      review(2, "c-repeat", 4),
+      review(2, "c-repeat", 4, {
+        id: "answer-c-repeat-2b",
+        answeredAt: "2026-11-02T11:00:00.000Z",
+      }),
+      review(3, "c-repeat", 4, { mode: "multiple-choice" }),
+      review(4, "c-repeat", 4, { priorIntervalDays: undefined }),
+      review(5, "c-repeat", 4),
+      // Never lapsed one way: only the way that lapsed counts.
+      review(1, "c-one-way", 1),
+      review(2, "c-one-way", 4),
+      review(3, "c-one-way", 4),
+      review(4, "c-one-way", 4),
+      review(1, "c-one-way", 4, back),
+    ]);
+    expect([...index.struggling].sort()).toEqual(["c-half", "c-repeat", "c-short"]);
   });
 
   it("counts no first answer, repeat the same day or course answer as a lapse", () => {
@@ -113,7 +170,7 @@ describe("lapseIndex", () => {
   });
 
   it("knows no month without answers", () => {
-    expect(lapseIndex([])).toEqual({ lapses: new Map(), since: null });
+    expect(lapseIndex([])).toEqual({ lapses: new Map(), struggling: new Set(), since: null });
   });
 
   it("reads the answers in one pass, however many years they cover", () => {
@@ -181,10 +238,28 @@ describe("hardestCardsOf", () => {
     );
     expect(hardest.reviews).toBe(10);
     expect(hardest.cards).toEqual([
-      { card: card("c-2"), lapses: 2, reviews: 2 },
-      { card: card("c-1"), lapses: 2, reviews: 4 },
-      { card: card("c-3"), lapses: 1, reviews: 1 },
-      { card: card("c-6"), lapses: 1, reviews: 1 },
+      { card: card("c-2"), lapses: 2, reviews: 2, leech: false },
+      { card: card("c-1"), lapses: 2, reviews: 4, leech: false },
+      { card: card("c-3"), lapses: 1, reviews: 1, leech: false },
+      { card: card("c-6"), lapses: 1, reviews: 1, leech: false },
+    ]);
+  });
+
+  it("marks a card forgotten four times or more a leech until it is learned again", () => {
+    const forgotten = (id: string) => [1, 2, 3, 4].map((n) => reviewed(n, id, 1));
+    const hardest = hardestCardsOf(
+      [
+        ...forgotten("c-leech"),
+        ...forgotten("c-learned"),
+        reviewed(5, "c-learned", 4),
+        reviewed(6, "c-learned", 4),
+        reviewed(7, "c-learned", 4),
+      ],
+      [card("c-leech"), card("c-learned")],
+    );
+    expect(hardest.cards.map(({ card, leech }) => [card.url, leech])).toEqual([
+      [`${CARDS}#c-leech`, true],
+      [`${CARDS}#c-learned`, false],
     ]);
   });
 
@@ -207,8 +282,8 @@ describe("hardestCardsOf", () => {
     const other = { url: `https://pod.example/elsewhere.ttl#c-1` };
     const cards = Object.freeze([card("c-1"), other, card("c-3")]);
     const expected = [
-      { card: card("c-1"), lapses: 1, reviews: 1 },
-      { card: other, lapses: 1, reviews: 1 },
+      { card: card("c-1"), lapses: 1, reviews: 1, leech: false },
+      { card: other, lapses: 1, reviews: 1, leech: false },
     ];
     expect(hardestCardsOf(answers, cards).cards).toEqual(expected);
     expect(hardestCardsOf(answers, cards).cards).toEqual(expected);
@@ -327,7 +402,7 @@ describe("the answers of a deck, their card and wrong option names as long as a 
     const cards = log.map((one) => ({ url: one.cardUrl }));
     expect(hardestCardsOf(log, cards)).toEqual({
       reviews: 2,
-      cards: cards.map((card) => ({ card, lapses: 1, reviews: 1 })),
+      cards: cards.map((card) => ({ card, lapses: 1, reviews: 1, leech: false })),
     });
   });
 

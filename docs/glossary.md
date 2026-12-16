@@ -190,7 +190,9 @@ status.
   `srs.md#the-sm-2-transition`,
   [statistics.md](statistics.md#what-the-figures-count).
 - **Leech**: a card with four or more lapses, in either direction,
-  flagged in the Studio. [studio.md](studio.md#a-decks-schedule).
+  until it's recalled three times in a row since its last lapse;
+  flagged in the Studio. `statistics.md#what-the-figures-count`,
+  [studio.md](studio.md#a-decks-schedule).
 - **Prompt**: one card seen from one side, front to back or back to
   front, scheduled on its own. [srs.md](srs.md#prompts-and-directions).
 - **Retrievability**: under FSRS-6, the chance of recalling a card

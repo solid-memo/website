@@ -4,7 +4,7 @@
 
 import type { DeckProgress, StatisticsReport } from "@solid-memo/application/statistics";
 import { shiftStudyDay, type Answer } from "@solid-memo/domain/answer";
-import type { HardCard } from "@solid-memo/domain/cardHistory";
+import { LEECH_LAPSES, type HardCard } from "@solid-memo/domain/cardHistory";
 import type { Card } from "@solid-memo/domain/deck";
 import { DEFAULT_PREFERENCES } from "@solid-memo/domain/preferences";
 import { statisticsOf, type DayActivity } from "@solid-memo/domain/statistics";
@@ -252,9 +252,9 @@ export const busyDays: DayActivity[] = Array.from({ length: 30 }, (_, i) =>
   storyDay(shiftStudyDay(STORY_TODAY, i - 29), 2400 + ((i * 337) % 900), 200, 180, 40),
 );
 
-/** A card hard to remember, forgotten `lapses` times of `reviews`. */
+/** A card hard to remember, forgotten `lapses` times of `reviews`, a leech from LEECH_LAPSES on. */
 function hard(card: Card, lapses: number, reviews: number): HardCard<Card> {
-  return { card, lapses, reviews };
+  return { card, lapses, reviews, leech: lapses >= LEECH_LAPSES };
 }
 
 /** Kanji forgotten often, two of them leeches. */

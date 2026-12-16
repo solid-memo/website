@@ -16,16 +16,16 @@ const kanjiLeeches = deckProgressOf(kanjiDeck, {
   hardest: {
     reviews: 20,
     cards: [
-      { card: kanjiCards[0]!, lapses: 5, reviews: 8 },
-      { card: kanjiCards[1]!, lapses: 4, reviews: 6 },
-      { card: kanjiCards[2]!, lapses: 2, reviews: 6 },
+      { card: kanjiCards[0]!, lapses: 5, reviews: 8, leech: true },
+      { card: kanjiCards[1]!, lapses: 4, reviews: 6, leech: true },
+      { card: kanjiCards[2]!, lapses: 2, reviews: 6, leech: false },
     ],
   },
 });
 
 /** The Arabic deck's greeting, a leech. */
 const arabicLeeches = deckProgressOf(arabicDeck, {
-  hardest: { reviews: 9, cards: [{ card: arabicCard, lapses: 6, reviews: 9 }] },
+  hardest: { reviews: 9, cards: [{ card: arabicCard, lapses: 6, reviews: 9, leech: true }] },
 });
 
 const meta = {

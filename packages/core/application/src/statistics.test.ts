@@ -969,8 +969,9 @@ describe("the Studio's answer history and schedule insight", () => {
     expect(progress!.hardest).toEqual({
       reviews: 10,
       cards: [
-        { card: asked, lapses: 4, reviews: 5 },
-        { card: other, lapses: 1, reviews: 1 },
+        // One recall since card-1's last lapse leaves it a leech.
+        { card: asked, lapses: 4, reviews: 5, leech: true },
+        { card: other, lapses: 1, reviews: 1, leech: false },
       ],
     });
     expect(progress!.courseAnswers).toBe(1);

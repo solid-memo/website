@@ -7,7 +7,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { UseCases } from "@solid-memo/application/useCases";
 import type { CardProgressReport, DeckProgress } from "@solid-memo/application/statistics";
-import type { HardCard } from "@solid-memo/domain/cardHistory";
+import { LEECH_LAPSES, type HardCard } from "@solid-memo/domain/cardHistory";
 import type { Card, Deck } from "@solid-memo/domain/deck";
 import type { Instance } from "@solid-memo/domain/instance";
 import type { LibraryDeckContent } from "@solid-memo/domain/library";
@@ -44,6 +44,7 @@ const hard = (card: Card, lapses: number, reviews: number): HardCard<Card> => ({
   card,
   lapses,
   reviews,
+  leech: lapses >= LEECH_LAPSES,
 });
 /** A deck's figures, its hardest cards as given. */
 const progressOf = (deck: Deck, cards: HardCard<Card>[]): DeckProgress =>

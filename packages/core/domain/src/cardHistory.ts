@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { monthOfStudyDay, type Answer } from "./answer";
-import { chainIndexOf, isLapse, isScoredReview } from "./answerChain";
+import { chainIndexOf, isLapse, isScoredReview, type ChainIndex } from "./answerChain";
 import type { Deck, Distractor } from "./deck";
 import { derivedOnce } from "./frozen";
 import { fragmentIdOf } from "./subjectUrl";
@@ -19,6 +19,21 @@ import { fragmentIdOf } from "./subjectUrl";
 /** A card whose reviews lapsed this many times or more is a leech: it keeps costing reviews and is worth a look. */
 export const LEECH_LAPSES = 4;
 
+/**
+ * A leech stops being one once each of its prompts that lapsed has been
+ * recalled this many times in a row since its last lapse: it was learned
+ * again (isLeech).
+ */
+export const LEECH_RECALLS = 3;
+
+/**
+ * Whether a card is a leech: lapsed LEECH_LAPSES times or more, and not
+ * learned again since, `struggling` (strugglingCardsOf) holding it.
+ */
+export function isLeech(cardId: string, lapses: number, struggling: ReadonlySet<string>): boolean {
+  return lapses >= LEECH_LAPSES && struggling.has(cardId);
+}
+
 /** How often each card was forgotten, since the first month the answers given cover. */
 export interface LapseIndex {
   /**
@@ -27,6 +42,12 @@ export interface LapseIndex {
    * forgotten is left out.
    */
   lapses: ReadonlyMap<string, number>;
+  /**
+   * The card fragment ids with a prompt not recalled LEECH_RECALLS times
+   * in a row since its last lapse (strugglingCardsOf): those the lapses
+   * still make leeches (isLeech).
+   */
+  struggling: ReadonlySet<string>;
   /** The first month answered in ("YYYY-MM"), which the lapses count from; null without answers. */
   since: string | null;
 }
@@ -38,6 +59,8 @@ export interface HardCard<C> {
   lapses: number;
   /** Its scored reviews (answerChain.ts isScoredReview), the lapses among them. */
   reviews: number;
+  /** Whether it is a leech (isLeech): lapsed often, and not learned again since. */
+  leech: boolean;
 }
 
 /** A deck's cards forgotten in their reviews, the hardest first, and the reviews they are counted from (hardestCardsOf). */
@@ -119,7 +142,36 @@ export function lapseIndex(answers: readonly Answer[]): LapseIndex {
     const id = fragmentIdOf(answer.cardUrl);
     lapses.set(id, (lapses.get(id) ?? 0) + 1);
   }
-  return { lapses, since: first === null ? null : monthOfStudyDay(first) };
+  return {
+    lapses,
+    struggling: strugglingCardsOf(index),
+    since: first === null ? null : monthOfStudyDay(first),
+  };
+}
+
+/**
+ * The cards, by fragment id, with a prompt that lapsed and was not
+ * recalled LEECH_RECALLS times in a row since: each prompt's chain is
+ * walked in order, and a scored review recalled (grade 3 or more) adds to
+ * the run that its last lapse began. Answers that are not scored reviews
+ * (a first answer, a repeat the same day, a course answer) neither add
+ * nor break it. A prompt that never lapsed holds no card back.
+ */
+function strugglingCardsOf(index: ChainIndex): Set<string> {
+  const struggling = new Set<string>();
+  for (const chain of index.chains.values()) {
+    let lapsed = false;
+    let recalls = 0;
+    for (const answer of chain) {
+      if (!isScoredReview(answer, index)) continue;
+      if (isLapse(answer, index)) {
+        lapsed = true;
+        recalls = 0;
+      } else recalls += 1;
+    }
+    if (lapsed && recalls < LEECH_RECALLS) struggling.add(fragmentIdOf(chain[0]!.cardUrl));
+  }
+  return struggling;
 }
 
 /**
@@ -146,6 +198,7 @@ export function hardestCardsOf<C extends { url: string }>(
   cards: readonly C[],
 ): HardestCards<C> {
   const index = chainIndexOf(answers);
+  const struggling = strugglingCardsOf(index);
   // By the card's fragment id, as lapseIndex counts.
   const counts = new Map<string, { lapses: number; reviews: number }>();
   let reviews = 0;
@@ -173,7 +226,13 @@ export function hardestCardsOf<C extends { url: string }>(
     reviews,
     cards: [...counts]
       .flatMap(([id, count]) =>
-        count.lapses === 0 ? [] : (byId.get(id) ?? []).map((card) => ({ card, ...count })),
+        count.lapses === 0
+          ? []
+          : (byId.get(id) ?? []).map((card) => ({
+              card,
+              ...count,
+              leech: isLeech(id, count.lapses, struggling),
+            })),
       )
       .sort(
         (a, b) =>

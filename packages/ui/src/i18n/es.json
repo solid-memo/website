@@ -2274,9 +2274,9 @@
     "whatIsHard": "Lo que cuesta",
     "hardest": "Tarjetas más difíciles",
     "hardestHint": {
-      "one": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} vez o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota.",
-      "many": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} de veces o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota.",
-      "other": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} veces o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota."
+      "one": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} vez o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido.",
+      "many": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} de veces o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido.",
+      "other": "Las tarjetas que más veces olvidaste en sus repasos en los últimos 12 meses, en cualquier sentido. Una tarjeta olvidada {count} veces o más es una sanguijuela: sigue costando repasos, así que ábrela para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido."
     },
     "noHardest": "Ninguna tarjeta se olvidó en un repaso en los últimos 12 meses.",
     "forgottenTimes": {
@@ -2295,9 +2295,9 @@
     },
     "leeches": "Sanguijuelas en todos tus mazos",
     "leechesHint": {
-      "one": "Tarjetas olvidadas {count} vez o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota.",
-      "many": "Tarjetas olvidadas {count} de veces o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota.",
-      "other": "Tarjetas olvidadas {count} veces o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota."
+      "one": "Tarjetas olvidadas {count} vez o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido.",
+      "many": "Tarjetas olvidadas {count} de veces o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido.",
+      "other": "Tarjetas olvidadas {count} veces o más en sus repasos en los últimos 12 meses, en cualquier mazo. Siguen costando repasos: abre una para hacerla más clara o añadirle una nota. Una tarjeta deja de ser una sanguijuela cuando la recuerdas {recalls} veces seguidas desde la última vez que la olvidaste, en cada sentido."
     },
     "noLeeches": "Ninguna sanguijuela: ninguna tarjeta se olvidó tantas veces.",
     "moreLeeches": {

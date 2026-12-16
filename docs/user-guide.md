@@ -264,7 +264,8 @@ reports ([deck-library.md](deck-library.md#reporting-a-mistake)).
 ### Cramming the leeches
 
 A leech is a card you keep forgetting: 4 times or more in its reviews of
-the last 12 months. **Cram the leeches**, under a deck's hardest cards,
+the last 12 months. It stops being one once you've recalled it 3 times
+in a row since you last forgot it, in each direction you study it in. **Cram the leeches**, under a deck's hardest cards,
 asks that deck's leeches now, due or not, shuffled. You answer them as
 in a study session, and a card you get wrong comes back later in the
 cram. At the end, **Cram again** goes through them once more, as often

@@ -267,14 +267,19 @@ describe("queryCards", () => {
     expect(ids({ state: "due" })).toEqual(["c-cafe", "c-iron"]);
   });
 
-  it("keeps the cards forgotten four times or more as leeches, once their lapses are known", () => {
-    const lapses = new Map([
-      [house.id, 4],
-      [cafe.id, 3],
-      [old.id, 9],
-    ]);
+  it("keeps the cards forgotten four times or more and not learned again as leeches, once their lapses are known", () => {
+    const lapses = {
+      lapses: new Map([
+        [house.id, 4],
+        [cafe.id, 3],
+        [iron.id, 6],
+        [old.id, 9],
+      ]),
+      // The iron card was recalled three times in a row since its last lapse.
+      struggling: new Set([house.id, cafe.id, old.id]),
+    };
     const query = { ...DEFAULT_CARD_QUERY, state: "leech" as const };
-    const leeches = (given?: ReadonlyMap<string, number>) =>
+    const leeches = (given?: typeof lapses) =>
       queryCards(cards, reviews, query, TODAY, plain, englishReader, given).map(
         (row) => row.card.id,
       );
@@ -284,7 +289,7 @@ describe("queryCards", () => {
   });
 
   it("gives each card its lapses when they are known, none counting as 0", () => {
-    const lapses = new Map([[house.id, 2]]);
+    const lapses = { lapses: new Map([[house.id, 2]]), struggling: new Set([house.id]) };
     const rows = queryCards(
       cards,
       reviews,
@@ -301,12 +306,15 @@ describe("queryCards", () => {
   });
 
   it("sorts by lapses when they are known, else keeps the deck's order", () => {
-    const lapses = new Map([
-      [iron.id, 5],
-      [house.id, 1],
-    ]);
+    const lapses = {
+      lapses: new Map([
+        [iron.id, 5],
+        [house.id, 1],
+      ]),
+      struggling: new Set<string>(),
+    };
     const query: CardQuery = { ...DEFAULT_CARD_QUERY, sort: { key: "lapses", descending: true } };
-    const sorted = (given?: ReadonlyMap<string, number>) =>
+    const sorted = (given?: typeof lapses) =>
       queryCards(cards, reviews, query, TODAY, plain, englishReader, given).map(
         (row) => row.card.id,
       );
