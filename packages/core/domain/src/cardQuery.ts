@@ -46,14 +46,7 @@ export const CARD_FIELDS: readonly CardField[] = [
  * domain/cardHistory.ts).
  */
 export type CardState =
-  | "live"
-  | "retired"
-  | "new"
-  | "learning"
-  | "young"
-  | "mature"
-  | "due"
-  | "leech";
+  "live" | "retired" | "new" | "learning" | "young" | "mature" | "due" | "leech";
 
 export const CARD_STATES: readonly CardState[] = [
   "live",

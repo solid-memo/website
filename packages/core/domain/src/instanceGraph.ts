@@ -58,13 +58,7 @@ export interface InstanceGraphInput {
  *   release, an image, a `mailto:` address).
  */
 export type GraphNodeKind =
-  | "container"
-  | "document"
-  | "resource"
-  | "missing"
-  | "podLeaf"
-  | "outsideLeaf"
-  | "vocabularyLeaf";
+  "container" | "document" | "resource" | "missing" | "podLeaf" | "outsideLeaf" | "vocabularyLeaf";
 
 /** A literal a document states of a node, and which document states it. */
 export interface GraphLiteral {

@@ -24,8 +24,7 @@ export interface DistractorText {
 
 /** The card's distractors after an edit, or why the edit is refused. */
 export type DistractorEdit =
-  | { ok: true; distractors: Distractor[] }
-  | { ok: false; error: AppError };
+  { ok: true; distractors: Distractor[] } | { ok: false; error: AppError };
 
 /** How an English error text names a wrong option's note ("Choose the language of {field}."). */
 const NOTE_NOUN = "the note on a wrong option";

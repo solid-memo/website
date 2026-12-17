@@ -24,12 +24,7 @@ import type { Point, Positions } from "./layout";
  * every other resource are always shown.
  */
 export type NodeGroup =
-  | "cards"
-  | "distractors"
-  | "reviewStates"
-  | "answers"
-  | "leaves"
-  | "vocabulary";
+  "cards" | "distractors" | "reviewStates" | "answers" | "leaves" | "vocabulary";
 
 /** The filters the screen lists first, in its order; the vocabulary terms' it lists last, after the others. */
 export const NODE_GROUPS: readonly NodeGroup[] = [

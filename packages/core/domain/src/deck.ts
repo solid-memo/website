@@ -717,8 +717,7 @@ const PART_NOUNS: Record<CardTextPart, string> = {
  * the card's texts names it (`part`), for the form to point at it.
  */
 export type CardContentValidation =
-  | { ok: true; content: CardContent }
-  | { ok: false; error: AppError; part?: CardTextPart };
+  { ok: true; content: CardContent } | { ok: false; error: AppError; part?: CardTextPart };
 
 /**
  * A text format as it compares: absent and `sm:plainText` are the same,
