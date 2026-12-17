@@ -755,6 +755,20 @@
       "statistics": "Did you know? Statistics shows how your study is going, deck by deck."
     }
   },
+  "cramSuggestion": {
+    "label": "Leeches to cram",
+    "dismiss": "Hide for today",
+    "text": {
+      "one": "You have {count} leech: a card you keep forgetting.",
+      "other": "You have {count} leeches: cards you keep forgetting."
+    },
+    "hint": "Practice now, as often as you like. Cramming doesn't affect when your cards are next due.",
+    "link": "Cram the leeches",
+    "doneLabel": "Leeches crammed",
+    "done": "Cram complete!",
+    "doneText": "You went through every leech. Well done! Your due dates stay as they were.",
+    "again": "Cram again"
+  },
   "deckPreferences": {
     "loading": "Loading preferences…",
     "heading": "Preferences: {deck}",

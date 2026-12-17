@@ -793,6 +793,21 @@
       "statistics": "¿Sabías que Estadísticas muestra cómo va tu estudio, mazo por mazo?"
     }
   },
+  "cramSuggestion": {
+    "label": "Sanguijuelas para repasar",
+    "dismiss": "Ocultar por hoy",
+    "text": {
+      "one": "Tienes {count} sanguijuela: una tarjeta que olvidas una y otra vez.",
+      "many": "Tienes {count} de sanguijuelas: tarjetas que olvidas una y otra vez.",
+      "other": "Tienes {count} sanguijuelas: tarjetas que olvidas una y otra vez."
+    },
+    "hint": "Practica ahora, tantas veces como quieras. El repaso intensivo no cambia cuándo te tocan tus tarjetas.",
+    "link": "Repaso intensivo de las sanguijuelas",
+    "doneLabel": "Sanguijuelas repasadas",
+    "done": "¡Repaso intensivo completado!",
+    "doneText": "Has repasado todas las sanguijuelas. ¡Bien hecho! Tus tarjetas siguen tocando el mismo día.",
+    "again": "Repasar otra vez"
+  },
   "deckPreferences": {
     "loading": "Cargando preferencias…",
     "heading": "Preferencias: {deck}",

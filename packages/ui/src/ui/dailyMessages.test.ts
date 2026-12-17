@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it } from "vitest";
-import { DAILY_MESSAGES, DAYS_PER_MESSAGE, messageOfDay } from "./dailyMessages";
+import { DAILY_MESSAGES, DAYS_PER_MESSAGE, isPickedDay, messageOfDay } from "./dailyMessages";
 
 /** The days from `from` on, `count` of them, as "YYYY-MM-DD". */
 function days(from: string, count: number): string[] {
@@ -91,5 +91,26 @@ describe("messageOfDay", () => {
     expect(days("2026-01-01", 30).map((day) => messageOfDay(day, []))).toEqual(
       Array(30).fill(null),
     );
+  });
+});
+
+describe("isPickedDay", () => {
+  // Four years, a leap day among them.
+  const all = days("2026-01-01", 4 * 365 + 1);
+  const picked = all.map((day) => (isPickedDay(day, 4) ? day : null));
+
+  it("picks one day in each block of four, never three in a row nor seven apart", () => {
+    // 2026-01-03, day 20456 since 1970, starts a block of four.
+    for (let block = 2; block + 4 <= picked.length; block += 4) {
+      expect(picked.slice(block, block + 4).filter((day) => day !== null)).toHaveLength(1);
+    }
+    expect(longestRun(picked, (day) => day !== null)).toBeLessThanOrEqual(2);
+    expect(longestRun(picked, (day) => day === null)).toBeLessThanOrEqual(6);
+  });
+
+  it("picks the days of the messages' blocks apart, so some fall together and most don't", () => {
+    const both = all.filter((day) => isPickedDay(day, 4) && isPickedDay(day, DAYS_PER_MESSAGE));
+    expect(both.length).toBeGreaterThan(0);
+    expect(both.length).toBeLessThan(picked.filter((day) => day !== null).length / 2);
   });
 });

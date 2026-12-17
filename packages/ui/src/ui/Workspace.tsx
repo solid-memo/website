@@ -55,6 +55,7 @@ import { Loading } from "./Loading";
 import { MigrationContainer } from "./MigrationContainer";
 import { StudyContainer } from "./StudyContainer";
 import { CramContainer } from "./CramContainer";
+import { useMarkCramDone } from "./CramSuggestion";
 import { PaletteEditorContainer } from "./PaletteEditorContainer";
 import { PreferencesContainer } from "./PreferencesContainer";
 import { StatisticsContainer } from "./StatisticsContainer";
@@ -605,6 +606,15 @@ export function Workspace({
     if (route?.screen !== "home") setJustStudied(false);
   }, [route]);
 
+  // The deck list's suggested cram just completed, for the deck list to
+  // celebrate as the learner comes back to it; kept as justStudied is.
+  // The day it was completed on is kept on the device (useMarkCramDone).
+  const [justCrammed, setJustCrammed] = useState(false);
+  useEffect(() => {
+    if (route?.screen !== "home") setJustCrammed(false);
+  }, [route]);
+  const markCramDone = useMarkCramDone();
+
   const preferencesQuery = useQuery({
     ...queries.preferences(useCases, instanceUrl),
     enabled: activeInstance !== null,
@@ -879,6 +889,7 @@ export function Workspace({
             arrangementSetAside={arrangementIsSetAside}
             checking={checkUnsettled}
             celebrate={justStudied}
+            justCrammed={justCrammed}
             onStudyDeck={(deck) =>
               navigate({
                 screen: "study",
@@ -1113,7 +1124,18 @@ export function Workspace({
           />
         );
       case "cramAll":
-        return (
+        return route.from === "home" ? (
+          <CramContainer
+            key="home"
+            useCases={useCases}
+            instance={activeInstance!}
+            onComplete={() => {
+              markCramDone();
+              setJustCrammed(true);
+            }}
+            onExit={() => navigate({ screen: "home", instanceUrl: instanceUrl! })}
+          />
+        ) : (
           <CramContainer
             key="all"
             useCases={useCases}

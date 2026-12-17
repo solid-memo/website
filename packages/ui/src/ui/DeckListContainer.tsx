@@ -25,6 +25,7 @@ import { SchedulerInvitationContainer } from "./SchedulerInvitation";
 import { TodaySummaryContainer } from "./TodaySummaryContainer";
 import { WhatsNewContainer } from "./WhatsNew";
 import { DailyMessageContainer } from "./DailyMessage";
+import { CramSuggestionContainer } from "./CramSuggestion";
 import {
   courseHref,
   deckHref,
@@ -54,7 +55,11 @@ import {
  * (WhatsNewContainer), until closed, and under them, on about one day
  * in three, the day's message (DailyMessageContainer), until hidden for
  * the day, once the instance has a deck (groups aside): a new instance
- * has the course for newcomers to start with. A study session just left with an
+ * has the course for newcomers to start with. Under today's strip, on
+ * about one day in four, a suggestion to cram the leeches while there
+ * are some (CramSuggestionContainer), until hidden for the day; once
+ * its cram is completed, the card says so for the rest of the day,
+ * celebrating it as the learner comes back (`justCrammed`). A study session just left with an
  * answer (`celebrate`) is celebrated in today's strip once nothing is
  * left to study today (TodaySummary). A deck paused today
  * (useStudyToday) is left out of today's strip and of the course strip;
@@ -71,6 +76,7 @@ export function DeckListContainer({
   arrangementSetAside = false,
   checking = false,
   celebrate = false,
+  justCrammed = false,
   onStudyDeck,
   onCourseStarted,
 }: {
@@ -83,6 +89,8 @@ export function DeckListContainer({
   checking?: boolean;
   /** A study session was just left with an answer: finishing the day's study is celebrated. */
   celebrate?: boolean;
+  /** The cram the deck list suggested was just completed and left: it is celebrated. */
+  justCrammed?: boolean;
   onStudyDeck: (deck: Deck) => void;
   /** Called with the instance's deck of the course for newcomers once it is started. */
   onCourseStarted: (deck: Deck) => void;
@@ -125,6 +133,13 @@ export function DeckListContainer({
         decks={decks.filter(studied)}
         celebrate={celebrate}
       />
+      {decks.length > 0 && (
+        <CramSuggestionContainer
+          useCases={useCases}
+          instance={instance}
+          justCrammed={justCrammed}
+        />
+      )}
       <CourseStripContainer
         useCases={useCases}
         instance={instance}

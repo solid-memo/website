@@ -392,6 +392,22 @@ describe("cramHref", () => {
   });
 });
 
+describe("a cram of every deck's leeches from the deck list", () => {
+  it("says so in its hash URL, and a `from` of anything else is dropped", () => {
+    const ref = { screen: "cramAll", instanceUrl: "https://pod.example/a/", from: "home" } as const;
+    expect(routeToHash(ref)).toBe(
+      `#/cram?instance=${encodeURIComponent("https://pod.example/a/")}&from=home`,
+    );
+    expect(parseHash(routeToHash(ref))).toEqual(ref);
+    expect(
+      parseHash(`#/cram?instance=${encodeURIComponent("https://pod.example/a/")}&from=x`),
+    ).toEqual({
+      screen: "cramAll",
+      instanceUrl: "https://pod.example/a/",
+    });
+  });
+});
+
 describe("courseHref", () => {
   it("is the hash URL of the course a deck is the copy of", () => {
     expect(parseHash(courseHref("https://pod.example/a/", "https://pod.example/a/c#d"))).toEqual({

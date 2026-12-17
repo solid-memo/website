@@ -678,6 +678,20 @@ leeches** opens the cram (`#/cram`, [routing.md](routing.md)), shown
 only when there's a leech. It sits under a deck's hardest cards, on
 its page and its statistics' memory tab. Under the leeches across the
 decks, on the memory tab, it crams every deck's leeches together.
+While there's a leech, the deck list suggests the same cram under
+today's strip on about one day in four (`DAYS_PER_CRAM_SUGGESTION`). The
+day is picked as the message of the day's is (`isPickedDay`), but apart
+from it. The suggestion says how many leeches there are and that
+cramming changes no due date
+([CramSuggestion](../packages/ui/src/ui/CramSuggestion.tsx)). It reads
+the cards' progress only on those days, and **Hide for today** puts it
+away on the device until the next day. Its cram
+(`#/cram?instance=…&from=home`) returns to the deck list. Reaching the
+cram's end (`onComplete`) keeps the day on the device
+(`useMarkCramDone`). For the rest of that day the card says the cram is
+complete, in gold, and offers **Cram again**. Back from the cram, the
+card glows and its check pops with sparkles; later visits that day show
+it still.
 
 The cram ([CramContainer](../packages/ui/src/ui/CramContainer.tsx))
 reads the leeches once, from the cards' progress (`getCardProgress`), in
