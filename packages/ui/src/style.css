@@ -5100,7 +5100,7 @@ p[role="status"]:not(.loading) {
 /* Smaller than a screen's heading, such as the deck list's below it. */
 .course-strip h2 {
   font-size: 1.15rem;
-  margin: 0.3rem 0 0.35rem;
+  margin: 0.4rem 0 0.35rem;
 }
 
 .course-strip > .hint {
@@ -5275,13 +5275,17 @@ p[role="status"]:not(.loading) {
   margin: 0;
 }
 
+/* The suggestion to cram the leeches (ui/CramSuggestion.tsx), laid out
+   as today's strip above it is: the same padding, the same gap after an
+   icon as wide as its flame, and no margin round a paragraph, so the
+   panels on the deck list line up. The button that hides it keeps its
+   2.75rem target, reaching into the padding instead of widening it. */
 .cram-suggestion {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.6rem;
   margin: 0 0 1rem;
-  padding-block: 0.4rem;
-  padding-inline: 0.9rem 0.15rem;
+  padding: 0.5rem 0.9rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -5292,13 +5296,19 @@ p[role="status"]:not(.loading) {
 }
 
 .cram-suggestion p {
-  margin: 0.4rem 0;
+  margin: 0;
+}
+
+.cram-suggestion p + p {
+  margin-top: 0.4rem;
 }
 
 .cram-suggestion button.icon {
   flex: none;
   min-width: 2.75rem;
   min-height: 2.75rem;
+  margin-block: -0.4rem;
+  margin-inline-end: -0.65rem;
   border-color: transparent;
   background: none;
   color: var(--text-muted);
@@ -5312,8 +5322,6 @@ p[role="status"]:not(.loading) {
    turns today's strip (text on it held to the ratio text needs), under a
    check in a gold badge. */
 .cram-suggestion.done {
-  align-items: center;
-  padding-inline-start: 0.75rem;
   color: var(--text);
   background-color: color-mix(in srgb, var(--accent-yellow) 18%, var(--surface));
   border-color: color-mix(in srgb, var(--accent-yellow) 70%, transparent);
@@ -5326,16 +5334,16 @@ p[role="status"]:not(.loading) {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 2px solid var(--accent-yellow);
   border-radius: 50%;
   background: color-mix(in srgb, var(--accent-yellow) 35%, var(--surface));
 }
 
 .cram-badge svg.icon {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.1rem;
+  height: 1.1rem;
   margin: 0;
 }
 
