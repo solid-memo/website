@@ -487,7 +487,7 @@ export default {
       messages.length = 0;
       expect(releaseCommit(["node", "notes", "v1.0.1"], io)).toBe(0);
       expect(messages[0]).toMatch(
-        /^## \[1\.0\.1\]\(https:\/\/github\.com\/solid-memo\/website\/compare\/v1\.0\.0\.\.\.v1\.0\.1\) \(\d{4}-\d{2}-\d{2}\)\n\n### Fixes\n\n\* \*\*app:\*\* keep the title \(\[[0-9a-f]{7}\]\(https:\/\/github\.com\/solid-memo\/website\/commit\/[0-9a-f]{40}\)\), closes \[#1\]/,
+        /^## \[1\.0\.1\]\(https:\/\/github\.com\/solid-memo\/website\/compare\/v1\.0\.0\.\.\.v1\.0\.1\) \(\d{4}-\d{2}-\d{2}\)\n\n### Fixes\n\n\* \*\*app:\*\* keep the title \(\[[0-9a-f]{7}\]\(https:\/\/github\.com\/solid-memo\/website\/commit\/[0-9a-f]{40}\)\), references \[#1\]/,
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
