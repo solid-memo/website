@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.0](https://github.com/solid-memo/website/compare/v8.14.0...v8.15.0) (2026-12-17)
+
+### Features
+
+* **ui:** celebrate the deck list's suggested cram once it is completed ([9b84e3c](https://github.com/solid-memo/website/commit/9b84e3c3d6e92392f4200cb4f9d88bb4f7625627)), closes [#1187](https://github.com/solid-memo/website/issues/1187)
+* **ui:** suggest cramming the leeches on the deck list now and then ([115e898](https://github.com/solid-memo/website/commit/115e8989f913da4e043e2ba6be7677f23ba636d4)), references [#1187](https://github.com/solid-memo/website/issues/1187)
+
 ## [8.14.0](https://github.com/solid-memo/website/compare/v8.13.0...v8.14.0) (2026-12-16)
 
 ### Features
