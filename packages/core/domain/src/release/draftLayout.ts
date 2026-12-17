@@ -176,9 +176,7 @@ export function draftIriOf(container: string, draftUrl: string): (iri: string) =
 
 /** Where a draft's subject is kept: in its release document, its cards document, or a chapter's. */
 export type DraftDocument =
-  | { kind: "release" }
-  | { kind: "cards" }
-  | { kind: "chapter"; chapter: string };
+  { kind: "release" } | { kind: "cards" } | { kind: "chapter"; chapter: string };
 
 /** The URL of a document of the draft. */
 export function draftDocumentUrl(draftUrl: string, document: DraftDocument): string {

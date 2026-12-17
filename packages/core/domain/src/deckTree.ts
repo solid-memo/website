@@ -33,8 +33,7 @@ export interface DeckGroup {
 }
 
 export type TreeNode =
-  | { kind: "deck"; deck: Deck }
-  | { kind: "group"; group: DeckGroup; children: readonly TreeNode[] };
+  { kind: "deck"; deck: Deck } | { kind: "group"; group: DeckGroup; children: readonly TreeNode[] };
 
 export interface DeckTree {
   /** The top level, in order. */

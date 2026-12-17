@@ -317,8 +317,7 @@ export function textFormatOfDraft(draft: CardDraft, saved?: CardContent): string
 
 /** Outcome of checking a card's draft: its content, validated, or why it is refused. */
 export type CardDraftCheck =
-  | { ok: true; content: CardContent }
-  | { ok: false; invalid: CardFieldsError };
+  { ok: true; content: CardContent } | { ok: false; invalid: CardFieldsError };
 
 /**
  * A draft switched to Markdown, or from it (`on`): on, it notes the

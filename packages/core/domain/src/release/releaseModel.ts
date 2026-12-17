@@ -25,9 +25,7 @@ export const FOAF_AGENT = "http://xmlns.com/foaf/0.1/Agent";
 
 /** A value a release states: an IRI, a blank node, or a literal with its language ("" for none) and datatype. */
 export type ReleaseTerm =
-  | { kind: "iri"; value: string }
-  | { kind: "blank"; value: string }
-  | ReleaseText;
+  { kind: "iri"; value: string } | { kind: "blank"; value: string } | ReleaseText;
 
 /** A literal: text, a number or a date, as the release writes it. */
 export interface ReleaseText {
