@@ -763,7 +763,11 @@
       "other": "Du hast {count} Problemkarten: Karten, die du immer wieder vergisst."
     },
     "hint": "Übe jetzt, so oft du willst. Pauken ändert nicht, wann deine Karten als Nächstes fällig sind.",
-    "link": "Problemkarten pauken"
+    "link": "Problemkarten pauken",
+    "doneLabel": "Problemkarten gepaukt",
+    "done": "Pauken geschafft!",
+    "doneText": "Du bist alle Problemkarten durchgegangen. Gut gemacht! Deine Fälligkeiten bleiben, wie sie waren.",
+    "again": "Noch einmal pauken"
   },
   "deckPreferences": {
     "loading": "Einstellungen werden geladen…",

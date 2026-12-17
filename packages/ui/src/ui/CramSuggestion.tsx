@@ -12,12 +12,18 @@ import { isPickedDay } from "./dailyMessages";
 import { useDeviceValues } from "./deviceValues";
 import { leechesOf } from "./HardestCards";
 import { useI18n } from "./i18n";
-import { CloseIcon } from "./icons";
+import { CheckIcon, CloseIcon } from "./icons";
 import { usePanelFocus } from "./panelFocus";
-import { cramHref } from "./router";
+import { routeToHash } from "./router";
 
 /** The key the day the suggestion to cram was put away on is kept under. */
 export const CRAM_SUGGESTION_DISMISSED_KEY = "solid-memo:cramSuggestionDismissed";
+
+/** The key the day a cram the suggestion led to was completed on is kept under. */
+export const CRAM_DONE_KEY = "solid-memo:cramSuggestionDone";
+
+/** How many sparkles burst from a cram's badge as it is celebrated. */
+const SPARKLES = 12;
 
 /** The days are dealt in blocks of this many, one day of each suggesting a cram. */
 export const DAYS_PER_CRAM_SUGGESTION = 4;
@@ -55,16 +61,88 @@ export function CramSuggestion({
           </a>
         </p>
       </div>
-      <button
-        class="icon"
-        aria-label={t("cramSuggestion.dismiss")}
-        title={t("cramSuggestion.dismiss")}
-        onClick={onDismiss}
-      >
-        <CloseIcon />
-      </button>
+      <DismissButton onDismiss={onDismiss} />
     </aside>
   );
+}
+
+/** The button that puts the card away for the rest of the day. */
+function DismissButton({ onDismiss }: { onDismiss: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button
+      class="icon"
+      aria-label={t("cramSuggestion.dismiss")}
+      title={t("cramSuggestion.dismiss")}
+      onClick={onDismiss}
+    >
+      <CloseIcon />
+    </button>
+  );
+}
+
+/**
+ * The suggestion's cram completed today: the card turns gold under a
+ * check, says the leeches were all crammed and the due dates are as they
+ * were, and offers to cram them again (`againHref`) or put the card away
+ * for the day. Just back from the cram (`celebrate`), the card glows and
+ * a shimmer sweeps it, and the check pops with sparkles bursting all
+ * round it (style.css), decoration hidden from assistive technology.
+ */
+export function CramDone({
+  againHref,
+  celebrate = false,
+  onDismiss,
+}: {
+  againHref: string;
+  celebrate?: boolean;
+  onDismiss: () => void;
+}) {
+  const { t } = useI18n();
+  const ref = usePanelFocus<HTMLElement>(false);
+  return (
+    <aside
+      ref={ref}
+      class={`cram-suggestion done${celebrate ? " just-done" : ""}`}
+      aria-label={t("cramSuggestion.doneLabel")}
+    >
+      <span class="cram-badge">
+        <CheckIcon />
+        {celebrate && (
+          <span class="cram-sparkles" aria-hidden="true">
+            {Array.from({ length: SPARKLES }, (_, sparkle) => (
+              <span key={sparkle} style={{ "--angle": `${(sparkle * 360) / SPARKLES}deg` }} />
+            ))}
+          </span>
+        )}
+      </span>
+      <div>
+        <p>
+          <strong>{t("cramSuggestion.done")}</strong>
+        </p>
+        <p>{t("cramSuggestion.doneText")}</p>
+        <p>
+          <a class="button" href={againHref}>
+            {t("cramSuggestion.again")}
+          </a>
+        </p>
+      </div>
+      <DismissButton onDismiss={onDismiss} />
+    </aside>
+  );
+}
+
+/** Today's day ("YYYY-MM-DD") on the device's calendar, taken from `now`. */
+const dayOf = (now: () => Date) => studyDayOf(now(), 0);
+
+/**
+ * Says the suggestion's cram completed today on this device
+ * (CRAM_DONE_KEY), for the deck list to show it done for the rest of the
+ * day (CramSuggestionContainer).
+ */
+export function useMarkCramDone(now: () => Date = () => new Date()): () => void {
+  const done = useDeviceValues().deviceValue(CRAM_DONE_KEY, DISMISSED_DAY);
+  return () => done.write(dayOf(now));
 }
 
 /**
@@ -72,36 +150,45 @@ export function CramSuggestion({
  * about one day in DAYS_PER_CRAM_SUGGESTION (isPickedDay), apart from
  * the day's message, so both may come the same day, and only while
  * there's a leech: the cards' progress (useCardProgress, the cram's own
- * read) is read on those days alone. Unless it was put away today on
- * this device: the day it was put away on is kept
+ * read) is read on those days alone. Its cram returns to the deck list.
+ * Once that cram is completed today (useMarkCramDone), or just now
+ * (`justCrammed`, where the device keeps nothing), the card says so
+ * instead, whatever the day and without reading anything (CramDone),
+ * celebrating it when the learner is `justCrammed`. Unless the card was
+ * put away today on this device: the day it was put away on is kept
  * (CRAM_SUGGESTION_DISMISSED_KEY). The day is the device's calendar
  * day, taken once a mount.
  */
 export function CramSuggestionContainer({
   useCases,
   instance,
+  justCrammed = false,
   now = () => new Date(),
 }: {
   useCases: UseCases;
   instance: Instance;
+  /** The suggestion's cram was just completed and left. */
+  justCrammed?: boolean;
   now?: () => Date;
 }) {
-  const dismissed = useDeviceValues().deviceValue(CRAM_SUGGESTION_DISMISSED_KEY, DISMISSED_DAY);
-  const [day] = useState(() => studyDayOf(now(), 0));
-  const [shown, setShown] = useState(
-    () => isPickedDay(day, DAYS_PER_CRAM_SUGGESTION) && dismissed.read() !== day,
+  const values = useDeviceValues();
+  const dismissed = values.deviceValue(CRAM_SUGGESTION_DISMISSED_KEY, DISMISSED_DAY);
+  const [day] = useState(() => dayOf(now));
+  const [done] = useState(
+    () => justCrammed || values.deviceValue(CRAM_DONE_KEY, DISMISSED_DAY).read() === day,
   );
-  const progress = useCardProgress(useCases, instance, undefined, shown);
+  const [shown, setShown] = useState(() => dismissed.read() !== day);
+  const suggested = shown && !done && isPickedDay(day, DAYS_PER_CRAM_SUGGESTION);
+  const progress = useCardProgress(useCases, instance, undefined, suggested);
   const leeches = progress.data === undefined ? 0 : leechesOf(progress.data.decks).length;
-  if (!shown || leeches === 0) return null;
-  return (
-    <CramSuggestion
-      leeches={leeches}
-      href={cramHref(instance.url)}
-      onDismiss={() => {
-        dismissed.write(day);
-        setShown(false);
-      }}
-    />
-  );
+  const href = routeToHash({ screen: "cramAll", instanceUrl: instance.url, from: "home" });
+  const onDismiss = () => {
+    dismissed.write(day);
+    setShown(false);
+  };
+  if (shown && done) {
+    return <CramDone againHref={href} celebrate={justCrammed} onDismiss={onDismiss} />;
+  }
+  if (!suggested || leeches === 0) return null;
+  return <CramSuggestion leeches={leeches} href={href} onDismiss={onDismiss} />;
 }

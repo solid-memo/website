@@ -135,7 +135,9 @@ The deck list is home. From the top:
 - **Leeches to cram**: on about one day in four, while some of your
   cards are leeches (cards you keep forgetting), how many there are and
   **Cram the leeches**, which crams every deck's leeches together.
-  Cramming changes no due date. It may come the same day as the
+  Cramming changes no due date. Go through every leech and you come
+  back to a gold card, with a burst of sparkles, that says the cram is
+  complete. **Cram again** goes through them once more, if you like. It may come the same day as the
   message of the day. **Hide for today** (the cross) puts it away on
   this browser until the next day.
 - **Your courses**: each course you've added and not finished, started

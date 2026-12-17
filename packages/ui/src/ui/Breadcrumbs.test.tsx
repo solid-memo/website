@@ -227,6 +227,14 @@ describe("breadcrumbsFor", () => {
     ]);
   });
 
+  it("puts a cram of every deck's leeches the deck list suggested under the deck list", () => {
+    const cram: RouteRef = { screen: "cramAll", instanceUrl, from: "home" };
+    expect(breadcrumbsFor(cram, { deck: "", card: "", libraryDeck: "" })).toEqual([
+      { label: "Decks", route: home },
+      { label: "Cram", route: cram },
+    ]);
+  });
+
   it("ends a deck's statistics' trail with Statistics, under the deck", () => {
     const statistics: RouteRef = { screen: "deckStatistics", instanceUrl, deckUrl, view: "cards" };
     expect(breadcrumbsFor(statistics, { deck: "Kanji N5", card: "", libraryDeck: "" })).toEqual([

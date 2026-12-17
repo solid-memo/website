@@ -1466,6 +1466,65 @@ describe("Workspace", () => {
     await waitFor(() => expect(window.location.hash).toBe(memory));
   });
 
+  it("crams every deck's leeches from the deck list's suggestion, under the deck list, back there celebrating a cram completed", async () => {
+    const deck: Deck = {
+      id: "deck-1",
+      url: `${instanceA.url}catalog.ttl#deck-1`,
+      title: { en: "Kana" },
+      cardsDocumentUrl: `${instanceA.url}decks/deck-1.ttl`,
+      reviewsDocumentUrl: `${instanceA.url}reviews/deck-1.ttl`,
+      direction: "front-to-back" as const,
+      createdAt: "2026-09-21T10:00:00.000Z",
+      formatVersion: 1,
+      authors: [],
+    };
+    const leech: Card = {
+      id: "card-1",
+      url: `${deck.cardsDocumentUrl}#card-1`,
+      front: { "": "あ" },
+      back: { "": "a" },
+      createdAt: "2026-09-21T10:00:00.000Z",
+      formatVersion: 1,
+    };
+    const cram = routeToHash({ screen: "cramAll", instanceUrl: instanceA.url, from: "home" });
+    const home = routeToHash({ screen: "home", instanceUrl: instanceA.url });
+    window.history.replaceState(null, "", cram);
+    const useCases = makeUseCases({
+      listInstances: vi.fn(async () => [instanceA]),
+      listDecks: vi.fn(async () => [deck]),
+      getCardProgress: vi.fn(async () => ({
+        today: "2026-09-21",
+        decks: [
+          deckProgressOf(deck, {
+            hardest: { reviews: 6, cards: [{ card: leech, lapses: 4, reviews: 6, leech: true }] },
+          }),
+        ],
+      })),
+    });
+    renderWorkspace(useCases);
+    expect(await screen.findByRole("heading", { name: "Cram: Kana" })).toBeInTheDocument();
+    const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(
+      within(trail)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([home, cram]);
+    // Left before its end, the cram is not completed.
+    fireEvent.click(screen.getByRole("button", { name: "End session" }));
+    await waitFor(() => expect(window.location.hash).toBe(home));
+    expect(screen.queryByRole("complementary", { name: "Leeches crammed" })).toBeNull();
+    window.history.replaceState(null, "", cram);
+    fireEvent(window, new Event("hashchange"));
+    fireEvent.click(await screen.findByRole("button", { name: "Reveal" }));
+    fireEvent.click(screen.getByRole("button", { name: "4 — Good" }));
+    expect(screen.getByText("Cram finished — nothing was recorded.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "End session" }));
+    await waitFor(() => expect(window.location.hash).toBe(home));
+    const done = await screen.findByRole("complementary", { name: "Leeches crammed" });
+    expect(done).toHaveClass("just-done");
+    expect(within(done).getByRole("link", { name: "Cram again" })).toHaveAttribute("href", cram);
+  });
+
   it("opens a deck's statistics under the deck", async () => {
     const deck: Deck = {
       id: "deck-1",

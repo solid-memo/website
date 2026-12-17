@@ -802,7 +802,11 @@
       "other": "Vous avez {count} sangsues : des cartes que vous oubliez sans cesse."
     },
     "hint": "Entraînez-vous maintenant, autant de fois que vous le souhaitez. Le bachotage ne change pas la date de révision de vos cartes.",
-    "link": "Bachoter les sangsues"
+    "link": "Bachoter les sangsues",
+    "doneLabel": "Sangsues bachotées",
+    "done": "Bachotage terminé !",
+    "doneText": "Vous avez revu toutes les sangsues. Bravo ! Vos dates de révision restent les mêmes.",
+    "again": "Bachoter à nouveau"
   },
   "deckPreferences": {
     "loading": "Chargement des préférences…",

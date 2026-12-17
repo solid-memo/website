@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from "@storybook/preact-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { CramSuggestion } from "./CramSuggestion";
+import { CramDone, CramSuggestion } from "./CramSuggestion";
 
 const meta = {
   title: "Decks/CramSuggestion",
@@ -35,4 +35,20 @@ export const Several: Story = {
 /** One leech, in the singular. */
 export const One: Story = {
   args: { leeches: 1 },
+};
+
+/** The cram completed today: gold, with a way to cram again. */
+export const Done: Story = {
+  render: (args) => <CramDone againHref={args.href} onDismiss={args.onDismiss} />,
+  play: async ({ args, canvasElement }) => {
+    await expect(within(canvasElement).getByRole("link", { name: "Cram again" })).toHaveAttribute(
+      "href",
+      args.href,
+    );
+  },
+};
+
+/** Just back from the completed cram: the card glows, the check pops and sparkles burst. */
+export const JustDone: Story = {
+  render: (args) => <CramDone againHref={args.href} celebrate onDismiss={args.onDismiss} />,
 };

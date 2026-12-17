@@ -7,6 +7,7 @@
 #/course?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&deck=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2Fcatalog.ttl%23deck-1
 #/cram?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F
 #/cram?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&deck=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2Fcatalog.ttl%23deck-1
+#/cram?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&from=home
 #/deck-preferences?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&deck=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2Fcatalog.ttl%23deck-1
 #/deck-preferences?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&deck=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2Fcatalog.ttl%23deck-1&section=languages
 #/deck-statistics?instance=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2F&deck=https%3A%2F%2Fpod.example%2Fsolid-memo%2Fmain%2Fcatalog.ttl%23deck-1

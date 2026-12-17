@@ -14,9 +14,11 @@ import { makeDeviceValuesFake } from "../test/fakes/deviceValues";
 import { deckProgressOf } from "../test/fakes/statistics";
 import { makeUseCasesFake } from "../test/useCasesFake";
 import {
+  CRAM_DONE_KEY,
   CRAM_SUGGESTION_DISMISSED_KEY,
   CramSuggestionContainer,
   DAYS_PER_CRAM_SUGGESTION,
+  useMarkCramDone,
 } from "./CramSuggestion";
 import { isPickedDay } from "./dailyMessages";
 import { DeviceValues } from "./deviceValues";
@@ -72,6 +74,7 @@ function renderOn(
   day: string,
   report: CardProgressReport,
   device: DeviceValueUseCases = makeDeviceValuesFake(),
+  justCrammed = false,
 ) {
   const getCardProgress = vi.fn(async () => report);
   const useCases = makeUseCasesFake({ getCardProgress });
@@ -85,6 +88,7 @@ function renderOn(
             <CramSuggestionContainer
               useCases={useCases}
               instance={instance}
+              justCrammed={justCrammed}
               now={() => new Date(`${day}T12:00:00`)}
             />
           </div>
@@ -104,7 +108,10 @@ describe("CramSuggestionContainer", () => {
       "You have 2 leeches: cards you keep forgetting.",
     );
     const link = screen.getByRole("link", { name: "Cram the leeches" });
-    expect(link).toHaveAttribute("href", `#/cram?instance=${encodeURIComponent(instance.url)}`);
+    expect(link).toHaveAttribute(
+      "href",
+      `#/cram?instance=${encodeURIComponent(instance.url)}&from=home`,
+    );
     expect(link).toHaveAccessibleDescription(
       "Practice now, as often as you like. Cramming doesn't affect when your cards are next due.",
     );
@@ -157,5 +164,70 @@ describe("CramSuggestionContainer", () => {
     device.stored.set(CRAM_SUGGESTION_DISMISSED_KEY, "2026-10-31");
     renderOn(dayWith(), reportOf(5), device);
     expect(await screen.findByRole("complementary", { name: "Leeches to cram" })).toBeVisible();
+  });
+
+  it("says the cram was completed today, without reading, whatever the day, and offers it again", async () => {
+    const device = makeDeviceValuesFake();
+    const day = dayWith(false);
+    device.stored.set(CRAM_DONE_KEY, day);
+    const { getCardProgress } = renderOn(day, reportOf(5), device);
+    const done = screen.getByRole("complementary", { name: "Leeches crammed" });
+    expect(done).toHaveTextContent("Cram complete!");
+    expect(done).toHaveTextContent(
+      "You went through every leech. Well done! Your due dates stay as they were.",
+    );
+    expect(screen.getByRole("link", { name: "Cram again" })).toHaveAttribute(
+      "href",
+      `#/cram?instance=${encodeURIComponent(instance.url)}&from=home`,
+    );
+    // Celebrated only just back from the cram.
+    expect(done).not.toHaveClass("just-done");
+    expect(done.querySelector(".cram-sparkles")).toBeNull();
+    await Promise.resolve();
+    expect(getCardProgress).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("celebrates the cram just completed, even where the device keeps nothing, the decoration hidden from assistive technology", () => {
+    renderOn(dayWith(), reportOf(5), makeDeviceValuesFake(), true);
+    const done = screen.getByRole("complementary", { name: "Leeches crammed" });
+    expect(done).toHaveClass("just-done");
+    const sparkles = done.querySelector(".cram-sparkles")!;
+    expect(sparkles).toHaveAttribute("aria-hidden", "true");
+    expect(sparkles.children).toHaveLength(12);
+  });
+
+  it("puts the completed cram away for the rest of the day", () => {
+    const device = makeDeviceValuesFake();
+    const day = dayWith();
+    device.stored.set(CRAM_DONE_KEY, day);
+    renderOn(day, reportOf(5), device);
+    fireEvent.click(screen.getByRole("button", { name: "Hide for today" }));
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(device.stored.get(CRAM_SUGGESTION_DISMISSED_KEY)).toBe(day);
+  });
+
+  it("suggests the cram again on a later day than the one it was completed on", async () => {
+    const device = makeDeviceValuesFake();
+    device.stored.set(CRAM_DONE_KEY, "2026-10-31");
+    renderOn(dayWith(), reportOf(5), device);
+    expect(await screen.findByRole("complementary", { name: "Leeches to cram" })).toBeVisible();
+  });
+});
+
+describe("useMarkCramDone", () => {
+  it("keeps the device's calendar day the cram was completed on", () => {
+    const device = makeDeviceValuesFake();
+    function Mark() {
+      const mark = useMarkCramDone(() => new Date("2026-12-17T23:30:00"));
+      return <button onClick={mark}>Done</button>;
+    }
+    render(
+      <DeviceValues.Provider value={device}>
+        <Mark />
+      </DeviceValues.Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(device.stored.get(CRAM_DONE_KEY)).toBe("2026-12-17");
   });
 });

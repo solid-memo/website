@@ -74,8 +74,10 @@ export type RouteRef =
   /** The deck's leeches crammed, as often as the learner likes: nothing
       is recorded, so no due date, statistic or leech changes. */
   | { screen: "cram"; instanceUrl: string; deckUrl: string }
-  /** The leeches of every deck of the instance crammed, as the deck's are. */
-  | { screen: "cramAll"; instanceUrl: string }
+  /** The leeches of every deck of the instance crammed, as the deck's are;
+      `from` "home" when the deck list suggested it (CramSuggestion), which
+      it returns to, celebrating a cram completed; else the statistics. */
+  | { screen: "cramAll"; instanceUrl: string; from?: "home" }
   /** The course a deck is the learner's copy of: its chapters and progress. */
   | { screen: "course"; instanceUrl: string; deckUrl: string }
   /** One chapter of the deck's course, its steps taken in turn. `chapterUrl`
@@ -257,7 +259,10 @@ export function routeToHash(ref: RouteRef): string {
     case "cram":
       return `#/cram${params({ instance: ref.instanceUrl, deck: ref.deckUrl })}`;
     case "cramAll":
-      return `#/cram${params({ instance: ref.instanceUrl })}`;
+      return `#/cram${params({
+        instance: ref.instanceUrl,
+        ...(ref.from === undefined ? {} : { from: ref.from }),
+      })}`;
     case "course":
       return `#/course${params({ instance: ref.instanceUrl, deck: ref.deckUrl })}`;
     case "courseChapter":
@@ -483,9 +488,10 @@ function parseInstanceRoute(
     case "/statistics":
       return { screen: "statistics", instanceUrl, ...parseStatisticsParams(query) };
     case "/cram":
-      return deckUrl === null
-        ? { screen: "cramAll", instanceUrl }
-        : { screen: "cram", instanceUrl, deckUrl };
+      if (deckUrl !== null) return { screen: "cram", instanceUrl, deckUrl };
+      return query.get("from") === "home"
+        ? { screen: "cramAll", instanceUrl, from: "home" }
+        : { screen: "cramAll", instanceUrl };
     case "/validate":
       return { screen: "validation", instanceUrl };
     default:

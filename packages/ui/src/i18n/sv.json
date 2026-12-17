@@ -763,7 +763,11 @@
       "other": "Du har {count} blodiglar: kort du glömmer om och om igen."
     },
     "hint": "Öva nu, så ofta du vill. Att nöta påverkar inte när dina kort ska repeteras härnäst.",
-    "link": "Nöt blodiglarna"
+    "link": "Nöt blodiglarna",
+    "doneLabel": "Blodiglar nötta",
+    "done": "Nötningen är klar!",
+    "doneText": "Du har gått igenom alla blodiglar. Bra jobbat! Dina repetitionsdagar är oförändrade.",
+    "again": "Nöt igen"
   },
   "deckPreferences": {
     "loading": "Läser in inställningar…",

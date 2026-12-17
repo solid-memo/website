@@ -130,7 +130,11 @@ export function breadcrumbsFor(route: RouteRef, names: CrumbNames, t: I18n["t"])
   if (route.screen === "statistics") {
     return [decks, { label: t("breadcrumbs.statistics"), route }];
   }
-  // Every deck's leeches are crammed from the statistics' memory tab, which lists them.
+  // Every deck's leeches are crammed from the statistics' memory tab, which
+  // lists them, or from the deck list, which suggested it.
+  if (route.screen === "cramAll" && route.from === "home") {
+    return [decks, { label: t("breadcrumbs.cram"), route }];
+  }
   if (route.screen === "cramAll") {
     const statistics: Crumb = {
       label: t("breadcrumbs.statistics"),

@@ -65,6 +65,7 @@ function renderCram(
 ) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const onExit = vi.fn();
+  const onComplete = vi.fn();
   const view = render(
     <QueryClientProvider client={queryClient}>
       <RepoUrl.Provider value="https://github.com/solid-memo/website">
@@ -73,12 +74,13 @@ function renderCram(
           instance={instance}
           deck={deck ?? undefined}
           onExit={onExit}
+          onComplete={onComplete}
           random={random}
         />
       </RepoUrl.Provider>
     </QueryClientProvider>,
   );
-  return { onExit, queryClient, ...view };
+  return { onExit, onComplete, queryClient, ...view };
 }
 
 /** Reveal the card up and grade it. */
@@ -236,13 +238,29 @@ describe("CramContainer", () => {
     expect(screen.getByText(/^Card 2 of 3/)).toBeInTheDocument();
   });
 
+  it("says it is complete each time it reaches its end, and not before", async () => {
+    const useCases = makeUseCasesFake({ getCardProgress: vi.fn(async () => leeches(capitals)) });
+    const { onComplete } = renderCram(useCases, null);
+    await screen.findByText("Card 1 of 2");
+    answer("4 — Good");
+    expect(onComplete).not.toHaveBeenCalled();
+    answer("4 — Good");
+    expect(onComplete).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Cram again" }));
+    expect(onComplete).toHaveBeenCalledOnce();
+    answer("4 — Good");
+    answer("4 — Good");
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
   it("says when the deck has no leech to cram", async () => {
     const useCases = makeUseCasesFake({
       getCardProgress: vi.fn(async () => reportOf(progressOf(capitals, [hard(spain, 3, 3)]))),
     });
-    renderCram(useCases);
+    const { onComplete } = renderCram(useCases);
     expect(await screen.findByText("This deck has no leeches to cram.")).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Cram again" })).toBeNull();
+    expect(onComplete).not.toHaveBeenCalled();
   });
 
   it("says why when the progress or the preferences cannot be read", async () => {
