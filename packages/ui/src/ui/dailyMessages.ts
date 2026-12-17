@@ -59,6 +59,19 @@ function shuffled(count: number, seed: number): number[] {
 }
 
 /**
+ * Whether `day` ("YYYY-MM-DD") is the one day of its block picked: the
+ * days since 1970 are dealt in blocks of `blockDays`, and the block
+ * alone picks one of its days, so about one day in `blockDays` is
+ * picked, never more than two in a row, never more than
+ * 2 × `blockDays` − 2 between two. The same all day, on every device.
+ */
+export function isPickedDay(day: string, blockDays: number): boolean {
+  const days = Math.floor(Date.parse(day) / 86_400_000);
+  const block = Math.floor(days / blockDays);
+  return days - block * blockDays === mix(block) % blockDays;
+}
+
+/**
  * The message of `day` ("YYYY-MM-DD"), or none. The days since 1970 are
  * dealt in blocks of DAYS_PER_MESSAGE, and one day of each block, picked
  * by the block, has a message: never more than two days with one in a
@@ -68,11 +81,8 @@ function shuffled(count: number, seed: number): number[] {
  * the same all day, on every device, and needs nothing kept.
  */
 export function messageOfDay<T>(day: string, messages: readonly T[]): T | null {
-  const days = Math.floor(Date.parse(day) / 86_400_000);
-  const block = Math.floor(days / DAYS_PER_MESSAGE);
-  if (messages.length === 0 || days - block * DAYS_PER_MESSAGE !== mix(block) % DAYS_PER_MESSAGE) {
-    return null;
-  }
+  if (messages.length === 0 || !isPickedDay(day, DAYS_PER_MESSAGE)) return null;
+  const block = Math.floor(Date.parse(day) / 86_400_000 / DAYS_PER_MESSAGE);
   const round = Math.floor(block / messages.length);
   return messages[shuffled(messages.length, round)[block - round * messages.length]!]!;
 }

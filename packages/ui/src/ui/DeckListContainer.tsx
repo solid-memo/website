@@ -25,6 +25,7 @@ import { SchedulerInvitationContainer } from "./SchedulerInvitation";
 import { TodaySummaryContainer } from "./TodaySummaryContainer";
 import { WhatsNewContainer } from "./WhatsNew";
 import { DailyMessageContainer } from "./DailyMessage";
+import { CramSuggestionContainer } from "./CramSuggestion";
 import {
   courseHref,
   deckHref,
@@ -54,7 +55,9 @@ import {
  * (WhatsNewContainer), until closed, and under them, on about one day
  * in three, the day's message (DailyMessageContainer), until hidden for
  * the day, once the instance has a deck (groups aside): a new instance
- * has the course for newcomers to start with. A study session just left with an
+ * has the course for newcomers to start with. Under today's strip, on
+ * about one day in four, a suggestion to cram the leeches while there
+ * are some (CramSuggestionContainer), until hidden for the day. A study session just left with an
  * answer (`celebrate`) is celebrated in today's strip once nothing is
  * left to study today (TodaySummary). A deck paused today
  * (useStudyToday) is left out of today's strip and of the course strip;
@@ -125,6 +128,7 @@ export function DeckListContainer({
         decks={decks.filter(studied)}
         celebrate={celebrate}
       />
+      {decks.length > 0 && <CramSuggestionContainer useCases={useCases} instance={instance} />}
       <CourseStripContainer
         useCases={useCases}
         instance={instance}

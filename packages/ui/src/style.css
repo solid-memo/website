@@ -5275,6 +5275,39 @@ p[role="status"]:not(.loading) {
   margin: 0;
 }
 
+.cram-suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding-block: 0.4rem;
+  padding-inline: 0.9rem 0.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.cram-suggestion > div {
+  flex: 1;
+}
+
+.cram-suggestion p {
+  margin: 0.4rem 0;
+}
+
+.cram-suggestion button.icon {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted);
+}
+
+.cram-suggestion button.icon svg.icon {
+  margin: 0;
+}
+
 .whats-new-sparkles {
   position: absolute;
   top: 50%;

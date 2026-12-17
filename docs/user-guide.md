@@ -132,6 +132,12 @@ The deck list is home. From the top:
   streak that studying today keeps, a note on it that changes daily,
   and the cards left for today. After a streak has lapsed, a gentle
   note to start a new one.
+- **Leeches to cram**: on about one day in four, while some of your
+  cards are leeches (cards you keep forgetting), how many there are and
+  **Cram the leeches**, which crams every deck's leeches together.
+  Cramming changes no due date. It may come the same day as the
+  message of the day. **Hide for today** (the cross) puts it away on
+  this browser until the next day.
 - **Your courses**: each course you've added and not finished, started
   or not, with how many of its chapters are done and a button to start
   it or go on where you left off. Courses run alongside your other

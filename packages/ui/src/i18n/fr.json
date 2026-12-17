@@ -793,6 +793,17 @@
       "statistics": "Le saviez-vous ? Les statistiques montrent où en est votre étude, paquet par paquet."
     }
   },
+  "cramSuggestion": {
+    "label": "Sangsues à bachoter",
+    "dismiss": "Masquer pour aujourd’hui",
+    "text": {
+      "one": "Vous avez {count} sangsue : une carte que vous oubliez sans cesse.",
+      "many": "Vous avez {count} de sangsues : des cartes que vous oubliez sans cesse.",
+      "other": "Vous avez {count} sangsues : des cartes que vous oubliez sans cesse."
+    },
+    "hint": "Entraînez-vous maintenant, autant de fois que vous le souhaitez. Le bachotage ne change pas la date de révision de vos cartes.",
+    "link": "Bachoter les sangsues"
+  },
   "deckPreferences": {
     "loading": "Chargement des préférences…",
     "heading": "Préférences : {deck}",

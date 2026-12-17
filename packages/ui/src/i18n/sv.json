@@ -755,6 +755,16 @@
       "statistics": "Visste du? Statistik visar hur dina studier går, kortlek för kortlek."
     }
   },
+  "cramSuggestion": {
+    "label": "Blodiglar att nöta",
+    "dismiss": "Dölj i dag",
+    "text": {
+      "one": "Du har {count} blodigel: ett kort du glömmer om och om igen.",
+      "other": "Du har {count} blodiglar: kort du glömmer om och om igen."
+    },
+    "hint": "Öva nu, så ofta du vill. Att nöta påverkar inte när dina kort ska repeteras härnäst.",
+    "link": "Nöt blodiglarna"
+  },
   "deckPreferences": {
     "loading": "Läser in inställningar…",
     "heading": "Inställningar: {deck}",

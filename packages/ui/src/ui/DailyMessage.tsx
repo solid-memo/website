@@ -22,7 +22,7 @@ import { RepoUrl } from "./ReportMistake";
 export const DISMISSED_KEY = "solid-memo:dailyMessageDismissed";
 
 /** The day kept, as its text ("YYYY-MM-DD"); none for anything else. */
-const DISMISSED_DAY: DeviceValueKind<string | null> = {
+export const DISMISSED_DAY: DeviceValueKind<string | null> = {
   decode: (stored) => {
     const day = String(stored);
     return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;

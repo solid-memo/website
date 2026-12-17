@@ -755,6 +755,16 @@
       "statistics": "Schon gewusst? Die Statistik zeigt, wie dein Lernen läuft, Stapel für Stapel."
     }
   },
+  "cramSuggestion": {
+    "label": "Problemkarten zum Pauken",
+    "dismiss": "Für heute ausblenden",
+    "text": {
+      "one": "Du hast {count} Problemkarte: eine Karte, die du immer wieder vergisst.",
+      "other": "Du hast {count} Problemkarten: Karten, die du immer wieder vergisst."
+    },
+    "hint": "Übe jetzt, so oft du willst. Pauken ändert nicht, wann deine Karten als Nächstes fällig sind.",
+    "link": "Problemkarten pauken"
+  },
   "deckPreferences": {
     "loading": "Einstellungen werden geladen…",
     "heading": "Einstellungen: {deck}",
