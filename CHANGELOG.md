@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.1](https://github.com/solid-memo/website/compare/v8.15.0...v8.15.1) (2026-12-17)
+
+### Fixes
+
+* **ui:** line up the cram card with today's strip and the course strip ([4e2f2f2](https://github.com/solid-memo/website/commit/4e2f2f21a041f896c5e3a008c4f61a3eddc4a1b4)), closes [#1189](https://github.com/solid-memo/website/issues/1189)
+
 ## [8.15.0](https://github.com/solid-memo/website/compare/v8.14.0...v8.15.0) (2026-12-17)
 
 ### Features
