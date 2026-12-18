@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: MIT
 
 # Solid-Nextcloud (pdsinterop/solid-nextcloud) for the end-to-end tests
-# (docs/testing.md): Nextcloud 32, the newest its Solid app's CI requires
-# to pass (33 to 35 may fail there), with the app at a commit of its main
+# (docs/testing.md): Nextcloud 33, the oldest its Solid app's main branch
+# supports (its CI tests 33 to 35), with the app at a commit of that
 # branch (SOLID_NEXTCLOUD_SHA), its PHP dependencies from its lockfile.
 # On the first start, which with no volume is every start, the image
 # installs Nextcloud on SQLite, then runs open-pod.sh.
-FROM nextcloud:32.0.15-apache@sha256:67b5f70725b07b24f41e06f26a1f8ccda32505c48e0bd8e3cf7cdf4ec119a2a0
+FROM nextcloud:33.0.12-apache@sha256:f5d396a9a6ecf6b47981db902fe2a1ddcbb0c08cd09d0ff3dc7f33e1c397c994
 # v0.11.0, for Nextcloud 31 to 35, with the December 2025 authorization
 # fix (CLN-012); Renovate follows the branch (renovate.json5).
 # renovate: datasource=git-refs depName=https://github.com/pdsinterop/solid-nextcloud branch=main

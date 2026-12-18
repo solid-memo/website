@@ -239,7 +239,7 @@ The same PUT to `profile/card.ttl` is served as `text/turtle`.
 
 The Solid app at commit
 [`a7315d90`](https://github.com/pdsinterop/solid-nextcloud/tree/a7315d90a145ae669762ba5b4fc4465101f42df5)
-(its version 0.11.0), on Nextcloud 32.0.15 with SQLite. The app's
+(its version 0.11.0), on Nextcloud 33.0.12 with SQLite. The app's
 lockfile pins `pdsinterop/solid-crud` 0.9.0, where most of these causes
 are, and `pdsinterop/solid-auth` 0.15.0. The test pod is
 `apps/solid/~alice/storage/`, with a root ACL that gives anyone full
