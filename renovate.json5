@@ -352,8 +352,8 @@
             ],
             allowedVersions: '<23',
         },
-        // Solid-Nextcloud's app is tested on Nextcloud 31 to 35, but only 31
-        // and 32 must pass its CI.
+        // Solid-Nextcloud's image keeps to the oldest Nextcloud its Solid
+        // app's main branch supports, 33; the app's CI tests 33 to 35.
         {
             matchFileNames: [
                 'e2e/pod/servers/nextcloud/Dockerfile',
@@ -361,7 +361,7 @@
             matchDepNames: [
                 'nextcloud',
             ],
-            allowedVersions: '<33',
+            allowedVersions: '<34',
         },
         // The JavaScript Solid Server's image keeps to Node 24. Its tag names
         // the Alpine release too (alpine3.24), and Renovate keeps to it: the
