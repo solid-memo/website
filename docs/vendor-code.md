@@ -58,6 +58,13 @@ text by the markdown-cjk-friendly amendment, a proposal CommonMark
 hasn't adopted ([markdown.md](markdown.md#the-dialect)). Its rule may change if
 CommonMark settles on another.
 
+`markdownlint-cli2`, which lints the repository's Markdown, asks for one
+exact version of `markdown-it`. An `overrides` entry in the root
+`package.json` gives it the range `@solid-memo/markdown` asks for, so
+that one copy is installed: with two, the plugin's types name the other
+copy's `MarkdownIt` and `src/parse.ts` fails the typecheck. The entry
+comes out once `markdownlint-cli2` asks for the same version.
+
 Another allowed package goes into `ALLOWED` in `checkDependencies.ts`
 and this table: the check fails on an allowed package the page doesn't
 name, and on one the app no longer ships before 1.0.0.

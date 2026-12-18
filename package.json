@@ -125,6 +125,9 @@
   "overrides": {
     "@storybook/preact": {
       "preact": "^11.2.0"
+    },
+    "markdownlint-cli2": {
+      "markdown-it": "^15.1.0"
     }
   }
 }
