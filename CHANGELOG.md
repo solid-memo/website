@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.4](https://github.com/solid-memo/website/compare/v8.15.3...v8.15.4) (2026-12-19)
+
+### Fixes
+
+* **e2e:** start JavaScript Solid Server with no write rate limit ([09d418a](https://github.com/solid-memo/website/commit/09d418a9ebf4091f37b57a7d8719910e60259997)), references [#1199](https://github.com/solid-memo/website/issues/1199)
+
 ## [8.15.3](https://github.com/solid-memo/website/compare/v8.15.2...v8.15.3) (2026-12-19)
 
 ### Fixes
