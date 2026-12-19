@@ -402,15 +402,16 @@ const NOTICE = new RegExp(
   `^<!-- Font: ${FONT_FAMILY}, embedded below\\. Copyright [^\\n]*? Licensed under the SIL Open Font License, Version 1\\.1; [^\\n]*?-->`,
 );
 
-/** A drawing with the font embedded: its notice after the opening tag, its rule first in the drawing's style. */
+/**
+ * A drawing with the font embedded: its notice after the opening tag,
+ * then a style of its own with the font's rule. Mermaid 13 colors a
+ * drawing through attributes and custom properties, and writes a style
+ * only for some drawings, so the font does not wait for one.
+ */
 export function embedFont(svg: string, font: Uint8Array, notice: string): string {
   const open = /^<svg\b[^>]*>/.exec(svg);
-  const style = svg.indexOf("<style>");
-  if (open === null || style < 0)
-    throw new Error("Mermaid's drawing has no <svg> root or no <style>");
-  const head = `${open[0]}${notice}`;
-  const rest = svg.slice(open[0].length);
-  return `${head}${rest.replace("<style>", `<style>${fontFace(font)}`)}`;
+  if (open === null) throw new Error("Mermaid's drawing has no <svg> root");
+  return `${open[0]}${notice}<style>${fontFace(font)}</style>${svg.slice(open[0].length)}`;
 }
 
 /** The elements a drawing may have: those Mermaid draws the docs' diagram types with, unprefixed. */
@@ -432,7 +433,7 @@ const SVG_ATTRIBUTES = new Set(
     "fill fill-opacity fill-rule clip-rule stroke stroke-width stroke-dasharray",
     "stroke-linecap stroke-linejoin stroke-opacity opacity filter",
     "marker-start marker-mid marker-end markerWidth markerHeight markerUnits refX refY orient",
-    "font-family font-size font-style font-weight text-anchor dominant-baseline alignment-baseline",
+    "font-family font-size font-style font-weight text-anchor dominant-baseline alignment-baseline xml:space",
     "gradientUnits stop-color stop-opacity flood-color flood-opacity stdDeviation",
   ]
     .join(" ")

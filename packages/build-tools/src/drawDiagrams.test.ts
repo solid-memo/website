@@ -334,7 +334,7 @@ describe("in Chromium", () => {
           expect(checkSvg(svg)).toBeNull();
           expect(svg).toContain(fontNotice(inputs.license));
           expect(svg).toContain(
-            `<title id="chart-title-diagram-${diagram.hash.slice(0, 8)}">${diagram.title}</title>`,
+            `<title id="diagram-${diagram.hash.slice(0, 8)}-title">${diagram.title}</title>`,
           );
         }
         expect(light).not.toBe(dark);
