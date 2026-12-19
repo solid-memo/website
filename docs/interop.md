@@ -66,10 +66,12 @@ rate limiting, sends its own `429`s, so its rules need the headers too.
 
 ## JavaScript Solid Server
 
-Version 0.0.231 from npm, started with `--conneg` (Turtle as well as
-JSON-LD) and `--public` (no access control), files in the container.
+Version 0.0.234 from npm, started with `--conneg` (Turtle as well as
+JSON-LD), `--public` (no access control) and `--write-rate-limit 0`
+(no limit on writes, which the tests make faster than a person would),
+files in the container.
 The source links are at gitHead
-[`943fb8d5`](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/tree/943fb8d5fa7f7115e08dcfe4e7fcc0160964ab91).
+[`10cf842c`](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/tree/10cf842c17ff58b1b1a7b23233bc6aae6ac21b2c).
 
 | Id | Cause | Requirement |
 |---|---|---|
@@ -80,7 +82,7 @@ The source links are at gitHead
 Beside these causes, JSS deletes every `..` inside each decoded path
 segment, again until none is left, before it maps the address to a
 file
-([url.js](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/943fb8d5fa7f7115e08dcfe4e7fcc0160964ab91/src/utils/url.js),
+([url.js](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/10cf842c17ff58b1b1a7b23233bc6aae6ac21b2c/src/utils/url.js),
 `normalizeUrlPath`). So `decks/span..ish.ttl` and `decks/spanish.ttl`
 are one file there. Solid Memo takes no instance or deck's document at
 an address with two dots in a row in its path, in any spelling, and
@@ -121,10 +123,10 @@ server answers 409 and applies none of the PATCH.
 - **Observed:** `termToJsonLdValue` tests a term's datatype before its
   language, and N3.js gives a tagged literal the datatype
   `rdf:langString`
-  ([sparql-update.js L140–160](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/943fb8d5fa7f7115e08dcfe4e7fcc0160964ab91/src/patch/sparql-update.js#L140-L160)).
+  ([sparql-update.js L140–160](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/10cf842c17ff58b1b1a7b23233bc6aae6ac21b2c/src/patch/sparql-update.js#L140-L160)).
   The stored document then holds a literal that strict parsers refuse,
   such as N3.js 2, which reports a language-tagged string with an
-  explicit datatype. The code is unchanged in 0.0.231.
+  explicit datatype. The code is unchanged in 0.0.234.
 - **Upstream:** none yet. [#633](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/pull/633)
   moved SPARQL Update onto quads and kept this converter.
 
@@ -173,7 +175,7 @@ and GET of one as Turtle, work.
   a PUT takes. On a `.acl` URL, JSS lists `text/turtle` and then
   refuses it.
 - **Observed:** the 415 comes from
-  [resource.js L992–1007](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/943fb8d5fa7f7115e08dcfe4e7fcc0160964ab91/src/handlers/resource.js#L992-L1007);
+  [resource.js L992–1007](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/10cf842c17ff58b1b1a7b23233bc6aae6ac21b2c/src/handlers/resource.js#L992-L1007);
   the `Accept-Put` from `getAcceptHeaders` in `src/rdf/conneg.js`,
   which has no ACL exception. WAC clients, mashlib and Inrupt's
   `solid-client` among them, write ACLs in Turtle.
@@ -212,7 +214,7 @@ HEAD says the same.
   `application/ld+json`.
 - **Observed:** JSS keeps no record of the type the client gave. It
   works the type out from the extension on every read
-  ([url.js L232–271](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/943fb8d5fa7f7115e08dcfe4e7fcc0160964ab91/src/utils/url.js#L232-L271)),
+  ([url.js L232–271](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/blob/10cf842c17ff58b1b1a7b23233bc6aae6ac21b2c/src/utils/url.js#L232-L271)),
   falls back to `application/octet-stream`, and converts stored JSON-LD
   back only for an RDF type. Without `--conneg`, the PUT gets 415
   instead.
