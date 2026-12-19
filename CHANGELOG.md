@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.3](https://github.com/solid-memo/website/compare/v8.15.2...v8.15.3) (2026-12-19)
+
+### Fixes
+
+* **ci:** read a release's assets without a pipe into grep -q ([69f062a](https://github.com/solid-memo/website/commit/69f062a5bb6a8cd1be8ad07ac07497bbc55764a4)), references [#1198](https://github.com/solid-memo/website/issues/1198)
+
 ## [8.15.2](https://github.com/solid-memo/website/compare/v8.15.1...v8.15.2) (2026-12-18)
 
 ### Fixes
