@@ -216,7 +216,7 @@ dynamically: on `npm run dev` and `npm start`, in the user journeys,
 on a fork's address or in a subfolder.
 
 Of the suggested providers ([onboarding.md](onboarding.md)),
-solidcommunity.net and solidweb.me (Community Solid Server) and Inrupt
+solidcommunity.net (Community Solid Server) and Inrupt
 PodSpaces (`login.inrupt.com`) list `webid` in their
 `/.well-known/openid-configuration`. `login.inrupt.com` lacks `none` in its
 `token_endpoint_auth_methods_supported`, though Inrupt's guide

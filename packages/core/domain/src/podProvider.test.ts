@@ -14,7 +14,6 @@ describe("POD_PROVIDERS", () => {
         signUpUrl: "https://solidcommunity.net/.account/login/password/register/",
       },
       { id: "inrupt", signUpUrl: "https://start.inrupt.com/" },
-      { id: "solidweb", signUpUrl: "https://solidweb.me/.account/login/password/register/" },
     ]);
   });
 
