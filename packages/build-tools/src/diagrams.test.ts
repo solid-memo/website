@@ -407,20 +407,19 @@ describe("embedFont and checkSvg", () => {
   const notice = fontNotice(inputs.license);
   const drawing =
     '<svg id="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>#d{font-family:"Fredoka";}</style>' +
-    '<g marker-end="url(#arrow)"><use href="#x"/><use xlink:href="#y"/><text>a &lt; b</text></g></svg>';
+    '<g marker-end="url(#arrow)"><use href="#x"/><use xlink:href="#y"/><text xml:space="preserve">a &lt; b</text></g></svg>';
   const embedded = embedFont(drawing, inputs.font, notice);
 
-  it("puts the notice after the opening tag and the font first in the style", () => {
+  it("puts the notice after the opening tag, then a style with the font", () => {
     expect(embedded).toBe(
-      `<svg id="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${notice}<style>${fontFace(inputs.font)}#d{font-family:"Fredoka";}</style>` +
-        drawing.slice(drawing.indexOf("</style>") + 8),
+      `<svg id="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">${notice}<style>${fontFace(inputs.font)}</style>` +
+        drawing.slice(drawing.indexOf(">") + 1),
     );
     expect(fontFace(inputs.font)).toContain("url(data:font/woff2;base64,AQID)");
   });
 
-  it("refuses a drawing without a root or a style", () => {
+  it("refuses a drawing without a root", () => {
     expect(() => embedFont("<g/>", inputs.font, notice)).toThrow(/no <svg> root/);
-    expect(() => embedFont("<svg></svg>", inputs.font, notice)).toThrow(/no <style>/);
   });
 
   it("passes a drawing with only local references, with or without the embedded font", () => {
