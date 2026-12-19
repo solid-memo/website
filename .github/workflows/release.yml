@@ -571,7 +571,7 @@ jobs:
           # An archive it carries is kept when this workflow attested it
           # on main; one that is not is replaced.
           attach=true
-          if [ "$made" = true ] && gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fqx "docs-$version.tar.gz"; then
+          if [ "$made" = true ] && grep -Fqx "docs-$version.tar.gz" <<< "$(gh release view "$TAG" --json assets --jq '.assets[].name')"; then
             carried="$(mktemp -d)"
             gh release download "$TAG" --pattern "docs-$version.tar.gz" --dir "$carried"
             if gh attestation verify "$carried/docs-$version.tar.gz" --repo "$GH_REPO" \
