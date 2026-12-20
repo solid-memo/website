@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.7](https://github.com/solid-memo/website/compare/v8.15.6...v8.15.7) (2026-12-20)
+
+### Fixes
+
+* **deps:** update dependency @tanstack/react-query to ^5.108.8 ([d7d87ba](https://github.com/solid-memo/website/commit/d7d87bab1659ef3c51b7652e2ab87d8b649368c1))
+
 ## [8.15.6](https://github.com/solid-memo/website/compare/v8.15.5...v8.15.6) (2026-12-20)
 
 ### Fixes
