@@ -127,7 +127,8 @@ server answers 409 and applies none of the PATCH.
   The stored document then holds a literal that strict parsers refuse,
   such as N3.js 2, which reports a language-tagged string with an
   explicit datatype. The code is unchanged in 0.0.234.
-- **Upstream:** none yet. [#633](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/pull/633)
+- **Upstream:** [#682](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/issues/682),
+  open. [#633](https://github.com/JavaScriptSolidServer/JavaScriptSolidServer/pull/633)
   moved SPARQL Update onto quads and kept this converter.
 
 ```http
