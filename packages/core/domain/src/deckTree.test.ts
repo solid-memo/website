@@ -17,6 +17,7 @@ import {
   isDescendant,
   locate,
   moveNode,
+  newDeckChanges,
   nodeId,
   renameGroup,
   treeChanges,
@@ -30,14 +31,14 @@ import {
 /** A tree as nested ids: a deck by its URL, a group as [its URL, ...its children]. */
 type Shape = string | Shape[];
 
-function deck(url: string): Deck {
+function deck(url: string, createdAt = "2026-10-06T10:00:00.000Z"): Deck {
   return {
     id: url,
     url,
     title: { en: url },
     cardsDocumentUrl: `${url}-cards.ttl`,
     reviewsDocumentUrl: `${url}-reviews.ttl`,
-    createdAt: "2026-10-06T10:00:00.000Z",
+    createdAt,
     formatVersion: 6,
     direction: "front-to-back",
     authors: [],
@@ -82,13 +83,15 @@ function layout(
   decks: string[],
   options: {
     positions?: Record<string, number>;
+    /** Each deck's creation time, where it is not the same one. */
+    created?: Record<string, string>;
     groups?: StoredGroup[];
     rootGroups?: string[];
     readOnly?: boolean;
   } = {},
 ): StoredLayout {
   return {
-    decks: decks.map(deck),
+    decks: decks.map((url) => deck(url, options.created?.[url])),
     deckPositions: new Map(Object.entries(options.positions ?? {})),
     groups: options.groups ?? [],
     rootGroups: options.rootGroups ?? [],
@@ -106,11 +109,41 @@ function changedError(run: () => unknown) {
 }
 
 describe("buildTree", () => {
-  it("keeps today's order when nothing is grouped or positioned: document order", () => {
-    expect(shape(buildTree(layout(["c", "a", "b"])))).toEqual(["c", "a", "b"]);
+  it("orders members without a position by when they were created, then by URL, never by document order", () => {
+    const created = {
+      a: "2026-10-06T12:30:00+02:00", // 10:30 UTC: later than b's 10:15, though its text sorts first
+      b: "2026-10-06T10:15:00Z",
+      c: "",
+      d: "2026-10-06T10:15:00Z",
+      e: "not a time",
+    };
+    const urls = ["c", "a", "e", "b", "d"];
+    // Every order the statements may come in gives the one tree.
+    for (const turn of urls.keys()) {
+      const order = [...urls.slice(turn), ...urls.slice(0, turn)];
+      for (const decks of [order, [...order].reverse()])
+        expect(shape(buildTree(layout(decks, { created })))).toEqual(["b", "d", "a", "c", "e"]);
+    }
   });
 
-  it("orders by position, those without one or with a negative one last in document order, decks before groups on a tie", () => {
+  it("breaks a tie of equal positions as it breaks one of none, never by document order", () => {
+    // c was made first (10:00), then b, then a.
+    const created = { a: "2026-10-06T10:02:00Z", b: "2026-10-06T10:01:00Z" };
+    for (const decks of [
+      ["a", "b", "c"],
+      ["c", "b", "a"],
+    ]) {
+      const stored = layout(decks, {
+        created,
+        positions: { a: 0, b: 0, c: 0 },
+        groups: [group("g1", { position: 0 }), group("g0", { position: 0 })],
+        rootGroups: ["g1", "g0"],
+      });
+      expect(shape(buildTree(stored))).toEqual(["c", "b", "a", ["g0"], ["g1"]]);
+    }
+  });
+
+  it("orders by position, those without one or with a negative one last, decks before groups on a tie", () => {
     const stored = layout(["a", "b", "c", "d"], {
       positions: { c: 0, d: -1, b: 2 },
       groups: [group("g1", { position: 1 }), group("g2"), group("g3", { position: 2 })],
@@ -148,7 +181,7 @@ describe("buildTree", () => {
       ],
       rootGroups: ["g2", "g1", "g3"],
     });
-    expect(shape(buildTree(stored))).toEqual([["g2"], ["g1", "a"], ["g3"]]);
+    expect(shape(buildTree(stored))).toEqual([["g1", "a"], ["g2"], ["g3"]]);
   });
 
   it("breaks a cycle of groups by lifting its lowest-URL group to the top level", () => {
@@ -715,5 +748,47 @@ describe("treeChanges", () => {
     const stored = layout(["a"], { positions: { a: 0 }, groups: [group("g1", { position: 1 })] });
     const changes = treeChanges(stored, buildTree(stored));
     expect(changes).toMatchObject({ rootGroups: ["g1"], positions: new Map() });
+  });
+});
+
+describe("newDeckChanges", () => {
+  const positionsOf = (stored: StoredLayout, url: string) =>
+    Object.fromEntries(newDeckChanges(stored, url).positions);
+
+  it("numbers the top level as it shows, the new deck last, when a member has no position", () => {
+    const stored = layout(["new", "b", "a", "in"], {
+      created: {
+        a: "2026-10-06T10:01:00Z",
+        b: "2026-10-06T10:02:00Z",
+        new: "2026-10-06T09:00:00Z",
+      },
+      positions: { b: 1 },
+      groups: [group("g", { decks: ["in"] }), group("h", { position: 0 })],
+      rootGroups: ["g", "h"],
+    });
+    // Shown as h, b, a, g: h and b keep theirs, a and g are numbered, the deck goes after them.
+    expect(positionsOf(stored, "new")).toEqual({ a: 2, g: 3, new: 4 });
+    const changes = newDeckChanges(stored, "new");
+    expect(changes).toMatchObject({ groupsAdded: [], groupsRemoved: [], groupsRetitled: [] });
+    expect(changes.members.size).toBe(0);
+    expect(changes.rootGroups).toBeUndefined();
+  });
+
+  it("gives the new deck the position after the highest when every member has one", () => {
+    const stored = layout(["a", "new"], {
+      positions: { a: 4 },
+      groups: [group("g", { position: 7 })],
+      rootGroups: ["g"],
+    });
+    expect(positionsOf(stored, "new")).toEqual({ new: 8 });
+  });
+
+  it("gives the first deck of a level position 0", () => {
+    expect(positionsOf(layout(["new"]), "new")).toEqual({ new: 0 });
+  });
+
+  it("counts a negative position as none", () => {
+    const stored = layout(["a", "new"], { positions: { a: -1 } });
+    expect(positionsOf(stored, "new")).toEqual({ a: 0, new: 1 });
   });
 });

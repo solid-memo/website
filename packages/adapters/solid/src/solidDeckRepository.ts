@@ -97,7 +97,7 @@ import {
   withoutDecks,
   withSuggestedAnswers,
 } from "./mappers/deckMapper";
-import { toStoredLayout, withTreeChanges } from "./mappers/deckTreeMapper";
+import { toStoredLayout, withNewDeckPlaced, withTreeChanges } from "./mappers/deckTreeMapper";
 import { createDeckDocumentGuard, readAt, type UserStorages } from "./deckPlace";
 import { editOf, type DatasetEdit } from "./datasetEdit";
 import { noWriteCheck, type WriteCheck } from "./writeCheck";
@@ -179,6 +179,11 @@ function cappedLayout(dataset: Dataset, catalogUrl: string): StoredLayout {
   if (layout.groups.length > MAX_DECK_GROUPS)
     throw new AppError("catalogTooManyLinks", { limit: MAX_DECK_GROUPS });
   return layout;
+}
+
+/** The subjects a new entry writes: the deck's, and those placing it (withNewDeckPlaced), each once. */
+function entrySubjects(placed: { dataset: Dataset; subjects: readonly string[] }, deck: Deck) {
+  return [...new Set([...deckSubjects(placed.dataset, deck), ...placed.subjects])];
 }
 
 export function createSolidDeckRepository({
@@ -392,8 +397,16 @@ export function createSolidDeckRepository({
           if (getThing(dataset, deck.url) !== null)
             throw new PreconditionFailedError(deck.url, "absent");
           refuseFullDeckList(toDecks(dataset, catalogUrl));
-          const updated = withOwnTerms(withDeck(dataset, written), deck);
-          return { dataset: updated, subjects: deckSubjects(updated, written), result: written };
+          const placed = withNewDeckPlaced(
+            withOwnTerms(withDeck(dataset, written), deck),
+            catalogUrl,
+            deck.url,
+          );
+          return {
+            dataset: placed.dataset,
+            subjects: entrySubjects(placed, written),
+            result: written,
+          };
         },
         { checkWrite },
       );
@@ -1155,8 +1168,12 @@ export function createSolidDeckRepository({
     const read = (await getSolidDatasetOrNull(catalogUrl, fetch)) ?? createSolidDataset();
     if (getThing(read, deck.url) !== null) throw new AppError("alreadyExists", { url: deck.url });
     refuseFullDeckList(toDecks(read, catalogUrl));
-    const dataset = withOwnTerms(withDeck(read, deck), deck);
-    return { catalogUrl, dataset, subjects: deckSubjects(dataset, deck) };
+    const placed = withNewDeckPlaced(
+      withOwnTerms(withDeck(read, deck), deck),
+      catalogUrl,
+      deck.url,
+    );
+    return { catalogUrl, dataset: placed.dataset, subjects: entrySubjects(placed, deck) };
   }
 
   /** An import cut off after its entry was checked, whose only document is its cards. */

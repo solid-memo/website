@@ -590,7 +590,9 @@ describe("addDeck", () => {
     expect(getStringNoLocale(thing, SM.deckCardLanguage)).toBe("sv");
     expect(getStringNoLocaleAll(thing, SM.deckPictureHost)).toEqual(["a.example", "b.example"]);
     expect(getDatetime(thing, DCTERMS.created)?.toISOString()).toBe("2026-01-02T03:04:05.000Z");
-    expect(getThing(saved as Dataset, deck.url)).not.toBeNull();
+    // Last at the top level, though it was made before the deck there: the order is stated.
+    expect(getInteger(thing, SM.position)).toBe(1);
+    expect(getInteger(getThing(saved as Dataset, deck.url)!, SM.position)).toBe(0);
   });
 
   it("creates the catalog document when there is none, a deck that is no course stating no chapters", async () => {
@@ -1018,14 +1020,14 @@ describe("createDeck", () => {
     expect(getUrl(distribution, DCAT_ACCESS_URL)).toBe(created.cardsDocumentUrl);
   });
 
-  it("appends to an existing catalog", async () => {
+  it("appends to an existing catalog, last at the top level, its order stated as positions", async () => {
     vi.mocked(getSolidDatasetOrNull).mockResolvedValue(catalogWithDeck());
 
     await makeRepository().createDeck(INSTANCE, { en: "Second deck" });
 
     const [, saved] = vi.mocked(writeDocument).mock.calls[0];
-    expect(getThing(saved as Dataset, deck.url)).not.toBeNull();
-    expect(getThing(saved as Dataset, `${CATALOG}#deck-fixed`)).not.toBeNull();
+    expect(getInteger(getThing(saved as Dataset, deck.url)!, SM.position)).toBe(0);
+    expect(getInteger(getThing(saved as Dataset, `${CATALOG}#deck-fixed`)!, SM.position)).toBe(1);
   });
 });
 

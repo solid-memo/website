@@ -20,7 +20,7 @@ import {
 } from "@solid-memo/domain/deckTree";
 import { growth } from "@solid-memo/domain/testing/growth";
 import { turtleFetch } from "@solid-memo/shacl/testing/turtle";
-import { toStoredLayout, withTreeChanges } from "./deckTreeMapper";
+import { toStoredLayout, withNewDeckPlaced, withTreeChanges } from "./deckTreeMapper";
 import { DCAT, DCTERMS, SM } from "../vocab";
 
 const CATALOG = "https://pod.example/solid-memo/a/catalog.ttl";
@@ -435,5 +435,62 @@ describe("withTreeChanges", () => {
       4,
     );
     expect(ratio).toBeLessThan(4);
+  });
+});
+
+describe("withNewDeckPlaced", () => {
+  const created = (time: string) =>
+    `; dcterms:created "${time}"^^<http://www.w3.org/2001/XMLSchema#dateTime> `;
+  const position = (dataset: Dataset, id: string) =>
+    getInteger(getThing(dataset, at(id))!, SM.position);
+
+  it("numbers the top level as it shows, the new deck last, when a member has no position", async () => {
+    const dataset = await document(
+      rootTtl("; dcat:catalog <#group-x>") +
+        deckTtl("a", created("2026-10-06T10:02:00Z")) +
+        deckTtl("b", created("2026-10-06T10:03:00Z")) +
+        deckTtl("c", created("2026-10-06T10:01:00Z")) +
+        deckTtl("new", created("2026-10-06T10:04:00Z")) +
+        groupTtl("group-x", "X", ""),
+    );
+    const placed = withNewDeckPlaced(dataset, CATALOG, at("new"));
+    expect(["c", "a", "b", "group-x", "new"].map((id) => position(placed.dataset, id))).toEqual([
+      0, 1, 2, 3, 4,
+    ]);
+    expect(placed.subjects).toEqual([at("group-x"), ROOT]);
+    expect(
+      ids(placed.dataset).map((node: { deck?: string; group?: string }) => node.deck ?? node.group),
+    ).toEqual(["c", "a", "b", "group-x", "new"]);
+  });
+
+  it("gives the new deck the position after the highest when every member has one, and writes no other", async () => {
+    const dataset = await document(
+      rootTtl() +
+        deckTtl("a", "; sm:position 3 ") +
+        deckTtl("b", "; sm:position 5 ") +
+        deckTtl("new"),
+    );
+    const placed = withNewDeckPlaced(dataset, CATALOG, at("new"));
+    expect(["a", "b", "new"].map((id) => position(placed.dataset, id))).toEqual([3, 5, 6]);
+    expect(placed.subjects).toEqual([ROOT]);
+  });
+
+  it("leaves a level it may not write as it is: a group in a newer format, or a member a newer version wrote", async () => {
+    const newerGroup = await document(
+      rootTtl() + deckTtl("a") + deckTtl("new") + groupTtl("group-x", "X", "", "", 2),
+    );
+    expect(withNewDeckPlaced(newerGroup, CATALOG, at("new"))).toEqual({
+      dataset: newerGroup,
+      subjects: [],
+    });
+    const newerDeck = await document(
+      rootTtl() +
+        deckTtl("a").replace("sm:formatVersion 6", "sm:formatVersion 99") +
+        deckTtl("new"),
+    );
+    expect(withNewDeckPlaced(newerDeck, CATALOG, at("new"))).toEqual({
+      dataset: newerDeck,
+      subjects: [],
+    });
   });
 });

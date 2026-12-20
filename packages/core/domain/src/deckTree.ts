@@ -83,11 +83,11 @@ export interface StoredGroup {
 
 /** The catalog document's arrangement as it is stated, read by the persistence adapter. */
 export interface StoredLayout {
-  /** In document order. */
+  /** In any order: the order a server returns statements in says nothing. */
   decks: readonly Deck[];
   /** Each deck's `sm:position`, when it states one. */
   deckPositions: ReadonlyMap<string, number>;
-  /** The groups the app can read, in document order. */
+  /** The groups the app can read, in any order. */
   groups: readonly StoredGroup[];
   /** The catalog's `dcat:catalog` links, as they are. */
   rootGroups: readonly string[];
@@ -426,6 +426,12 @@ function liftTooDeep(parents: Map<string, string>, byUrl: readonly StoredGroup[]
   }
 }
 
+/** A time as milliseconds, so that times written in different zones compare as instants; Infinity for none. */
+function instantOf(time: string): number {
+  const instant = Date.parse(time);
+  return Number.isNaN(instant) ? Infinity : instant;
+}
+
 /**
  * The tree a catalog document states. Links to what is not there, a
  * group listing itself, and a deck linked as a group or a group as a deck
@@ -434,33 +440,36 @@ function liftTooDeep(parents: Map<string, string>, byUrl: readonly StoredGroup[]
  * broken by lifting its lowest-URL group to the top level; a group
  * nested deeper than MAX_GROUP_DEPTH is at the top level, with what it
  * holds; and whatever no group lists is at the top level. Within a parent, members come by
- * position, those without one (or with a negative one) last, and in
- * document order on a tie: decks before groups, which a pod written by
- * this app never ties.
+ * position, those without one (or with a negative one) last. A tie, of
+ * equal positions or of none, is broken by what the members state, never
+ * by the order a server returns statements in: decks before groups, then
+ * decks by when they were created (one that states no time last), then
+ * by URL.
  */
 export function buildTree(stored: StoredLayout): DeckTree {
   const parents = parentsOf(stored);
-  type Entry = { id: string; order: number; position: number | undefined } & (
+  type Entry = { id: string; position: number | undefined } & (
     | { deck: Deck }
     | { group: DeckGroup }
   );
   const entries: Entry[] = [
-    ...stored.decks.map((deck, order) => ({
+    ...stored.decks.map((deck) => ({
       deck,
       id: deck.url,
-      order,
       position: stored.deckPositions.get(deck.url),
     })),
-    ...stored.groups.map(({ group, position }, order) => ({
-      group,
-      id: group.url,
-      order: stored.decks.length + order,
-      position,
-    })),
+    ...stored.groups.map(({ group, position }) => ({ group, id: group.url, position })),
   ];
   const rank = (entry: Entry) =>
     entry.position !== undefined && entry.position >= 0 ? entry.position : Infinity;
-  entries.sort((a, b) => rank(a) - rank(b) || a.order - b.order);
+  const kind = (entry: Entry) => ("deck" in entry ? 0 : 1);
+  const created = (entry: Entry) => ("deck" in entry ? instantOf(entry.deck.createdAt) : Infinity);
+  // Infinity less Infinity is NaN, which counts as a tie (`||` goes on to the next key). Two entries
+  // never share a URL and a kind (toStoredLayout reads a subject as a deck or a group, never both).
+  entries.sort(
+    (a, b) =>
+      rank(a) - rank(b) || kind(a) - kind(b) || created(a) - created(b) || (a.id < b.id ? -1 : 1),
+  );
   const members = new Map<ParentId, Entry[]>();
   for (const entry of entries) {
     const parent = parents.get(entry.id) ?? null;
@@ -582,4 +591,33 @@ export function treeChanges(stored: StoredLayout, after: DeckTree): TreeChanges 
     ...(rootGroups === undefined ? {} : { rootGroups }),
     positions,
   };
+}
+
+/**
+ * What to write so that a deck just added to the catalog (`deckUrl`, in
+ * `stored`, at the top level as no group lists it) is last at the top
+ * level, and stays there however a server orders the statements: when
+ * every other member of the top level has a position, the deck's is one
+ * after the highest; when one has none, the whole level is numbered from
+ * 0 as it shows (buildTree), the deck last, so that its order is stated
+ * from then on. Only a position that changes is written, as `treeChanges`
+ * writes them.
+ */
+export function newDeckChanges(stored: StoredLayout, deckUrl: string): TreeChanges {
+  const others = buildTree(stored)
+    .children.map(nodeId)
+    .filter((id) => id !== deckUrl);
+  const groupPositions = new Map(stored.groups.map((entry) => [entry.group.url, entry.position]));
+  const positionOf = (id: string) =>
+    groupPositions.has(id) ? groupPositions.get(id) : stored.deckPositions.get(id);
+  const stated = others.map(positionOf);
+  const positions = new Map<string, number>();
+  if (stated.every((position) => position !== undefined && position >= 0)) {
+    positions.set(deckUrl, (stated as number[]).reduce((max, at) => Math.max(max, at), -1) + 1);
+  } else {
+    for (const [index, id] of others.entries())
+      if (positionOf(id) !== index) positions.set(id, index);
+    positions.set(deckUrl, others.length);
+  }
+  return { groupsAdded: [], groupsRemoved: [], groupsRetitled: [], members: new Map(), positions };
 }
