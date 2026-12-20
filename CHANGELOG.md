@@ -21,6 +21,14 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.6](https://github.com/solid-memo/website/compare/v8.15.5...v8.15.6) (2026-12-20)
+
+### Fixes
+
+* **domain:** order deck list ties by creation time and URL ([5dcb5e4](https://github.com/solid-memo/website/commit/5dcb5e4eec4cb837c3d766c726bbfaf7a286cb15)), references [#1211](https://github.com/solid-memo/website/issues/1211)
+* **solid:** place a new deck last at the top level, with its position ([70b741e](https://github.com/solid-memo/website/commit/70b741ee936e6826ff5bdc80753fffc38aabc2b3)), closes [#1211](https://github.com/solid-memo/website/issues/1211)
+* **studio:** list release drafts by name and version ([9a6a4d1](https://github.com/solid-memo/website/commit/9a6a4d12bdcda7e9de0d2f6751db0e0f3b9c054a)), closes [#1212](https://github.com/solid-memo/website/issues/1212), references [#1211](https://github.com/solid-memo/website/issues/1211)
+
 ## [8.15.5](https://github.com/solid-memo/website/compare/v8.15.4...v8.15.5) (2026-12-20)
 
 ### Fixes
