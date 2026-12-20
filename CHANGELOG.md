@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.15.5](https://github.com/solid-memo/website/compare/v8.15.4...v8.15.5) (2026-12-20)
+
+### Fixes
+
+* **domain:** stop suggesting solidweb.me as a Pod provider ([267683f](https://github.com/solid-memo/website/commit/267683f2da0e3640eaee7b2fbfa68f6d5b37b481)), closes [#1205](https://github.com/solid-memo/website/issues/1205)
+
 ## [8.15.4](https://github.com/solid-memo/website/compare/v8.15.3...v8.15.4) (2026-12-19)
 
 ### Fixes
