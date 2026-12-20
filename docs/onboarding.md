@@ -142,9 +142,8 @@ invite and no waiting list (checked on 2026-10-24).
 | --- | --- |
 | solidcommunity.net | <https://solidcommunity.net/.account/login/password/register/> |
 | Inrupt PodSpaces | <https://start.inrupt.com/> |
-| solidweb.me | <https://solidweb.me/.account/login/password/register/> |
 
-solidcommunity.net and solidweb.me run the Community Solid Server: its
+solidcommunity.net runs the Community Solid Server: its
 "Create account" page makes the account, and the Pod is then created
 from the account's page. Inrupt PodSpaces is a Developer Preview,
 which Inrupt says isn't for production use or for sensitive or personal data.

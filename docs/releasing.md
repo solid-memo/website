@@ -570,7 +570,7 @@ Zenodo gives each archived release: the title, the description, the
 author, the license, the keywords, and links to the repository and to
 solid-memo.com (Zenodo never took `CITATION.cff`'s `url`). When the file
 is there, Zenodo ignores `CITATION.cff` ([Zenodo's
-help](https://help.zenodo.org/docs/github/describe-software/zenodo-json/)).
+help](https://help.zenodo.org/docs/vcs/describe-software/zenodo-json/)).
 Its links replace Zenodo's link to the release's tag; the version,
 taken from the tag, still names the entry. `.zenodo.json`
 names no version, so a release writes nothing into it.

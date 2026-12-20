@@ -40,10 +40,4 @@ export const POD_PROVIDERS: readonly PodProvider[] = [
     oidcIssuer: "https://login.inrupt.com",
     signUpUrl: "https://start.inrupt.com/",
   },
-  {
-    id: "solidweb",
-    name: "solidweb.me",
-    oidcIssuer: "https://solidweb.me/",
-    signUpUrl: "https://solidweb.me/.account/login/password/register/",
-  },
 ];

@@ -47,7 +47,7 @@ one saved
 is a promise added, and needs nothing.
 
 The folder is named for what it is: the public API that
-[Semantic Versioning](https://semver.org/#spec-item-1) asks a project
+[Semantic Versioning](https://semver.org/#semantic-versioning-specification-semver) asks a project
 to declare, which decides whether a change is a major, minor or patch
 release. It holds no server's API; Solid Memo has none. Until #1034 it
 was named `api/`, and `npm run check:breaking` reads it under that name

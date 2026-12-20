@@ -1101,10 +1101,10 @@ describe("AppShell", () => {
         }),
       }),
     );
-    fireEvent.click(await screen.findByRole("button", { name: "solidweb.me" }));
+    fireEvent.click(await screen.findByRole("button", { name: "solidcommunity.net" }));
 
     expect(await screen.findByText("provider unreachable")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "solidweb.me" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "solidcommunity.net" })).toBeEnabled();
   });
 
   it("shows a login error (Error instance) and re-enables the form", async () => {
