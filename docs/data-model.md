@@ -1358,10 +1358,14 @@ such).
 - **A deck or group is in one parent**: the catalog (top level) or one
   group; a deck no group lists is at the top level.
 - **Positions count within one parent**, decks and groups in one
-  sequence, 0 first. Members sort by position, those without one last,
-  in document order. The first arrangement of a level
-  writes positions 0…n−1 for every member at that level; new and
-  imported decks get none.
+  sequence, 0 first. Members sort by position, those without one last.
+  The order of the statements in the document never counts: a server
+  may return them in any order (node-solid-server rewrites the
+  document with rdflib on every PATCH). So a tie is broken by what the
+  members state: decks before groups, then decks by `dcterms:created`
+  (compared as instants, one without it last), then by URL. The first
+  arrangement of a level writes positions 0…n−1 for every member at
+  that level; new and imported decks get none.
 - **An empty group stays** until the user removes it; removing a group
   moves its members, in order, into its place in its parent.
 - **A group's description is generated**: `"Deck group: <name>."@en`
@@ -1389,8 +1393,8 @@ The editor doesn't stop a move that nests a group deeper, so the next
 read shows that group at the top level. A negative position counts as
 none, and so does one larger than the app holds exactly (2^53 − 1):
 the node sorts last, and a group written again is written without it,
-or renumbered when its level is reordered. On a tie of positions,
-decks come before groups, each kind in document order. A group in a
+or renumbered when its level is reordered. A tie of positions
+is broken as a tie of none is. A group in a
 format newer
 than the app's makes the arrangement read-only. So does, under the
 "Set invalid data aside" policy (`sm:blockSubject`, the default), a

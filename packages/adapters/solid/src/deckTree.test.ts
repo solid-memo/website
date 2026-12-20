@@ -26,7 +26,9 @@ const PREFIXES = `@prefix sm: <https://solid-memo.com/ns/vocab/v1.ttl#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 `;
 
+// Made before the repository's clock, as a pod's decks are: a deck made in a test comes after them.
 const deckTtl = (id: string) => `<#${id}> a sm:Deck, dcat:Dataset ; sm:formatVersion 6 ;
+  dcterms:created "2026-10-01T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime> ;
   dcterms:title "${id}"@en ; dcterms:description "Flashcards: ${id}."@en ; sm:studyDirection sm:frontToBack ;
   sm:cardsDocument <${INSTANCE}decks/${id}.ttl> ; sm:reviewsDocument <${INSTANCE}reviews/${id}.ttl> .
 `;
