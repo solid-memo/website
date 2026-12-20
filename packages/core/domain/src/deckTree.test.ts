@@ -17,6 +17,7 @@ import {
   isDescendant,
   locate,
   moveNode,
+  newDeckChanges,
   nodeId,
   renameGroup,
   treeChanges,
@@ -747,5 +748,47 @@ describe("treeChanges", () => {
     const stored = layout(["a"], { positions: { a: 0 }, groups: [group("g1", { position: 1 })] });
     const changes = treeChanges(stored, buildTree(stored));
     expect(changes).toMatchObject({ rootGroups: ["g1"], positions: new Map() });
+  });
+});
+
+describe("newDeckChanges", () => {
+  const positionsOf = (stored: StoredLayout, url: string) =>
+    Object.fromEntries(newDeckChanges(stored, url).positions);
+
+  it("numbers the top level as it shows, the new deck last, when a member has no position", () => {
+    const stored = layout(["new", "b", "a", "in"], {
+      created: {
+        a: "2026-10-06T10:01:00Z",
+        b: "2026-10-06T10:02:00Z",
+        new: "2026-10-06T09:00:00Z",
+      },
+      positions: { b: 1 },
+      groups: [group("g", { decks: ["in"] }), group("h", { position: 0 })],
+      rootGroups: ["g", "h"],
+    });
+    // Shown as h, b, a, g: h and b keep theirs, a and g are numbered, the deck goes after them.
+    expect(positionsOf(stored, "new")).toEqual({ a: 2, g: 3, new: 4 });
+    const changes = newDeckChanges(stored, "new");
+    expect(changes).toMatchObject({ groupsAdded: [], groupsRemoved: [], groupsRetitled: [] });
+    expect(changes.members.size).toBe(0);
+    expect(changes.rootGroups).toBeUndefined();
+  });
+
+  it("gives the new deck the position after the highest when every member has one", () => {
+    const stored = layout(["a", "new"], {
+      positions: { a: 4 },
+      groups: [group("g", { position: 7 })],
+      rootGroups: ["g"],
+    });
+    expect(positionsOf(stored, "new")).toEqual({ new: 8 });
+  });
+
+  it("gives the first deck of a level position 0", () => {
+    expect(positionsOf(layout(["new"]), "new")).toEqual({ new: 0 });
+  });
+
+  it("counts a negative position as none", () => {
+    const stored = layout(["a", "new"], { positions: { a: -1 } });
+    expect(positionsOf(stored, "new")).toEqual({ a: 0, new: 1 });
   });
 });

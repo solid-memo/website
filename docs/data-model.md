@@ -1363,9 +1363,16 @@ such).
   may return them in any order (node-solid-server rewrites the
   document with rdflib on every PATCH). So a tie is broken by what the
   members state: decks before groups, then decks by `dcterms:created`
-  (compared as instants, one without it last), then by URL. The first
-  arrangement of a level writes positions 0…n−1 for every member at
-  that level; new and imported decks get none.
+  (compared as instants, one without it last), then by URL.
+- **A new or imported deck goes last at the top level**, with a
+  position one after the highest. When a member there has none, every
+  member gets 0…n−1 in the order shown, the new deck last, so the
+  level's order is stated from then on. A level the app may
+  not write (a group or member a newer version wrote) is left as it
+  is, the new deck with no position. An arrangement
+  writes positions 0…n−1 for every member of each level it changes.
+  Opening the app writes none, so a level an earlier version or
+  another app wrote keeps the order shown until the user changes it.
 - **An empty group stays** until the user removes it; removing a group
   moves its members, in order, into its place in its parent.
 - **A group's description is generated**: `"Deck group: <name>."@en`

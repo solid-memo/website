@@ -592,3 +592,32 @@ export function treeChanges(stored: StoredLayout, after: DeckTree): TreeChanges 
     positions,
   };
 }
+
+/**
+ * What to write so that a deck just added to the catalog (`deckUrl`, in
+ * `stored`, at the top level as no group lists it) is last at the top
+ * level, and stays there however a server orders the statements: when
+ * every other member of the top level has a position, the deck's is one
+ * after the highest; when one has none, the whole level is numbered from
+ * 0 as it shows (buildTree), the deck last, so that its order is stated
+ * from then on. Only a position that changes is written, as `treeChanges`
+ * writes them.
+ */
+export function newDeckChanges(stored: StoredLayout, deckUrl: string): TreeChanges {
+  const others = buildTree(stored)
+    .children.map(nodeId)
+    .filter((id) => id !== deckUrl);
+  const groupPositions = new Map(stored.groups.map((entry) => [entry.group.url, entry.position]));
+  const positionOf = (id: string) =>
+    groupPositions.has(id) ? groupPositions.get(id) : stored.deckPositions.get(id);
+  const stated = others.map(positionOf);
+  const positions = new Map<string, number>();
+  if (stated.every((position) => position !== undefined && position >= 0)) {
+    positions.set(deckUrl, (stated as number[]).reduce((max, at) => Math.max(max, at), -1) + 1);
+  } else {
+    for (const [index, id] of others.entries())
+      if (positionOf(id) !== index) positions.set(id, index);
+    positions.set(deckUrl, others.length);
+  }
+  return { groupsAdded: [], groupsRemoved: [], groupsRetitled: [], members: new Map(), positions };
+}

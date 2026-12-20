@@ -15,7 +15,12 @@ import {
   deckGroupToRecord,
   usablePosition,
 } from "@solid-memo/domain/deckGroupRecord";
-import type { StoredGroup, StoredLayout, TreeChanges } from "@solid-memo/domain/deckTree";
+import {
+  newDeckChanges,
+  type StoredGroup,
+  type StoredLayout,
+  type TreeChanges,
+} from "@solid-memo/domain/deckTree";
 import { migrate } from "@solid-memo/domain/shapes/migrations";
 import { isSameDocument } from "@solid-memo/domain/subjectUrl";
 import {
@@ -28,6 +33,7 @@ import { LATEST_VERSION } from "@solid-memo/vocab/types.generated";
 import {
   allIris,
   hasClass,
+  isWrittenByNewer,
   readFieldOf,
   readTerms,
   readVersioned,
@@ -203,4 +209,27 @@ export function withTreeChanges(
   }
 
   return { dataset: edit.done(), subjects: [...written, ...(root === null ? [] : [rootUrl])] };
+}
+
+/**
+ * The catalog document with a deck just added to it (`deckUrl`, at the
+ * top level) placed last there (domain/deckTree.ts `newDeckChanges`), and
+ * the subjects that writes beside the deck's: the positions of the
+ * level, when one of its members had none, so that its order is stated
+ * and no longer the order a server returns statements in. A level this
+ * app may not write (a group in a newer format, or a member a newer
+ * version wrote) is left as it is, the deck with no position.
+ */
+export function withNewDeckPlaced(
+  dataset: Dataset,
+  catalogUrl: string,
+  deckUrl: string,
+): { dataset: Dataset; subjects: string[] } {
+  const layout = toStoredLayout(dataset, catalogUrl);
+  const changes = newDeckChanges(layout, deckUrl);
+  const newer = [...changes.positions.keys()].some((url) =>
+    isWrittenByNewer(getThing(dataset, url)!),
+  );
+  if (layout.readOnly || newer) return { dataset, subjects: [] };
+  return withTreeChanges(dataset, catalogUrl, changes);
 }
