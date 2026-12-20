@@ -11,6 +11,7 @@ import { DECK_FILE_ACCEPT, deckFileFormatOf } from "@solid-memo/domain/deckFile"
 import { shown, tidiedStated, type LangText } from "@solid-memo/domain/langText";
 import { deckToDraft } from "@solid-memo/domain/release/deckToDraft";
 import {
+  byDraftPlace,
   draftContainerOf,
   draftIriOf,
   draftNameFor,
@@ -143,7 +144,10 @@ export interface DiffElsewhere {
 export type DraftEdit = { ok: true; draft: ReleaseDraft } | { ok: false; refusal: DraftRefusal };
 
 export interface ReleaseDraftUseCases {
-  /** The instance's drafts, as its catalog links them. */
+  /**
+   * The instance's drafts its catalog links, by name and then version
+   * (byDraftPlace): never in the order the server gives the links.
+   */
   listReleaseDrafts(instanceUrl: string): Promise<ReleaseDraftSummary[]>;
   /**
    * A new draft in the instance, from `from`, named after its title (or
@@ -725,8 +729,8 @@ export function createReleaseDraftUseCases({
   }
 
   return {
-    listReleaseDrafts(instanceUrl) {
-      return releaseDraftRepository.list(instanceUrl);
+    async listReleaseDrafts(instanceUrl) {
+      return [...(await releaseDraftRepository.list(instanceUrl))].sort(byDraftPlace);
     },
 
     async createReleaseDraft(instanceUrl, from) {
