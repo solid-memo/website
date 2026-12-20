@@ -162,6 +162,17 @@ describe("listReleaseDrafts and deleteReleaseDraft", () => {
     await useCases.deleteReleaseDraft(summary("a", 1));
     expect(repository.delete).toHaveBeenCalledWith(summary("a", 1));
   });
+
+  it("lists the drafts by name, then by version as a number, not in the order the catalog gives them", async () => {
+    const { useCases } = setUp({
+      drafts: [summary("b", 1), summary("a", 10), summary("a", 2)],
+    });
+    await expect(useCases.listReleaseDrafts(INSTANCE)).resolves.toEqual([
+      summary("a", 2),
+      summary("a", 10),
+      summary("b", 1),
+    ]);
+  });
 });
 
 describe("createReleaseDraft", () => {

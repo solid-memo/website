@@ -144,6 +144,22 @@ export function unreadableDraftSummary(
   return { url, ...place, readable: false, title: {}, course: false };
 }
 
+/**
+ * The order drafts are listed in: by name, then by version as a number
+ * (10 after 2), then by URL. It's taken from their places, never from
+ * the order the catalog's links come back in, which is the server's: a
+ * server may write a document's statements in any order. Names are
+ * compared code unit by code unit, the same in every locale.
+ */
+export function byDraftPlace(a: ReleaseDraftSummary, b: ReleaseDraftSummary): number {
+  return compareText(a.name, b.name) || a.version - b.version || compareText(a.url, b.url);
+}
+
+function compareText(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 /** The document of a chapter of the draft. */
 export function chapterDocumentOf(draftUrl: string, chapter: string): string {
   return `${draftContainerOf(draftUrl)}chapter-${chapter}.ttl`;

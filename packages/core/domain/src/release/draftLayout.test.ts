@@ -17,6 +17,7 @@ import {
   cardsDocumentOf,
   changedDocuments,
   chapterDocumentOf,
+  byDraftPlace,
   type DraftDocument,
   draftContainerOf,
   draftDocuments,
@@ -528,6 +529,28 @@ describe("a draft's summary", () => {
       title: {},
       course: false,
     });
+  });
+});
+
+describe("byDraftPlace", () => {
+  const at = (name: string, version: number, instanceUrl = INSTANCE) =>
+    unreadableDraftSummary(draftUrlOf(instanceUrl, name, version), { instanceUrl, name, version });
+
+  it("lists drafts by name, then by version as a number, whatever order they come in", () => {
+    const listed = [at("solid", 10), at("capitals", 1), at("solid", 2), at("solid-2", 1)];
+    expect(listed.sort(byDraftPlace).map(({ name, version }) => `${name} ${version}`)).toEqual([
+      "capitals 1",
+      "solid 2",
+      "solid 10",
+      "solid-2 1",
+    ]);
+  });
+
+  it("orders two drafts of one name and version by URL, and finds a draft equal to itself", () => {
+    const other = at("solid", 2, "https://pod.example/solid-memo/other/");
+    expect(byDraftPlace(other, at("solid", 2))).toBeGreaterThan(0);
+    expect(byDraftPlace(at("solid", 2), other)).toBeLessThan(0);
+    expect(byDraftPlace(at("solid", 2), at("solid", 2))).toBe(0);
   });
 });
 

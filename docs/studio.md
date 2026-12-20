@@ -1689,7 +1689,10 @@ instance, before publishing it. The drafts screen
 ([`DraftsContainer`](../apps/studio/src/ui/DraftsContainer.tsx)) lists
 the instance's drafts, each with its kind (deck or course), the version
 it drafts and whether it's being written, was released, or can't be
-read. One is deleted, with its documents, once the user confirms. A
+read. They're listed by name, then by version (`byDraftPlace` in
+[draftLayout.ts](../packages/core/domain/src/release/draftLayout.ts)),
+never in the order the catalog's links come back in: a server may
+write a document's statements in any order. One is deleted, with its documents, once the user confirms. A
 draft is registered in no type index
 ([data-model.md](data-model.md#drafts-and-releases)).
 
