@@ -20,7 +20,7 @@
     "css:clean": "node harness/cssServer.ts clean"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "axe-core": "4.14.1",
     "happy-dom": "^21.0.4"
   },
