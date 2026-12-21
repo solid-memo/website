@@ -111,7 +111,7 @@
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "cspell": "^10.7.0",
     "json5": "^2.2.3",
-    "markdownlint-cli2": "^0.24.2",
+    "markdownlint-cli2": "^0.25.0",
     "readable-stream": "^4.8.0",
     "semantic-release": "^26.0.2",
     "turbo": "^2.11.17",
