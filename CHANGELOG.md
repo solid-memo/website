@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.16.0](https://github.com/solid-memo/website/compare/v8.15.9...v8.16.0) (2026-12-22)
+
+### Features
+
+* **decks:** learn movie stars by their most famous roles ([9924c59](https://github.com/solid-memo/website/commit/9924c59b34039ee7a6bf2c45a2ffa27c1743ae42)), closes [#1230](https://github.com/solid-memo/website/issues/1230)
+
 ## [8.15.9](https://github.com/solid-memo/website/compare/v8.15.8...v8.15.9) (2026-12-22)
 
 ### Fixes
