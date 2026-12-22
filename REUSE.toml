@@ -105,6 +105,7 @@ path = [
     "decks/media-types/*.ttl",
     "decks/minerals/*.ttl",
     "decks/morse-code/*.ttl",
+    "decks/movie-stars/*.ttl",
     "decks/musical-terms/*.ttl",
     "decks/network-ports/*.ttl",
     "decks/nobel-peace-prize/*.ttl",
