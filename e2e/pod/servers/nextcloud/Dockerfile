@@ -8,7 +8,7 @@
 # branch (SOLID_NEXTCLOUD_SHA), its PHP dependencies from its lockfile.
 # On the first start, which with no volume is every start, the image
 # installs Nextcloud on SQLite, then runs open-pod.sh.
-FROM nextcloud:33.0.12-apache@sha256:f5d396a9a6ecf6b47981db902fe2a1ddcbb0c08cd09d0ff3dc7f33e1c397c994
+FROM nextcloud:33.0.12-apache@sha256:ad7c9d301382ed1c2f4624ee55a087959ed6617f33fc193602fa940ed8494bdd
 # v0.11.0, for Nextcloud 31 to 35, with the December 2025 authorization
 # fix (CLN-012); Renovate follows the branch (renovate.json5).
 # renovate: datasource=git-refs depName=https://github.com/pdsinterop/solid-nextcloud branch=main
