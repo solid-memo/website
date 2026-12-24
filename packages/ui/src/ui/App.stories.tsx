@@ -9,6 +9,7 @@ import { AppError } from "@solid-memo/domain/appError";
 import { POD_PROVIDERS } from "@solid-memo/domain/podProvider";
 import type { Session } from "@solid-memo/domain/session";
 import { AppShell, SOLID_MEMO, STUDIO, type WorkspaceProps } from "./App";
+import { Clock } from "./courseLinks";
 import { MAIN_ID } from "./SkipLink";
 import { makeUseCasesFake } from "../test/useCasesFake";
 import { storyWebId, storyWebIdDocument } from "../test/stories/webId";
@@ -76,6 +77,22 @@ export const Landing: Story = {
     await expect(
       await within(canvasElement).findByRole("heading", { name: "Log in with your Pod" }),
     ).toBeInTheDocument();
+  },
+};
+
+/** The landing page on December 24 and 25: the logo dressed for Christmas. */
+export const LandingAtChristmas: Story = {
+  decorators: [
+    (Story) => (
+      <Clock.Provider value={() => new Date(2026, 11, 24, 12)}>
+        <Story />
+      </Clock.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("img", { name: "Solid Memo" }),
+    ).toHaveAttribute("src", expect.stringContaining("christmas"));
   },
 };
 

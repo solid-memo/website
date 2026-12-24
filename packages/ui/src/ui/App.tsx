@@ -21,8 +21,12 @@ import type { PodProvider } from "@solid-memo/domain/podProvider";
 import type { Session } from "@solid-memo/domain/session";
 import illustrationAnimatedUrl from "../assets/illustration-animated.svg";
 import illustrationUrl from "../assets/illustration.svg";
+import christmasAnimatedUrl from "../assets/illustration-christmas-animated.svg";
+import christmasUrl from "../assets/illustration-christmas.svg";
 import { MenuItem } from "./ActionsMenu";
 import { type Banner, MastheadActions } from "./MastheadActions";
+import { isChristmas } from "./christmas";
+import { useClock } from "./courseLinks";
 import { ErrorBoundary, SomethingWentWrong } from "./ErrorBoundary";
 import { ErrorMessage } from "./ErrorMessage";
 import { ExternalLink } from "./ExternalLink";
@@ -774,7 +778,8 @@ function SiteHeader({ link }: { link: AppIdentity["headerLink"] }) {
 /**
  * The landing picture, also the masthead's logo: moving in as it loads,
  * or still for a reader who asks for reduced motion, whom the browser
- * gives the still one.
+ * gives the still one. On December 24 and 25 it is the same picture
+ * dressed for Christmas.
  */
 function Illustration({
   alt,
@@ -785,10 +790,14 @@ function Illustration({
   width: number;
   height: number;
 }) {
+  const christmas = isChristmas(useClock()());
   return (
     <picture class="illustration">
-      <source media="(prefers-reduced-motion: no-preference)" srcset={illustrationAnimatedUrl} />
-      <img src={illustrationUrl} alt={alt} {...rest} />
+      <source
+        media="(prefers-reduced-motion: no-preference)"
+        srcset={christmas ? christmasAnimatedUrl : illustrationAnimatedUrl}
+      />
+      <img src={christmas ? christmasUrl : illustrationUrl} alt={alt} {...rest} />
     </picture>
   );
 }
