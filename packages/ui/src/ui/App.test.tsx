@@ -854,8 +854,11 @@ describe("AppShell", () => {
   });
 
   it.each([
-    ["christmas", new Date(2026, 11, 24, 12)],
     ["new-year", new Date(2026, 11, 31, 12)],
+    ["easter", new Date(2027, 2, 28, 12)],
+    ["midsummer", new Date(2027, 5, 25, 12)],
+    ["halloween", new Date(2027, 9, 31, 12)],
+    ["christmas", new Date(2027, 11, 24, 12)],
   ])("dresses the logo for a holiday, under the same name: %s", async (holiday, now) => {
     const { container } = renderApp(makeUseCases(), { now });
     await screen.findByRole("heading", { name: "Log in with your Pod" });

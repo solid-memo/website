@@ -23,6 +23,12 @@ import illustrationAnimatedUrl from "../assets/illustration-animated.svg";
 import illustrationUrl from "../assets/illustration.svg";
 import christmasAnimatedUrl from "../assets/illustration-christmas-animated.svg";
 import christmasUrl from "../assets/illustration-christmas.svg";
+import easterAnimatedUrl from "../assets/illustration-easter-animated.svg";
+import easterUrl from "../assets/illustration-easter.svg";
+import halloweenAnimatedUrl from "../assets/illustration-halloween-animated.svg";
+import halloweenUrl from "../assets/illustration-halloween.svg";
+import midsummerAnimatedUrl from "../assets/illustration-midsummer-animated.svg";
+import midsummerUrl from "../assets/illustration-midsummer.svg";
 import newYearAnimatedUrl from "../assets/illustration-new-year-animated.svg";
 import newYearUrl from "../assets/illustration-new-year.svg";
 import { MenuItem } from "./ActionsMenu";
@@ -780,8 +786,11 @@ function SiteHeader({ link }: { link: AppIdentity["headerLink"] }) {
 /** The landing picture, still and moving in, on a usual day and dressed for each holiday. */
 const PICTURES: Readonly<Record<Holiday | "usual", { still: string; animated: string }>> = {
   usual: { still: illustrationUrl, animated: illustrationAnimatedUrl },
-  christmas: { still: christmasUrl, animated: christmasAnimatedUrl },
   "new-year": { still: newYearUrl, animated: newYearAnimatedUrl },
+  easter: { still: easterUrl, animated: easterAnimatedUrl },
+  midsummer: { still: midsummerUrl, animated: midsummerAnimatedUrl },
+  halloween: { still: halloweenUrl, animated: halloweenAnimatedUrl },
+  christmas: { still: christmasUrl, animated: christmasAnimatedUrl },
 };
 
 /**

@@ -112,6 +112,54 @@ export const LandingAtNewYear: Story = {
   },
 };
 
+/** The landing page on Holy Saturday and Easter Sunday: the logo dressed for Easter. */
+export const LandingAtEaster: Story = {
+  decorators: [
+    (Story) => (
+      <Clock.Provider value={() => new Date(2027, 2, 28, 12)}>
+        <Story />
+      </Clock.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("img", { name: "Solid Memo" }),
+    ).toHaveAttribute("src", expect.stringContaining("easter"));
+  },
+};
+
+/** The landing page on Sweden's Midsummer Eve and Midsummer Day: the logo dressed for midsummer. */
+export const LandingAtMidsummer: Story = {
+  decorators: [
+    (Story) => (
+      <Clock.Provider value={() => new Date(2027, 5, 25, 12)}>
+        <Story />
+      </Clock.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("img", { name: "Solid Memo" }),
+    ).toHaveAttribute("src", expect.stringContaining("midsummer"));
+  },
+};
+
+/** The landing page on October 31: the logo dressed for Halloween. */
+export const LandingAtHalloween: Story = {
+  decorators: [
+    (Story) => (
+      <Clock.Provider value={() => new Date(2027, 9, 31, 12)}>
+        <Story />
+      </Clock.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("img", { name: "Solid Memo" }),
+    ).toHaveAttribute("src", expect.stringContaining("halloween"));
+  },
+};
+
 /** The session being restored. */
 export const RestoringSession: Story = {
   args: {
