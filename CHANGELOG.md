@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.19.1](https://github.com/solid-memo/website/compare/v8.19.0...v8.19.1) (2026-12-24)
+
+### Fixes
+
+* **deps:** update dependency markdown-it to ^15.2.0 ([1d810c5](https://github.com/solid-memo/website/commit/1d810c559409caaeb5fe54b884788b2cb98b6eb8))
+* **markdown:** count a quote's lines as markdown-it 15.2 reads them ([3561592](https://github.com/solid-memo/website/commit/35615926f4d11c689f19c8f58252db97365afeef)), references [#1240](https://github.com/solid-memo/website/issues/1240)
+
 ## [8.19.0](https://github.com/solid-memo/website/compare/v8.18.0...v8.19.0) (2026-12-24)
 
 ### Features
