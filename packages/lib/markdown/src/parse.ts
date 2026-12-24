@@ -605,8 +605,9 @@ const spaces = /[\t ]*/y;
  * rest of the quote, while it reads its content only up to the first
  * line that goes on it lazily, without a `>`, so a quote after each line
  * of a paragraph would read the rest of the text again and again. A line
- * without a `>` costs its tries of the rules that may end the quote,
- * asked here as the rule asks them, so they cost twice.
+ * without a `>`, or with one indented as code, costs its tries of the
+ * rules that may end the quote, asked here as the rule asks them, so
+ * they cost twice.
  */
 function quoteLines(state: StateBlock, startLine: number, endLine: number): void {
   if (state.src.charCodeAt(state.bMarks[startLine]! + state.tShift[startLine]!) !== 0x3e) return;
@@ -618,7 +619,8 @@ function quoteLines(state: StateBlock, startLine: number, endLine: number): void
     const start = state.bMarks[line]! + state.tShift[line]!;
     const end = state.eMarks[line]!;
     if (start >= end) break;
-    if (state.src.charCodeAt(start) === 0x3e && state.sCount[line]! >= state.blkIndent) {
+    const indent = state.sCount[line]! - state.blkIndent;
+    if (state.src.charCodeAt(start) === 0x3e && indent >= 0 && indent < 4) {
       spaces.lastIndex = start + 1;
       const read = spaces.exec(state.src)![0].length;
       spend(1 + Math.max(0, read - TRY_READ));

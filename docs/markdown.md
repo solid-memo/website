@@ -147,8 +147,8 @@ shapes of Markdown make the parser slow.
   in its length.
   markdown-it reads most text in such time, but some shapes make it
   read the rest of a text again and again: a block quote after each
-  line of a paragraph, or link openers before an unclosed declaration
-  such as `<!X`. The budget stops them whatever their shape. A text in
+  line of a paragraph, or many link openers that are never closed. The
+  budget stops them whatever their shape. A text in
   `decks/` takes at most about 2 units a character, and a list of
   one-word items about 11. So whatever a text holds, short or long, the
   parser reads it in a small multiple of the time such text of its

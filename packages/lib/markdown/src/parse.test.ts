@@ -357,8 +357,10 @@ describe("parseMarkdown", () => {
   });
 
   it("shows as plain text a text the parser would work on too long, whatever its shape", () => {
-    for (const unit of ["a\n>>>>\n", "a\n>#\n", ">\na\n>>", "a\n>~~~\n", "a\n><div>\n", "[><!X"])
+    for (const unit of ["a\n>>>>\n", "a\n>#\n", ">\na\n>>", "a\n>~~~\n", "a\n><div>\n"])
       expect(parseMarkdown(unit.repeat(Math.floor(MAX_CHARS / unit.length)))).toBeNull();
+    // Declarations left open cost no more than their length since markdown-it 15.2, so they read.
+    expect(parseMarkdown("[><!X".repeat(Math.floor(MAX_CHARS / 5)))).not.toBeNull();
     // The most copies of the first shape that a short text's work still pays for.
     expect(parseMarkdown("a\n>>>>\n".repeat(3))).not.toBeNull();
     expect(parseMarkdown("a\n>>>>\n".repeat(4))).toBeNull();
@@ -403,6 +405,8 @@ describe("parseMarkdown", () => {
       parseMarkdown(`${"a\n> # b\n".repeat(times)}${rest}`);
     expect(quoted(50, `>${"\t".repeat(16_000)}x`)).toBeNull();
     expect(quoted(100, ">\n".repeat(8_000))).toBeNull();
+    // A `>` indented as code goes on the quote lazily, as text, so what comes after it is still read.
+    expect(quoted(50, `    >\nc\n>${"\t".repeat(16_000)}x`)).toBeNull();
     // A few spaces after each `>` cost nothing more, and a blank line ends what each quote reads.
     expect(quoted(50, `>${"\t".repeat(8)}${"x".repeat(16_000)}`)).not.toBeNull();
     expect(quoted(100, `\n${">\n".repeat(8_000)}`)).not.toBeNull();
@@ -412,6 +416,7 @@ describe("parseMarkdown", () => {
     const types = (text: string) => parseMarkdown(text)?.map(({ type }) => type);
     expect(types("> a\nb")).toEqual(["quote"]);
     expect(types("> a\n>\nb")).toEqual(["quote", "paragraph"]);
+    expect(types("> a\n    >\nb")).toEqual(["quote"]);
     expect(types("> a\n- b")).toEqual(["quote", "list"]);
     expect(types("- > a\n> b")).toEqual(["list", "quote"]);
   });
