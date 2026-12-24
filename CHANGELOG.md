@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.18.0](https://github.com/solid-memo/website/compare/v8.17.0...v8.18.0) (2026-12-24)
+
+### Features
+
+* **ui:** dress the logo for New Year on December 31 and January 1 ([ca29651](https://github.com/solid-memo/website/commit/ca29651bebd5a8f8ea2e738e50df3b5e61dcdb89)), references [#1239](https://github.com/solid-memo/website/issues/1239)
+
 ## [8.17.0](https://github.com/solid-memo/website/compare/v8.16.0...v8.17.0) (2026-12-24)
 
 ### Features
