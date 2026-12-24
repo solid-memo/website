@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import type { ComponentType } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { AppShell, SOLID_MEMO, STUDIO, type WorkspaceProps } from "./App";
+import { Clock } from "./courseLinks";
 import { Workspace } from "./Workspace";
 import type { UseCases } from "@solid-memo/application/useCases";
 import { AppError } from "@solid-memo/domain/appError";
@@ -61,21 +62,25 @@ async function submitWebId(webId: string) {
 
 function renderApp(
   useCases: UseCases,
-  site: { appName?: string; providers?: typeof POD_PROVIDERS } = {},
+  site: { appName?: string; providers?: typeof POD_PROVIDERS; now?: Date } = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  // A day of its own, so the logo is the everyday one whatever day the tests run.
+  const now = site.now ?? new Date(2026, 5, 15, 12);
   const rendered = render(
     <QueryClientProvider client={queryClient}>
-      <AppShell
-        useCases={useCases}
-        source={source}
-        appName={site.appName}
-        providers={site.providers ?? POD_PROVIDERS}
-        identity={SOLID_MEMO}
-        workspace={Workspace}
-      />
+      <Clock.Provider value={() => now}>
+        <AppShell
+          useCases={useCases}
+          source={source}
+          appName={site.appName}
+          providers={site.providers ?? POD_PROVIDERS}
+          identity={SOLID_MEMO}
+          workspace={Workspace}
+        />
+      </Clock.Provider>
     </QueryClientProvider>,
   );
   return { ...rendered, queryClient };
@@ -846,6 +851,21 @@ describe("AppShell", () => {
       within(screen.getByRole("main")).getByRole("heading", { name: "Log in with your Pod" }),
     ).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Log in – Solid Memo"));
+  });
+
+  it("dresses the logo for Christmas on December 24 and 25, under the same name", async () => {
+    const { container } = renderApp(makeUseCases(), { now: new Date(2026, 11, 24, 12) });
+    await screen.findByRole("heading", { name: "Log in with your Pod" });
+    expect(screen.getByRole("img", { name: "Solid Memo" })).toHaveAttribute(
+      "src",
+      expect.stringContaining("illustration-christmas.svg"),
+    );
+    const moving = container.querySelector("picture.illustration > source");
+    expect(moving).toHaveAttribute("media", "(prefers-reduced-motion: no-preference)");
+    expect(moving).toHaveAttribute(
+      "srcset",
+      expect.stringContaining("illustration-christmas-animated.svg"),
+    );
   });
 
   it("starts the onboarding over from its home link, the form emptied", async () => {
