@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.19.0](https://github.com/solid-memo/website/compare/v8.18.0...v8.19.0) (2026-12-24)
+
+### Features
+
+* **ui:** dress the logo for Easter, midsummer and Halloween ([02e6eda](https://github.com/solid-memo/website/commit/02e6edaaf51bd56edca209a6022fcf3c50902526)), closes [#1239](https://github.com/solid-memo/website/issues/1239)
+
 ## [8.18.0](https://github.com/solid-memo/website/compare/v8.17.0...v8.18.0) (2026-12-24)
 
 ### Features
