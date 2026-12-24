@@ -168,12 +168,11 @@ editor's check (`checkPalette`) uses too.
 
 Some colors stay fixed whatever the palette:
 
-- the pictures, `illustration.svg`, `illustration-animated.svg`, their
-  versions for a holiday (`illustration-christmas.svg` and
-  `illustration-new-year.svg`, each with its `-animated.svg`), which the
-  app shows in their place on that holiday, by the browser's date
-  (`holiday.ts`), and
-  `favicon.svg`;
+- the pictures: `illustration.svg`, `illustration-animated.svg`,
+  `favicon.svg`, and the first two's versions for a holiday
+  (`illustration-new-year.svg`, `-easter`, `-midsummer`, `-halloween`
+  and `-christmas`, each with its `-animated.svg`), which the app shows
+  in their place on that holiday, by the browser's date (`holiday.ts`);
 - the static About page (`apps/web/public/about/`) and the docs' own
   stylesheet (`packages/build-tools/src/docs.css`), which load no
   `palettes.css`;
