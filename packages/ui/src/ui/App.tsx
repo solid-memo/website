@@ -23,9 +23,11 @@ import illustrationAnimatedUrl from "../assets/illustration-animated.svg";
 import illustrationUrl from "../assets/illustration.svg";
 import christmasAnimatedUrl from "../assets/illustration-christmas-animated.svg";
 import christmasUrl from "../assets/illustration-christmas.svg";
+import newYearAnimatedUrl from "../assets/illustration-new-year-animated.svg";
+import newYearUrl from "../assets/illustration-new-year.svg";
 import { MenuItem } from "./ActionsMenu";
 import { type Banner, MastheadActions } from "./MastheadActions";
-import { isChristmas } from "./christmas";
+import { type Holiday, holidayOf } from "./holiday";
 import { useClock } from "./courseLinks";
 import { ErrorBoundary, SomethingWentWrong } from "./ErrorBoundary";
 import { ErrorMessage } from "./ErrorMessage";
@@ -775,11 +777,18 @@ function SiteHeader({ link }: { link: AppIdentity["headerLink"] }) {
   );
 }
 
+/** The landing picture, still and moving in, on a usual day and dressed for each holiday. */
+const PICTURES: Readonly<Record<Holiday | "usual", { still: string; animated: string }>> = {
+  usual: { still: illustrationUrl, animated: illustrationAnimatedUrl },
+  christmas: { still: christmasUrl, animated: christmasAnimatedUrl },
+  "new-year": { still: newYearUrl, animated: newYearAnimatedUrl },
+};
+
 /**
  * The landing picture, also the masthead's logo: moving in as it loads,
  * or still for a reader who asks for reduced motion, whom the browser
- * gives the still one. On December 24 and 25 it is the same picture
- * dressed for Christmas.
+ * gives the still one. On a holiday (holidayOf) it is the same
+ * picture dressed for it.
  */
 function Illustration({
   alt,
@@ -790,14 +799,11 @@ function Illustration({
   width: number;
   height: number;
 }) {
-  const christmas = isChristmas(useClock()());
+  const picture = PICTURES[holidayOf(useClock()()) ?? "usual"];
   return (
     <picture class="illustration">
-      <source
-        media="(prefers-reduced-motion: no-preference)"
-        srcset={christmas ? christmasAnimatedUrl : illustrationAnimatedUrl}
-      />
-      <img src={christmas ? christmasUrl : illustrationUrl} alt={alt} {...rest} />
+      <source media="(prefers-reduced-motion: no-preference)" srcset={picture.animated} />
+      <img src={picture.still} alt={alt} {...rest} />
     </picture>
   );
 }

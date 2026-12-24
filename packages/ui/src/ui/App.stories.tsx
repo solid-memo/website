@@ -96,6 +96,22 @@ export const LandingAtChristmas: Story = {
   },
 };
 
+/** The landing page on December 31 and January 1: the logo dressed for New Year. */
+export const LandingAtNewYear: Story = {
+  decorators: [
+    (Story) => (
+      <Clock.Provider value={() => new Date(2026, 11, 31, 12)}>
+        <Story />
+      </Clock.Provider>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("img", { name: "Solid Memo" }),
+    ).toHaveAttribute("src", expect.stringContaining("new-year"));
+  },
+};
+
 /** The session being restored. */
 export const RestoringSession: Story = {
   args: {

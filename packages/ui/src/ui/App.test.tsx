@@ -853,18 +853,21 @@ describe("AppShell", () => {
     await waitFor(() => expect(document.title).toBe("Log in – Solid Memo"));
   });
 
-  it("dresses the logo for Christmas on December 24 and 25, under the same name", async () => {
-    const { container } = renderApp(makeUseCases(), { now: new Date(2026, 11, 24, 12) });
+  it.each([
+    ["christmas", new Date(2026, 11, 24, 12)],
+    ["new-year", new Date(2026, 11, 31, 12)],
+  ])("dresses the logo for a holiday, under the same name: %s", async (holiday, now) => {
+    const { container } = renderApp(makeUseCases(), { now });
     await screen.findByRole("heading", { name: "Log in with your Pod" });
     expect(screen.getByRole("img", { name: "Solid Memo" })).toHaveAttribute(
       "src",
-      expect.stringContaining("illustration-christmas.svg"),
+      expect.stringContaining(`illustration-${holiday}.svg`),
     );
     const moving = container.querySelector("picture.illustration > source");
     expect(moving).toHaveAttribute("media", "(prefers-reduced-motion: no-preference)");
     expect(moving).toHaveAttribute(
       "srcset",
-      expect.stringContaining("illustration-christmas-animated.svg"),
+      expect.stringContaining(`illustration-${holiday}-animated.svg`),
     );
   });
 
