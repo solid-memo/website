@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import preact from "@preact/preset-vite";
 import { docsSitePlugin } from "@solid-memo/build-tools/publishDocs";
@@ -11,32 +13,47 @@ import { DECKS_ROOT, NS_ROOT, REPOSITORY_ROOT, VOCAB_ROOT } from "@solid-memo/vo
 import { appVersion, commitSha, siteDefines } from "@solid-memo/build-tools/siteBuild";
 import { clientIdPlugin } from "@solid-memo/build-tools/clientId";
 import { siteMapPlugin, siteOrigin } from "@solid-memo/build-tools/siteMap";
-import { siteConfig, siteHtml, type SiteConfig } from "./src/config.ts";
+import { siteConfig, siteHtml, withSiteOrigin, type SiteConfig } from "./src/config.ts";
 import { solidClientPlugin } from "../../scripts/solidClient.ts";
+
+/** The site's origin, from the domain in CNAME (docs/deployment.md#custom-domain-optional); null without one. */
+const origin = siteOrigin(`${REPOSITORY_ROOT}CNAME`);
+
+/** The About page, in the public folder: plain HTML that Vite copies as it is. */
+const ABOUT_PAGE = "about/index.html";
 
 /**
  * The settings the page reads (docs/configuration.md), checked as the
  * build starts, so a wrong one fails the build rather than the page;
- * and the site's name and version, put in the page's HTML. The docs'
- * plugin reads them too, through `api`.
+ * and the site's name, version and address, put in the page's HTML. The
+ * About page gets the address too: the build emits it filled in, over
+ * the copy Vite makes of the public folder before it writes the bundle.
+ * The docs' plugin reads the settings too, through `api`.
  */
 function siteSettings(): Plugin<{ settings(): SiteConfig }> {
   let settings: SiteConfig;
+  let publicDir: string;
   return {
     name: "solid-memo:site-settings",
     api: { settings: () => settings },
     configResolved(config) {
       settings = siteConfig(config.env);
+      publicDir = config.publicDir;
     },
     transformIndexHtml(html) {
-      return siteHtml(html, { ...settings, version: appVersion() });
+      return withSiteOrigin(siteHtml(html, { ...settings, version: appVersion() }), origin);
+    },
+    async generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: ABOUT_PAGE,
+        source: withSiteOrigin(await readFile(join(publicDir, ABOUT_PAGE), "utf8"), origin),
+      });
     },
   };
 }
 
 const settings = siteSettings();
-/** The site's origin, from the domain in CNAME (docs/deployment.md#custom-domain-optional); null without one. */
-const origin = siteOrigin(`${REPOSITORY_ROOT}CNAME`);
 
 export default defineConfig({
   define: siteDefines({ origin }),

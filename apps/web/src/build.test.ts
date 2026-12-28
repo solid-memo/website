@@ -447,7 +447,7 @@ describe("the page's structured data", () => {
     expect(listing.language).toEqual(app.inLanguage);
   });
 
-  it("shows screenshots the site serves as the listing's previews", () => {
+  it.runIf(origin !== null)("shows screenshots the site serves as the listing's previews", () => {
     const listing = jsonLdBlock("https://store.stucco.software/schema");
     const previews = listing.previews as string[];
     expect(previews.length).toBeGreaterThan(0);
@@ -531,6 +531,46 @@ describe("robots.txt and the sitemap", () => {
         .querySelector('meta[name="robots"]');
       expect(robots?.getAttribute("content") ?? "", loc).not.toContain("noindex");
     }
+  });
+});
+
+describe("the site's address", () => {
+  /** A built page's canonical address, its link preview's and its picture's. */
+  const addressed = (fileName: string) =>
+    [
+      ...new browser.DOMParser()
+        .parseFromString(built.get(fileName)!, "text/html")
+        .querySelectorAll(
+          'link[rel="canonical"], meta[property="og:url"], meta[property="og:image"]',
+        ),
+    ].map((element) => element.getAttribute("href") ?? element.getAttribute("content"));
+
+  it.each([
+    ["index.html", "/"],
+    ["about/index.html", "/about/"],
+  ])("is the domain in CNAME in %s, which states none without one", (fileName, path) => {
+    expect(built.get(fileName)).not.toContain("%SITE_ORIGIN%");
+    expect(addressed(fileName)).toEqual(
+      origin === null
+        ? []
+        : [`${origin}${path}`, `${origin}${path}`, `${origin}/social-preview.png`],
+    );
+  });
+
+  it("is each address of the page's JSON-LD, which has none without a domain", () => {
+    const app = schemaOrgGraph().find((node) => node["@type"] === "WebApplication")!;
+    const listing = jsonLdBlock("https://store.stucco.software/schema");
+    expect([app["@id"], app.url, app.image, listing["@id"], listing.logo]).toEqual(
+      origin === null
+        ? [undefined, undefined, undefined, undefined, undefined]
+        : [
+            `${origin}/#app`,
+            `${origin}/`,
+            `${origin}/social-preview.png`,
+            `${origin}/`,
+            `${origin}/favicon.svg`,
+          ],
+    );
   });
 });
 

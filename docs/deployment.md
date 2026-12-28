@@ -176,7 +176,7 @@ data it reads:
 | Path | From | What |
 |---|---|---|
 | `/` (`index.html`, `assets/`) | `apps/web/`, `apps/studio/` | The app, [Solid Memo Studio](studio.md) at `#/studio` included, in a chunk of its own under `assets/`. |
-| `/about/index.html` | `apps/web/public/about/` | What Solid Memo is, for learners, deck authors, technologists and decision makers: plain HTML in English that search engines and browsers without script can read. It runs no script, so it follows the browser's light or dark, not the app's theme. [aboutPage.test.ts](../apps/web/src/aboutPage.test.ts) checks its policy and links. It has its own link preview (`og:` and `twitter:` tags), with the site's picture. `sitemap.xml` lists it; the app's footer and the site's page in a `<noscript>` link to it. Its docs links lead to `/docs/` on the same site. |
+| `/about/index.html` | `apps/web/public/about/`, its address put in by the build from `CNAME` | What Solid Memo is, for learners, deck authors, technologists and decision makers: plain HTML in English that search engines and browsers without script can read. It runs no script, so it follows the browser's light or dark, not the app's theme. [aboutPage.test.ts](../apps/web/src/aboutPage.test.ts) checks its policy and links. It has its own link preview (`og:` and `twitter:` tags), with the site's picture. `sitemap.xml` lists it; the app's footer and the site's page in a `<noscript>` link to it. Its docs links lead to `/docs/` on the same site. |
 | `/clientid.jsonld` | written by the build, from [CNAME](../CNAME) and `VITE_APP_NAME` | The site's Client ID Document, which identity providers read when a user logs in on the domain in `CNAME` ([authentication.md](authentication.md#the-client-id-document)). Pages serves it as `application/ld+json`. Without a `CNAME`, there's none. |
 | `/robots.txt`, `/sitemap.xml` | written by the build, from `CNAME` | `robots.txt` keeps search engines out of `/journeys/`, the report's old address, and names the sitemap. The sitemap lists every page the build emits or copies, `/` first, on the domain in `CNAME` ([below](#custom-domain-optional)), except a page whose `<meta name="robots">` says `noindex`: the Studio's and the journeys' report's old addresses. Without a `CNAME`, there's no sitemap, and `robots.txt` names none. |
 | `/docs/` (`index.html`, `<page>/index.html`, `diagrams/`, `docs.css`) | [`docs/`](README.md), rendered by the build | These docs as static pages in English at the deployed version, the README at `/docs/` listing the pages from [docs.ttl](docs.ttl), with diagrams drawn as SVG files in `diagrams/` and links into the repository at `VITE_REPO_URL` ([configuration.md](configuration.md#vite_repo_url)) at the commit built ([markdown.md](markdown.md#the-docs-as-a-site)). Like the About page, they run no script and follow the browser's light or dark. The app's footer, the About page, the site's page in a `<noscript>`, and `publiccode.yml`'s `documentation` link to `/docs/`. These addresses may change in any version: they aren't part of the public API ([releasing.md](releasing.md#the-public-api)). |
@@ -353,6 +353,14 @@ scheme, a path or a port. Without a domain, delete `CNAME`: the build
 then writes `robots.txt` without a sitemap, and no Client ID Document.
 Whenever `CNAME` is there, the
 deploy's guard checks that the site has both.
+
+`CNAME` is the one place the site's address is written. The site's
+page and the About page name it by a placeholder, `%SITE_ORIGIN%`:
+in the canonical link, `og:url`, `og:image` and the JSON-LD's
+addresses. `withSiteOrigin` in
+[config.ts](../apps/web/src/config.ts) puts the domain in as the build
+writes each page. Without a domain, it leaves out each line that
+names the placeholder, so the pages state no address.
 
 ### This deployment
 

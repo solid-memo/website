@@ -12,6 +12,7 @@ import {
   siteConfig,
   siteHtml,
   siteVersion,
+  withSiteOrigin,
   withSiteVersion,
 } from "./config";
 
@@ -208,6 +209,101 @@ describe("siteHtml", () => {
     expect(siteHtml("%APP_NAME% %REPO_URL%", { appName: "%REPO_URL%", repoUrl, version })).toBe(
       `%REPO_URL% ${repoUrl}`,
     );
+  });
+});
+
+describe("withSiteOrigin", () => {
+  const page = [
+    "<head>",
+    '  <link rel="canonical" href="%SITE_ORIGIN%/about/" />',
+    '  <meta property="og:locale" content="en" />',
+    '  <script type="application/ld+json">',
+    "    {",
+    '      "@id": "%SITE_ORIGIN%/#app",',
+    '      "previews": [',
+    '        "%SITE_ORIGIN%/a.png",',
+    '        "%SITE_ORIGIN%/b.png"',
+    "      ],",
+    '      "name": "Memo"',
+    "    }",
+    "  </script>",
+    "</head>",
+  ].join("\n");
+  const parsed = (html: string) => new DOMParser().parseFromString(html, "text/html");
+  const jsonLd = (html: string) =>
+    [...parsed(html).querySelectorAll('script[type="application/ld+json"]')].map(
+      (block) => JSON.parse(block.textContent) as Record<string, unknown>,
+    );
+
+  it("puts the origin in the page's attributes and its JSON-LD", () => {
+    const html = withSiteOrigin(page, "https://memo.example.org");
+    expect(html).not.toContain("%SITE_ORIGIN%");
+    expect(parsed(html).querySelector('link[rel="canonical"]')!.getAttribute("href")).toBe(
+      "https://memo.example.org/about/",
+    );
+    expect(jsonLd(html)).toEqual([
+      {
+        "@id": "https://memo.example.org/#app",
+        previews: ["https://memo.example.org/a.png", "https://memo.example.org/b.png"],
+        name: "Memo",
+      },
+    ]);
+  });
+
+  it("puts the origin in as it is, not as a replacement pattern", () => {
+    expect(withSiteOrigin('<a href="%SITE_ORIGIN%/">', "https://a.example$&")).toBe(
+      '<a href="https://a.example$&/">',
+    );
+  });
+
+  it("leaves out each line that names the origin when there is none, and keeps the rest", () => {
+    const html = withSiteOrigin(page, null);
+    expect(html).toBe(
+      page
+        .split("\n")
+        .filter((line) => !line.includes("%SITE_ORIGIN%"))
+        .join("\n"),
+    );
+    expect(parsed(html).querySelector('link[rel="canonical"]')).toBeNull();
+    expect(parsed(html).querySelector('meta[property="og:locale"]')).not.toBeNull();
+    expect(jsonLd(html)).toEqual([{ previews: [], name: "Memo" }]);
+  });
+
+  describe.each([
+    ["the site's page", "../index.html"],
+    ["the About page", "../public/about/index.html"],
+  ])("%s", (_, path) => {
+    /** The page with its name, repository and version in, as the build fills them in first. */
+    const source = siteHtml(readFileSync(join(import.meta.dirname, path), "utf8"), {
+      appName: DEFAULT_APP_NAME,
+      repoUrl: DEFAULT_REPO_URL,
+      version: "1.2.3",
+    });
+    const addressed = (html: string) =>
+      [
+        ...parsed(html).querySelectorAll(
+          'link[rel="canonical"], meta[property="og:url"], meta[property="og:image"]',
+        ),
+      ].map((element) => element.getAttribute("href") ?? element.getAttribute("content"));
+
+    it("names its address, its link preview's and its picture's on the origin", () => {
+      const html = withSiteOrigin(source, "https://memo.example.org");
+      expect(html).not.toContain("%SITE_ORIGIN%");
+      expect(addressed(html)).toHaveLength(3);
+      for (const address of addressed(html))
+        expect(address).toMatch(/^https:\/\/memo\.example\.org\//);
+    });
+
+    it("names the site's address nowhere but by its placeholder", () => {
+      expect(source).not.toMatch(/https:\/\/solid-memo\.com(?![\w.-])/);
+    });
+
+    it("names no address, in JSON-LD that is still JSON, when there is no origin", () => {
+      const html = withSiteOrigin(source, null);
+      expect(html).not.toContain("%SITE_ORIGIN%");
+      expect(addressed(html)).toEqual([]);
+      for (const block of jsonLd(html)) expect(block["@context"]).toMatch(/^https:/);
+    });
   });
 });
 

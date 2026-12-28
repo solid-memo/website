@@ -232,15 +232,17 @@ the source and the server says why, once.
 ## What a build computes
 
 The build works these values out
-([siteBuild.ts](../packages/build-tools/src/siteBuild.ts)): the version goes in
-the page's HTML, the others in its script as constants.
+([siteBuild.ts](../packages/build-tools/src/siteBuild.ts)): the version and the
+site's address go in the page's HTML, the others in its script as
+constants.
 
 | Value | From | Shown or used |
 |---|---|---|
 | the version, `<meta name="version">` in `index.html` | the `version` in the root [package.json](../package.json) | The footer's version, and the one an error report names. It's in the page, not the content-hashed script, so the deploy gives the site CI tested the version released without touching the script (`npm run site:version`, [deployment.md](deployment.md#the-build-ci-tested)). |
+| the site's address, `%SITE_ORIGIN%` in `index.html` and the About page | the domain in [CNAME](../CNAME): `https://<domain>`, else none | The pages' canonical link, `og:url`, `og:image` and the addresses in the JSON-LD; left out without a domain ([deployment.md](deployment.md#custom-domain-optional)). `CNAME` is the one place the address is written. |
 | `__COMMIT_SHA__` | `git rev-parse HEAD`, else `GITHUB_SHA`, else none | The footer's commit link, left out when unknown. The docs' links into the repository name the same commit, or `main` when it's unknown. |
 | `__SHAPES_RULESET__` | a hash of `ns/shapes/` and the vendored profiles | Which rules a pod's check receipts were made under ([validation.md](validation.md)). |
-| `__CLIENT_ID__` | the domain in [CNAME](../CNAME): `https://<domain>/clientid.jsonld`, else none | On that domain, the client ID the page logs in with: the address of the Client ID Document the build writes there ([authentication.md](authentication.md#the-client-id-document)). |
+| `__CLIENT_ID__` | the domain in `CNAME`: `https://<domain>/clientid.jsonld`, else none | On that domain, the client ID the page logs in with: the address of the Client ID Document the build writes there ([authentication.md](authentication.md#the-client-id-document)). |
 
 ## What cannot be configured
 
