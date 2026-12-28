@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.20.1](https://github.com/solid-memo/website/compare/v8.20.0...v8.20.1) (2026-12-28)
+
+### Fixes
+
+* **deps:** update dependency @fontsource-variable/noto-naskh-arabic to v6 ([f6477b6](https://github.com/solid-memo/website/commit/f6477b60a56c2aea901c143e53590a1d72400cb7))
+* **deps:** update dependency @tanstack/react-query to ^5.108.10 ([dae5f0e](https://github.com/solid-memo/website/commit/dae5f0eda4122d258f2e4e299aefb9cdf10e46b7))
+
 ## [8.20.0](https://github.com/solid-memo/website/compare/v8.19.2...v8.20.0) (2026-12-28)
 
 ### Features
