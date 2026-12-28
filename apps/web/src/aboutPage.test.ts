@@ -9,18 +9,22 @@ import { resolve } from "node:path";
 import { CLIENT_ID_FILE } from "@solid-memo/build-tools/clientId";
 import { siteOrigin } from "@solid-memo/build-tools/siteMap";
 import { describe, expect, it } from "vitest";
+import { withSiteOrigin } from "./config";
 
 /*
- * The About page, /about/ (public/about/index.html): plain HTML, copied
- * as it is, that says what Solid Memo is to readers and search engines
- * without script. The build test does not see it, so its policy and its
+ * The About page, /about/ (public/about/index.html): plain HTML that
+ * says what Solid Memo is to readers and search engines without script.
+ * The build puts only the site's address in it, so its policy and its
  * links are checked here.
  */
 
 const app = resolve(import.meta.dirname, "..");
 const repository = resolve(app, "../..");
 const read = (path: string) => readFileSync(resolve(app, path), "utf8");
-const html = read("public/about/index.html");
+/** The site's origin, from the domain in CNAME; null without one. */
+const origin = siteOrigin(resolve(repository, "CNAME"));
+/** The page as the build writes it: the site's address in place of its placeholder. */
+const html = withSiteOrigin(read("public/about/index.html"), origin);
 
 const hrefs = [...html.matchAll(/<(?:a|link)\b[^>]*\bhref="([^"]*)"/g)].map(([, href]) => href!);
 
@@ -73,7 +77,6 @@ describe("the About page", () => {
     );
     expect(html).not.toContain("noindex");
     // Without a domain there is no sitemap, and no address to name.
-    const origin = siteOrigin(resolve(repository, "CNAME"));
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
     expect(canonical).toBe(origin === null ? null : `${origin}/about/`);
   });
@@ -90,19 +93,17 @@ describe("the About page", () => {
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? null;
     expect(meta("og:url")).toBe(canonical);
     // The picture is one of the site's own files, at the site's address, at the size it says.
-    const image = meta("og:image")!;
-    expect(image.startsWith(new URL("/", canonical ?? "https://solid-memo.com/").href)).toBe(true);
-    const file = resolve(app, "public", new URL(image).pathname.slice(1));
-    expect(existsSync(file)).toBe(true);
-    const png = readFileSync(file);
+    const image = meta("og:image");
+    expect(image).toBe(origin === null ? null : `${origin}/social-preview.png`);
+    const png = readFileSync(resolve(app, "public/social-preview.png"));
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([
       Number(meta("og:image:width")),
       Number(meta("og:image:height")),
     ]);
     expect(meta("og:image:alt")).not.toBe("");
     // The site's page says the same of the picture.
-    const site = read("index.html");
-    expect(site).toContain(`<meta property="og:image" content="${image}" />`);
+    const site = withSiteOrigin(read("index.html"), origin);
+    expect(/<meta property="og:image" content="([^"]*)"/.exec(site)?.[1] ?? null).toBe(image);
     expect(site).toContain(`<meta property="og:image:alt" content="${meta("og:image:alt")}" />`);
   });
 

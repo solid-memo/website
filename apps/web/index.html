@@ -78,15 +78,19 @@
        The site's name in the title, the og: tags and the JSON-LD is
        VITE_APP_NAME, and the repository in the JSON-LD and the noscript
        link is VITE_REPO_URL, put in by vite.config.ts
-       (docs/configuration.md). -->
-  <link rel="canonical" href="https://solid-memo.com/" />
+       (docs/configuration.md). The site's address is the domain in
+       CNAME, put in for its placeholder
+       (docs/deployment.md#custom-domain-optional): with no CNAME, each
+       line that names it is left out, so such a line of the JSON-LD ends
+       in a comma or is an array's own. -->
+  <link rel="canonical" href="%SITE_ORIGIN%/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="%APP_NAME%" />
   <meta property="og:title" content="%APP_NAME%" />
   <meta property="og:description" content="Spaced-repetition flashcards that live in your own Solid pod. Try it without an account." />
-  <meta property="og:url" content="https://solid-memo.com/" />
-  <meta property="og:image" content="https://solid-memo.com/social-preview.png" />
+  <meta property="og:url" content="%SITE_ORIGIN%/" />
+  <meta property="og:image" content="%SITE_ORIGIN%/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="The Solid Memo wordmark beside &quot;Spaced-repetition flashcards in your own Solid pod. Your decks, your progress, your data. Try it without an account.&quot;" />
@@ -104,14 +108,14 @@
       "@graph": [
         {
           "@type": "WebApplication",
-          "@id": "https://solid-memo.com/#app",
+          "@id": "%SITE_ORIGIN%/#app",
           "name": %APP_NAME_JSON%,
-          "url": "https://solid-memo.com/",
+          "url": "%SITE_ORIGIN%/",
           "description": "Spaced-repetition flashcards that live in your own Solid pod.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Any",
           "browserRequirements": "Requires JavaScript",
-          "image": "https://solid-memo.com/social-preview.png",
+          "image": "%SITE_ORIGIN%/social-preview.png",
           "inLanguage": ["en", "sv", "ko", "de", "es", "fr"],
           "license": "https://spdx.org/licenses/MIT",
           "sameAs": [%REPO_URL_JSON%],
@@ -120,13 +124,13 @@
         },
         {
           "@type": "SoftwareSourceCode",
-          "@id": "https://solid-memo.com/#source",
+          "@id": "%SITE_ORIGIN%/#source",
           "name": %APP_NAME_JSON%,
           "codeRepository": %REPO_URL_JSON%,
+          "targetProduct": { "@id": "%SITE_ORIGIN%/#app" },
           "license": "https://spdx.org/licenses/MIT",
           "programmingLanguage": "TypeScript",
-          "inLanguage": "en",
-          "targetProduct": { "@id": "https://solid-memo.com/#app" }
+          "inLanguage": "en"
         }
       ]
     }
@@ -140,21 +144,21 @@
   <script type="application/ld+json">
     {
       "@context": "https://store.stucco.software/schema",
-      "@id": "https://solid-memo.com/",
+      "@id": "%SITE_ORIGIN%/",
       "@type": ["Application", "Solid"],
       "title": %APP_NAME_JSON%,
       "subtitle": "Spaced-repetition flashcards and courses",
       "description": "A flashcard app with spaced repetition that keeps your cards and study progress in your own Pod. Comes with ready-made decks and courses, including a course on Solid fundamentals, and lets you write your own decks. Try it as a guest before connecting a Pod.",
-      "logo": "https://solid-memo.com/favicon.svg",
+      "logo": "%SITE_ORIGIN%/favicon.svg",
       "price": { "amount": 0 },
       "purchases": false,
       "developer": "https://github.com/solid-memo",
       "category": ["Education"],
       "previews": [
-        "https://solid-memo.com/screenshots/study.png",
-        "https://solid-memo.com/screenshots/decks.png",
-        "https://solid-memo.com/screenshots/library.png",
-        "https://solid-memo.com/screenshots/statistics.png"
+        "%SITE_ORIGIN%/screenshots/study.png",
+        "%SITE_ORIGIN%/screenshots/decks.png",
+        "%SITE_ORIGIN%/screenshots/library.png",
+        "%SITE_ORIGIN%/screenshots/statistics.png"
       ],
       "language": ["en", "sv", "ko", "de", "es", "fr"]
     }

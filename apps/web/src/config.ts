@@ -191,6 +191,27 @@ export function siteHtml(
   );
 }
 
+/** What stands for the site's origin in a page, until the build puts the origin in. */
+const SITE_ORIGIN = "%SITE_ORIGIN%";
+
+/**
+ * A page with the site's `origin` (`https://` and the domain in CNAME,
+ * no slash; docs/deployment.md#custom-domain-optional) in place of
+ * `%SITE_ORIGIN%`, in its attributes and its JSON-LD alike: a bare
+ * hostname has nothing to escape in either. With no origin there is no
+ * address to state, so each line that names it is left out. A line of
+ * the JSON-LD that names it ends in a comma, or is an array's own, so
+ * the rest is still JSON. vite.config.ts applies it to the site's page
+ * and to the About page as they are built.
+ */
+export function withSiteOrigin(html: string, origin: string | null): string {
+  if (origin !== null) return html.replaceAll(SITE_ORIGIN, () => origin);
+  return html
+    .split("\n")
+    .filter((line) => !line.includes(SITE_ORIGIN))
+    .join("\n");
+}
+
 /** The version index.html states, as siteHtml fills it in. */
 const STATED_VERSION = /(<meta name="version" content=")[^"]*(")/;
 
