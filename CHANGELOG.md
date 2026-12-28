@@ -21,6 +21,16 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.20.0](https://github.com/solid-memo/website/compare/v8.19.2...v8.20.0) (2026-12-28)
+
+### Features
+
+* **web:** fill in the site's address in the pages from CNAME ([8c4f33e](https://github.com/solid-memo/website/commit/8c4f33ecb463dbdf2722d2c7569d64b036d590d0)), closes [#1252](https://github.com/solid-memo/website/issues/1252)
+
+### Fixes
+
+* **deps:** update fontsource monorepo to v6 ([9212938](https://github.com/solid-memo/website/commit/921293867288baf707be414eabe1f342e5bda55f))
+
 ## [8.19.2](https://github.com/solid-memo/website/compare/v8.19.1...v8.19.2) (2026-12-26)
 
 ### Fixes
