@@ -758,6 +758,13 @@ wired into the repositories as `checkWrite` in
 that wouldn't conform is refused with every problem named, and nothing
 is saved.
 
+A new deck's entry is checked, not the catalog that lists it, so a value
+there that doesn't conform doesn't stop a deck from being added. A deck
+group renumbered to [place the deck](data-model.md#deck-groups) is
+checked first: when it doesn't conform, the deck is saved with no
+position. An edit of the arrangement checks the catalog only when it
+changes the catalog's links to its top-level groups.
+
 Every caller names where the write goes (`WriteContext` in
 [writeCheck.ts](../packages/adapters/solid/src/writeCheck.ts)), and that picks
 the shapes, as `pickShapes` picks them for a read:

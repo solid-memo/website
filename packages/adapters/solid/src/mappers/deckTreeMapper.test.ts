@@ -196,7 +196,7 @@ describe("withTreeChanges", () => {
           dcterms:description "Mine, all mine."@en ; dcterms:publisher <https://other.example/#me> ; dcat:dataset <#b> .\n`,
     );
     const first = edited(dataset, { kind: "rename", group: at("group-x"), title: { en: "New" } });
-    expect(first.subjects).toEqual([at("group-x"), ROOT]);
+    expect(first.subjects).toEqual([at("group-x")]);
     const x = getThing(first.dataset, at("group-x"))!;
     expect(getStringWithLocale(x, DCTERMS.description, "en")).toBe("Deck group: New.");
     expect(getUrlAll(x, DCAT.dataset)).toEqual([at("a")]);
@@ -354,7 +354,7 @@ describe("withTreeChanges", () => {
       node: at("group-x"),
       to: { parent: null, after: at("c") },
     });
-    expect(moved.subjects).toEqual([at("group-x"), ROOT]);
+    expect(moved.subjects).toEqual([at("group-x")]);
     expect(getInteger(getThing(moved.dataset, at("group-x"))!, SM.position)).toBe(1);
     expect(getUrlAll(getThing(moved.dataset, at("group-x"))!, DCAT.dataset)).toEqual([
       at("a"),
@@ -457,7 +457,7 @@ describe("withNewDeckPlaced", () => {
     expect(["c", "a", "b", "group-x", "new"].map((id) => position(placed.dataset, id))).toEqual([
       0, 1, 2, 3, 4,
     ]);
-    expect(placed.subjects).toEqual([at("group-x"), ROOT]);
+    expect(placed.subjects).toEqual([at("group-x")]);
     expect(
       ids(placed.dataset).map((node: { deck?: string; group?: string }) => node.deck ?? node.group),
     ).toEqual(["c", "a", "b", "group-x", "new"]);
@@ -472,7 +472,7 @@ describe("withNewDeckPlaced", () => {
     );
     const placed = withNewDeckPlaced(dataset, CATALOG, at("new"));
     expect(["a", "b", "new"].map((id) => position(placed.dataset, id))).toEqual([3, 5, 6]);
-    expect(placed.subjects).toEqual([ROOT]);
+    expect(placed.subjects).toEqual([]);
   });
 
   it("leaves a level it may not write as it is: a group in a newer format, or a member a newer version wrote", async () => {
