@@ -21,6 +21,17 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.21.0](https://github.com/solid-memo/website/compare/v8.20.1...v8.21.0) (2026-12-29)
+
+### Features
+
+* never send a request to an address the app made up ([b4ac402](https://github.com/solid-memo/website/commit/b4ac402ba12dffef0f4af894f3c7d971c8d0d501)), closes [#1253](https://github.com/solid-memo/website/issues/1253)
+
+### Fixes
+
+* refuse a card's save when another device changed the card meanwhile ([ad9cc00](https://github.com/solid-memo/website/commit/ad9cc00062f641389d14d566372e15908d286bf0)), closes [#1259](https://github.com/solid-memo/website/issues/1259), references [#1000](https://github.com/solid-memo/website/issues/1000)
+* **ui:** make Create instance wait until the type indexes are read ([8f7f4d8](https://github.com/solid-memo/website/commit/8f7f4d8ab9c091ad0fbab693572a6699c32b2717)), closes [#1261](https://github.com/solid-memo/website/issues/1261)
+
 ## [8.20.1](https://github.com/solid-memo/website/compare/v8.20.0...v8.20.1) (2026-12-28)
 
 ### Fixes
