@@ -25,7 +25,9 @@ const ACCESS_CONTROL_RESOURCE = `${ACP}AccessControlResource`;
  * control is the one its server names (`rel="acl"`). That is an Access
  * Control Resource when its own answer says so (`rel="type"`), a 404
  * too, as the Community Solid Server answers one not written yet, or
- * when it speaks ACP; it is a Web Access Control ACL otherwise. An ACR
+ * when it speaks ACP; it is a Web Access Control ACL otherwise. Only a
+ * 404 or a 410 says one is not written; any other failed read of one
+ * ends the grant. An ACR
  * also comes to say it governs the document (`acp:resource`): the
  * Community Solid Server applies none that doesn't. Either
  * way read for everyone is added to it, for the document alone, in one
@@ -82,7 +84,8 @@ async function readControl(
 ): Promise<AccessControl | undefined> {
   const response = await fetch(url, { headers: { Accept: "text/turtle" } });
   const typed = linkTargets(response, "type", url).includes(ACCESS_CONTROL_RESOURCE);
-  if (response.status === 404) return { acp: typed, exists: false, quads: [] };
+  if (response.status === 404 || response.status === 410)
+    return { acp: typed, exists: false, quads: [] };
   if (!response.ok) return undefined;
   const quads = await parseQuads(await response.text(), "turtle", base(response, url));
   const speaksAcp = quads.some((one) =>

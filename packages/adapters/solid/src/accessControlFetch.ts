@@ -3,8 +3,12 @@
 // SPDX-License-Identifier: MIT
 
 import type { ReadLimits } from "@solid-memo/solid-client/interface";
+import { linkTargets } from "@solid-memo/solid-client/linkHeader";
 import { ACCESS_CONTROL_LIMITS, limitedFetch } from "@solid-memo/solid-client/readLimits";
 import { parseDeckFile } from "./solidDeckArchive";
+
+/** The statuses that say there is no access control at an address yet. */
+const NOT_WRITTEN = new Set([404, 410]);
 
 /**
  * The fetch that makes the document at `target` public (a release, or a
@@ -29,12 +33,21 @@ import { parseDeckFile } from "./solidDeckArchive";
  * (RELEASE_LIMITS for a release, as any release is); every other read,
  * of an access control, to ACCESS_CONTROL_LIMITS, far smaller, and to
  * MAX_ACCESS_CONTROL_SUBJECTS subjects, as the library's work on it
- * grows with the square of their number. The library takes a failed
- * read of the document's access control for one not written yet, and
- * writes another from its folder's, so once a request throws (refused
- * here, past a limit, or not answered), every one after is refused, and
- * the grant fails. An answer that is not ok, such as a 404, is handed
- * on, and locks nothing.
+ * grows with the square of their number.
+ *
+ * The library takes any access control it cannot read, the document's or
+ * a folder's above it, for one not written yet, and copies the rules of
+ * a folder farther up into the document's own. So only a 404 or a 410
+ * says one is not written: a GET of an access control answered with any
+ * other status that is not ok, or with what is not Turtle, throws. One
+ * that succeeds is handed on with the only two headers the library reads
+ * of it, written as it can read them (accessControlHeaders). Once a
+ * request throws (refused here, past a limit, unreadable or not
+ * answered), every one after is refused, nothing more is written, and
+ * the grant fails. A HEAD of an access control only says which kind it
+ * is, and a GET of it comes before any write, so its answer is handed on
+ * as it is. So is a failed read of the document or of a folder above it,
+ * which ends the grant: the library goes on to no folder farther up.
  */
 export function accessControlFetch(
   fetch: typeof globalThis.fetch,
@@ -64,13 +77,18 @@ export function accessControlFetch(
       const response = await limited(input, read ? init : { ...init, redirect: "error" });
       if (response.url !== "" && new URL(response.url).origin !== origin)
         throw new TypeError(`Answered from another origin: ${response.url}`);
-      if (method !== "GET" || !response.ok) return response;
+      if (method !== "GET") return response;
+      if (!response.ok) {
+        if (ofDocument || NOT_WRITTEN.has(response.status)) return response;
+        throw new TypeError(`Access control not read: ${response.status} ${url.href}`);
+      }
+      const headers = ofDocument ? response.headers : accessControlHeaders(response, url.href);
       const text = await response.text();
       await parseDeckFile(text, "turtle", response.url || url.href, limits);
       const checked = new Response(text, {
         status: response.status,
         statusText: response.statusText,
-        headers: response.headers,
+        headers,
       });
       Object.defineProperty(checked, "url", { value: response.url });
       return checked;
@@ -79,4 +97,22 @@ export function accessControlFetch(
       throw error;
     }
   };
+}
+
+/**
+ * The headers of an access control read from `url` that the grant's
+ * library reads: its media type, which it knows only as `text/turtle`,
+ * in lower case with nothing before a ";", and what kind it is
+ * (`rel="type"`). Any other header is left out, as is any other link: a
+ * `Link` header it cannot parse would have it take the access control
+ * for one not written. Throws when the answer is not Turtle.
+ */
+function accessControlHeaders(response: Response, url: string): Headers {
+  const type = response.headers.get("Content-Type") ?? "";
+  if (type.split(";")[0]!.trim().toLowerCase() !== "text/turtle")
+    throw new TypeError(`Access control not in Turtle: "${type}" ${url}`);
+  const headers = new Headers({ "Content-Type": "text/turtle" });
+  for (const target of linkTargets(response, "type", url))
+    headers.append("Link", `<${target}>; rel="type"`);
+  return headers;
 }
