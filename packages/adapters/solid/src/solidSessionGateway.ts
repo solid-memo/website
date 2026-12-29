@@ -51,10 +51,7 @@ const TRIAL_POD_ORIGIN = new URL(TRIAL_ORIGIN).origin;
  * (solidStorageGateway.ts): it is read at every login and sign-in, and
  * as every session is checked.
  */
-function readWebIdProfile(
-  webId: string,
-  fetch: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init),
-): Promise<FetchedDataset> {
+function readWebIdProfile(webId: string, fetch: typeof globalThis.fetch): Promise<FetchedDataset> {
   return getSolidDataset(webId, { fetch: limitedFetch(fetch, PROFILE_LIMITS) });
 }
 
@@ -86,12 +83,15 @@ function issuerOfProfile(dataset: FetchedDataset, webId: string): string {
  * reason. It is asked of the pod, not taken from the browser's cache,
  * which could hold a profile from before the user added a provider.
  */
-async function readProfileToCheck(webId: string): Promise<FetchedDataset | null> {
+async function readProfileToCheck(
+  webId: string,
+  fetch: typeof globalThis.fetch,
+): Promise<FetchedDataset | null> {
   const deadline = new AbortController();
   const timer = setTimeout(() => deadline.abort(), ISSUER_CHECK_DEADLINE_MS);
   try {
     return await readWebIdProfile(webId, (input, init) =>
-      globalThis.fetch(input, { ...init, cache: "no-cache", signal: deadline.signal }),
+      fetch(input, { ...init, cache: "no-cache", signal: deadline.signal }),
     );
   } catch {
     return null;
@@ -324,7 +324,12 @@ export function createSolidSessionGateway({
   site,
   clientId,
   client,
-}: SessionGatewayOptions & { client: SessionClient }): SessionGateway {
+  fetch = (input, init) => globalThis.fetch(input, init),
+}: SessionGatewayOptions & {
+  client: SessionClient;
+  /** Reads a WebID's profile, as no one. */
+  fetch?: typeof globalThis.fetch;
+}): SessionGateway {
   const ownClientId = clientId != null && new URL(".", clientId).href === site;
   /** The profile a login's check read, for the account's lookup that follows it: one read for both. */
   let checkedAtLogin: { webId: string; dataset: FetchedDataset } | null = null;
@@ -332,7 +337,8 @@ export function createSolidSessionGateway({
   async function discoverOidcIssuer(webId: string): Promise<string> {
     const checked = checkedAtLogin;
     checkedAtLogin = null;
-    const dataset = checked?.webId === webId ? checked.dataset : await readWebIdProfile(webId);
+    const dataset =
+      checked?.webId === webId ? checked.dataset : await readWebIdProfile(webId, fetch);
     return issuerOfProfile(dataset, webId);
   }
 
@@ -346,7 +352,7 @@ export function createSolidSessionGateway({
   async function refuseUnlistedIssuer(webId: string, fromLogin: boolean): Promise<void> {
     const issuer = await client.sessionIssuer().catch(() => null);
     if (issuer === null) return;
-    const dataset = await readProfileToCheck(webId);
+    const dataset = await readProfileToCheck(webId, fetch);
     if (dataset === null) return;
     if (!profileNamesIssuer(dataset, webId, issuer)) {
       // Refused either way: a logout that fails is tried again by the next load's check.

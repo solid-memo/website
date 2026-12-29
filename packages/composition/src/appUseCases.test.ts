@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { IDBFactory } from "fake-indexeddb";
 import { SITE } from "@solid-memo/vocab/tooling/sources";
 import { shapesFetch } from "@solid-memo/vocab/tooling/testing/shapeSources";
+import { DECK_FILE_BASE } from "@solid-memo/domain/deckFile";
 import { GUEST_ORIGIN, GUEST_SESSION } from "@solid-memo/domain/guest";
+import { TRIAL_ORIGIN } from "@solid-memo/domain/release/trial";
 import type { DeckRepository } from "@solid-memo/application/ports/pod";
 import type { Deck } from "@solid-memo/domain/deck";
 import { createLocalStorageUpdateJournal } from "@solid-memo/browser/localStorageUpdateJournal";
@@ -371,6 +373,30 @@ describe("createAppUseCases", () => {
     spawnWorker: () => inProcessWorker(jobs),
   };
 
+  it("sends no request to an address the app made up, as the user, as no one, to log in or for a release", async () => {
+    login.webId = "https://alice.example/profile/card#me";
+    const sent = podsNetwork({});
+    const useCases = createAppUseCases({
+      ...options,
+      indexedDB: undefined,
+      localOrigins: ["https://local.example/storage/"],
+    });
+    const { fetch, publicFetch } = given.get("createSolidInstanceRepository")!;
+    // Where the guest's pod is asked as the user, the browser's own answers: it has no such document.
+    expect((await fetch!(`${GUEST_ORIGIN}a.ttl`)).status).toBe(404);
+    for (const origin of [GUEST_ORIGIN, TRIAL_ORIGIN, DECK_FILE_BASE, "https://local.example/"]) {
+      const url = `${origin}a.ttl`;
+      if (origin !== GUEST_ORIGIN) expect((await fetch!(url)).status, url).toBe(403);
+      expect((await publicFetch!(url, { method: "HEAD" })).status, url).toBe(403);
+      await expect(useCases.loginWithWebId(`${origin}profile/card#me`), url).rejects.toThrow();
+      await expect(useCases.readReleaseFromLink(url), url).rejects.toThrow();
+    }
+    expect(sent).toEqual([]);
+    expect(
+      requests.filter(({ url }) => !/^https?:\/\/(localhost|alice\.example)/.test(url)),
+    ).toEqual([]);
+  });
+
   it("keeps the screens' values on the device in localStorage, and the tab's in sessionStorage", () => {
     const useCases = createAppUseCases({ ...options, indexedDB: undefined });
     const kind = { decode: (stored: unknown) => String(stored), fallback: "", text: true };
@@ -639,16 +665,13 @@ describe("createAppUseCases", () => {
       expect.anything(),
     );
 
-    // And whatever reached them, the reads as no one have no way to the guest's pod.
+    // And whatever reached them, the reads as no one have no way to the guest's pod, nor are they sent.
     for (const [name, url] of [
       ["createSolidDeckRepository", made.cardsDocumentUrl],
       ["createSolidReviewStateRepository", made.reviewsDocumentUrl],
     ] as const) {
-      await given.get(name)!.publicFetch!(url);
-      expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith(
-        url,
-        expect.objectContaining({ credentials: "omit" }),
-      );
+      expect((await given.get(name)!.publicFetch!(url)).status).toBe(403);
+      expect(vi.mocked(globalThis.fetch)).not.toHaveBeenCalledWith(url, expect.anything());
     }
   });
 

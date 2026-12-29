@@ -5,6 +5,7 @@
 import type { SessionGateway } from "@solid-memo/application/ports/session";
 import { createAuthFetch } from "./authFetch";
 import type { SessionClient } from "@solid-memo/solid-client/session";
+import { withoutLocalOrigins } from "./localOrigins";
 import { createSolidSessionGateway, type SessionGatewayOptions } from "./solidSessionGateway";
 
 /** The user's session: the gateway the app logs in by, and the fetch it reads and writes pods with. */
@@ -21,17 +22,27 @@ export interface SolidSession {
  * composition root chooses (client/session.ts is the only one so far).
  * `ownStorages` names the user's own storages, where a token refused as
  * invalid means the session expired (authFetch.ts); a logout is not one.
+ * Neither half sends a request to `localOrigins` (localOrigins.ts).
  */
 export function createSolidSession(
   client: SessionClient,
   {
     ownStorages,
+    localOrigins = [],
     ...options
   }: SessionGatewayOptions & {
     ownStorages?: (webId: string) => Promise<readonly string[]>;
+    /** The origins of documents this browser alone holds. */
+    localOrigins?: readonly string[];
   },
 ): SolidSession {
-  const auth = createAuthFetch(client, { ownStorages });
+  const auth = createAuthFetch(
+    {
+      ...client,
+      fetch: withoutLocalOrigins((input, init) => client.fetch(input, init), localOrigins),
+    },
+    { ownStorages },
+  );
   const loggingOut: SessionClient = {
     ...client,
     async logout() {
@@ -42,7 +53,11 @@ export function createSolidSession(
     },
   };
   return {
-    sessionGateway: createSolidSessionGateway({ ...options, client: loggingOut }),
+    sessionGateway: createSolidSessionGateway({
+      ...options,
+      client: loggingOut,
+      fetch: withoutLocalOrigins((input, init) => globalThis.fetch(input, init), localOrigins),
+    }),
     fetch: auth.fetch,
     webId: () => client.webId(),
   };
