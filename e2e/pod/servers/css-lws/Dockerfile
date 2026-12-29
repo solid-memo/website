@@ -11,7 +11,7 @@
 FROM node:22.24.0-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS build
 # Renovate proposes newer commits of the branch for a person to approve (renovate.json5).
 # renovate: datasource=git-refs depName=https://github.com/jeswr/CommunitySolidServer branch=feat/lws-next-major
-ARG CSS_LWS_SHA=ed404e97f5177d94f683f76b658b6e9492737f97
+ARG CSS_LWS_SHA=a85f63ceb775054338b1fa92f3cb8438bf806feb
 ARG CSS_LWS_VERSION=8.0.0-alpha.3
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
 WORKDIR /community-server
