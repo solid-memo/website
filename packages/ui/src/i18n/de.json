@@ -873,6 +873,7 @@
     "namePlaceholder": "Meine Instanz",
     "location": "Speicherort",
     "locationHint": "Der Ordner in deinem Pod, in dem diese Instanz ihre Stapel und deinen Lernstand speichert.",
+    "readingOptions": "Deine Typindexe werden gelesen…",
     "create": "Instanz erstellen",
     "back": "Zurück"
   },

@@ -873,6 +873,7 @@
     "namePlaceholder": "Min instans",
     "location": "Plats",
     "locationHint": "Mappen i din Pod där den här instansen sparar sina kortlekar och studier.",
+    "readingOptions": "Läser dina typindex…",
     "create": "Skapa instans",
     "back": "Tillbaka"
   },

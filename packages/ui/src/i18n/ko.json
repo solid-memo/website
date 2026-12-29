@@ -826,6 +826,7 @@
     "namePlaceholder": "내 인스턴스",
     "location": "위치",
     "locationHint": "이 인스턴스가 덱과 학습 기록을 보관하는 Pod 안의 폴더예요.",
+    "readingOptions": "타입 인덱스를 읽는 중…",
     "create": "인스턴스 만들기",
     "back": "뒤로"
   },

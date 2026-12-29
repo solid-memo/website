@@ -7,18 +7,27 @@ import type { RegistrationOptions, RegistrationTarget } from "@solid-memo/domain
 import type { Storage } from "@solid-memo/domain/storage";
 import { ErrorMessage } from "./ErrorMessage";
 import { useI18n, type ErrorText } from "./i18n";
+import { Loading } from "./Loading";
 import { RegistrationTargetChooser } from "./RegistrationTargetChooser";
 
 export function InstanceCreator({
   storage,
   options,
+  readingOptions = false,
   busy,
   error,
   onCreate,
   backHref,
 }: {
   storage: Storage;
+  /** null while the registration options are being read, or could not be. */
   options: RegistrationOptions | null;
+  /**
+   * They are being read: Create waits for them. They come in above it, with
+   * what there is to choose from and to warn of, so it moves as they do, and
+   * a click made just then would miss it.
+   */
+  readingOptions?: boolean;
   busy: boolean;
   error: ErrorText | null;
   onCreate: (args: {
@@ -36,6 +45,7 @@ export function InstanceCreator({
 
   function handleSubmit(event: Event) {
     event.preventDefault();
+    if (readingOptions) return;
     onCreate({
       containerUrl: containerUrl.trim(),
       name: name.trim(),
@@ -74,7 +84,8 @@ export function InstanceCreator({
           {t("instanceCreator.locationHint")}
         </span>
         <RegistrationTargetChooser options={options} value={target} onChange={setTarget} />
-        <button type="submit" disabled={busy}>
+        {readingOptions && <Loading label={t("instanceCreator.readingOptions")} />}
+        <button type="submit" disabled={busy} aria-disabled={readingOptions}>
           {t("instanceCreator.create")}
         </button>
         <a class="button" href={backHref}>

@@ -920,6 +920,7 @@
     "namePlaceholder": "Mon instance",
     "location": "Emplacement",
     "locationHint": "Le dossier de votre Pod où cette instance conserve ses paquets et votre progression.",
+    "readingOptions": "Lecture de vos index de types…",
     "create": "Créer l’instance",
     "back": "Retour"
   },

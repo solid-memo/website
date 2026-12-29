@@ -352,6 +352,12 @@ enter any other type index of theirs by its address
 `"public"`) registers in the best index of that kind, or creates one
 (`ensureTypeIndex`).
 
+On the new instance's screen, Create instance waits until the indexes
+are read. Their choices come in above the button, so a click made as it
+moves would miss it. One made before would skip the warning that there
+is no private index. When a read fails, or offline, the button doesn't
+wait, and the two kinds alone are offered.
+
 Each index is also read as no one (`HEAD`, `readableByAnyone`), and the
 chooser says what may make it the wrong one:
 
