@@ -30,6 +30,8 @@ import { createLogoutChannel } from "@solid-memo/browser/logoutChannel";
 import { createIndexedDbResourceStore } from "@solid-memo/browser/indexedDbResourceStore";
 import { GUEST_ORIGIN } from "@solid-memo/domain/guest";
 import { TRIAL_ORIGIN } from "@solid-memo/domain/release/trial";
+import { DECK_FILE_BASE } from "@solid-memo/domain/deckFile";
+import { withoutLocalOrigins } from "@solid-memo/solid/localOrigins";
 import { isInFolder } from "@solid-memo/domain/instanceLayout";
 import { createLocalGuestPod } from "@solid-memo/solid/localGuestPod";
 import { createLocalPod } from "@solid-memo/solid/localPod";
@@ -63,6 +65,14 @@ import {
 import { createTrialUseCases } from "./trialUseCases";
 import { spawnOffPageWorker } from "./offPageWorker";
 
+/**
+ * Where the documents are that the app gives an address of their own,
+ * which no server has: the guest's pod, a Studio trial's, and a deck
+ * file as it is read. No request is sent there
+ * (docs/boundaries.md#addresses-the-app-made-up).
+ */
+const LOCAL_ORIGINS: readonly string[] = [GUEST_ORIGIN, TRIAL_ORIGIN, DECK_FILE_BASE];
+
 /** What an app built on the use cases says of itself and of the page it runs in. */
 export interface AppOptions {
   /** The name the app gives itself when the user logs in (docs/authentication.md). */
@@ -87,6 +97,12 @@ export interface AppOptions {
    * unless given.
    */
   spawnWorker?: () => WorkerLike;
+  /**
+   * The origins of other documents this browser alone holds, at an
+   * address the app made up, such as a storage of its own that it
+   * serves here: no request is sent there, as none is to LOCAL_ORIGINS.
+   */
+  localOrigins?: readonly string[];
 }
 
 /**
@@ -103,13 +119,16 @@ export function createAppUseCases({
   ruleset,
   indexedDB,
   spawnWorker = spawnOffPageWorker,
+  localOrigins: ownLocalOrigins = [],
 }: AppOptions): UseCases {
+  const localOrigins = [...LOCAL_ORIGINS, ...ownLocalOrigins];
   /** The logged-in user's session on the sign-in client chosen here, and the fetch that acts as them (docs/authentication.md). */
   const session = createSolidSession(createSessionClient(), {
     clientName,
     site: servedSite,
     clientId,
     ownStorages,
+    localOrigins,
   });
   /** A guest's pod, kept in this browser (docs/guest-mode.md). */
   const guestStore =
@@ -172,7 +191,11 @@ export function createAppUseCases({
    * against while a request as the user is under way (ownStorages), are
    * read with it unpaced, so that request never waits on its own server.
    */
-  const noOneUnpaced = withReadDeadline(anonymousFetch, READ_DEADLINE_MS, WHOLE_READ_MS);
+  const noOneUnpaced = withReadDeadline(
+    withoutLocalOrigins(anonymousFetch, localOrigins),
+    READ_DEADLINE_MS,
+    WHOLE_READ_MS,
+  );
   const noOneFetch = rateLimits.pace(noOneUnpaced);
   /**
    * What is read outside the user's storages as no one, each document
@@ -250,7 +273,7 @@ export function createAppUseCases({
   const dataFetch = createPodFence(
     routedFetch({ origin: GUEST_ORIGIN, local: writeFence.fetch, remote: gate }),
   );
-  const siteFetch = createSiteFetch(servedSite);
+  const siteFetch = createSiteFetch(servedSite, localOrigins);
   const shapes = {
     shapesBaseUrl: SHAPES_BASE,
     vocabBaseUrl: VOCAB_BASE,
@@ -592,11 +615,15 @@ export function createAppUseCases({
  * otherwise. Its IRIs stay the published ones, which each document
  * states as its @base; any other request, a release's from a link among
  * them, is passed on as it is, its reads with the deadlines a read as
- * no one has (readDeadline.ts).
+ * no one has (readDeadline.ts), but for one to `localOrigins`, which is
+ * never sent (localOrigins.ts).
  */
-export function createSiteFetch(servedSite: string): typeof globalThis.fetch {
+export function createSiteFetch(
+  servedSite: string,
+  localOrigins: readonly string[] = [],
+): typeof globalThis.fetch {
   const elsewhere = withReadDeadline(
-    (input, init) => globalThis.fetch(input, init),
+    withoutLocalOrigins((input, init) => globalThis.fetch(input, init), localOrigins),
     READ_DEADLINE_MS,
     WHOLE_READ_MS,
   );

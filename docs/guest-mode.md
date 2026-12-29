@@ -28,9 +28,10 @@ graph LR
 ```
 
 - **Origin:** `https://guest.solid-memo.invalid/` (`GUEST_ORIGIN` in
-  [domain/guest.ts](../packages/core/domain/src/guest.ts)). The reserved
-  `.invalid` domain never resolves: a guest URL slipping past the
-  router fails instead of reaching anyone.
+  [domain/guest.ts](../packages/core/domain/src/guest.ts)). A request to a
+  guest URL that slips past the router is never sent
+  ([boundaries.md](boundaries.md#addresses-the-app-made-up)), and the
+  reserved `.invalid` domain never resolves.
 - **WebID:** `…/profile/card#me`, written when the guest starts
   (`GuestPod.start`). Its profile names the pod's root as its
   `pim:storage`. `createInstance` creates the instance and its private

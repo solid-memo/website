@@ -367,6 +367,29 @@ folder's. It's used only inside the publisher's check, which allows the
 release's two ([Access control](#access-control)). A Studio trial's
 fetch allows only GET and HEAD ([studio.md](studio.md#the-trial)).
 
+## Addresses the app made up
+
+Some documents are in this browser alone, at an address the app made up
+and no server has. No request is sent to one. `LOCAL_ORIGINS` in
+[appUseCases.ts](../packages/composition/src/appUseCases.ts) lists them:
+
+- the guest's pod (`GUEST_ORIGIN`);
+- a Studio trial's pod (`TRIAL_ORIGIN`);
+- a deck file as it's read (`DECK_FILE_BASE`).
+
+`withoutLocalOrigins`
+([localOrigins.ts](../packages/adapters/solid/src/localOrigins.ts)) keeps
+them from the network, whichever way the address spells its host. It's
+the last step of each fetch that leaves the app: as the user, as no one,
+for a release from a link, and for the profile a login reads. It answers
+403 at once. So a check of who can read the document finds no one, and
+nothing waits or tries again, as after a failed request.
+
+What this browser serves is routed before that step (`routedFetch`), so
+the guest's pod and a trial work as any pod. An app built on
+`createAppUseCases` that keeps documents of its own this way names their
+origins in the option `localOrigins`.
+
 ## The credential gate
 
 The login's fetch sends the user's access token to any address it's

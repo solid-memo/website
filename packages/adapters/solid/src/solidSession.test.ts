@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { createSolidSession } from "./solidSession";
 import { fakeSessionClient } from "./testing/fakeSessionClient";
 
@@ -36,6 +36,34 @@ it("logs in and fetches through one sign-in client", async () => {
   expect(ownStorages).toHaveBeenCalledWith(ALICE);
   expect(expired).toHaveBeenCalledOnce();
   expect(webId()).toBe(ALICE);
+});
+
+it("sends no request to an address this browser alone holds, as the user or to read a profile", async () => {
+  const client = fakeSessionClient();
+  const network = vi.fn(async () => new Response(null, { status: 404 }));
+  vi.stubGlobal("fetch", network);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const { sessionGateway, fetch } = createSolidSession(client, {
+    clientName: "Test App",
+    site: "https://memo.example/",
+    localOrigins: ["https://local.example/"],
+  });
+
+  expect((await fetch("https://local.example/a.ttl", { method: "DELETE" })).status).toBe(403);
+  await expect(
+    sessionGateway.discoverOidcIssuer("https://local.example/profile/card#me"),
+  ).rejects.toThrow();
+
+  expect(client.fetch).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
+
+  // Any other profile is read from its server.
+  await expect(
+    sessionGateway.discoverOidcIssuer("https://pod.example/profile/card#me"),
+  ).rejects.toThrow();
+  expect(network).toHaveBeenCalledOnce();
 });
 
 it("says nothing of an expired session after the user logged out", async () => {
