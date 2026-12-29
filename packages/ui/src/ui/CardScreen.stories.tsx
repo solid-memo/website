@@ -4,7 +4,9 @@
 
 import type { Meta, StoryObj } from "@storybook/preact-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { AppError } from "@solid-memo/domain/appError";
 import { deckLanguages } from "@solid-memo/domain/deckLanguages";
+import { draftOf } from "./CardContentFields";
 import { CardScreen } from "./CardScreen";
 import { arabicDeck, kanjiCards, kanjiDeck } from "../test/storyData";
 import {
@@ -84,6 +86,23 @@ export const InStudio: Story = { args: { heading: false, withDistractors: false 
 
 /** Saved: a status line says so. */
 export const Saved: Story = { args: { saved: true } };
+
+/** An edit refused, as another device changed the card meanwhile: the card as it is now, above the edit. */
+export const ChangedElsewhere: Story = {
+  args: {
+    card: { ...waterCard, back: { en: "water (H₂O)" } },
+    changedElsewhere: true,
+    error: new AppError("cardChangedElsewhere").message,
+    keep: {
+      current: {
+        opened: waterCard,
+        draft: draftOf({ ...waterCard, back: { en: "water, river" } }, ["en"]),
+        pristine: draftOf(waterCard, ["en"]),
+        changed: null,
+      },
+    },
+  },
+};
 
 /** While the card saves: its buttons wait. */
 export const Busy: Story = { args: { busy: true } };

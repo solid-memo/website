@@ -2621,6 +2621,17 @@ by one.
   read its save is `If-Match` on, so a change made elsewhere between
   them is never written over.
 
+  An edit of one card (`updateCard`) states its text whole, as the
+  editor holds it, so `If-Match` isn't enough: a change another device
+  made while the editor was open is in that read already. The adapter
+  compares the card as the editor opened it with the card in the read,
+  in all the edit states. If they differ, it writes nothing and
+  refuses the edit (`cardChangedElsewhere`), unless the other change was
+  the same. What the edit doesn't state (wrong options left alone, the
+  text format) is kept as the card has it. A change of another card
+  refuses nothing. The editor then shows the card as it is now beside
+  the user's text, which replaces it when saved again.
+
   A grade's edit of the reviews document is made from the document as
   last read or written, at the version that left
   ([srs.md](srs.md#what-a-grade-costs)); on a 412 it's read and graded

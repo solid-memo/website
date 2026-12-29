@@ -14,6 +14,7 @@ import { useCardText } from "./cardLanguage";
 import { cardName } from "./DataText";
 import type { DeckLanguages } from "@solid-memo/domain/deckLanguages";
 import type { LangText } from "@solid-memo/domain/langText";
+import { sameContent } from "@solid-memo/domain/libraryUpgrade";
 import {
   cardLanguageHints,
   CardContentFields,
@@ -40,8 +41,9 @@ const NO_TITLE: LangText = {};
 const NONE_PUBLISHED: ReadonlySet<string> = new Set();
 const NO_DISTRACTORS: readonly Distractor[] = [];
 
-/** What a card's editor holds: its fields as edited and as they were last saved, and its wrong options as changed (null while they are not). */
+/** What a card's editor holds: the card its edits are made from, its fields as edited and as they were last saved, and its wrong options as changed (null while they are not). */
 export interface CardEdits {
+  opened: Card;
   draft: CardDraft;
   pristine: CardDraft;
   changed: Distractor[] | null;
@@ -74,6 +76,14 @@ export interface CardEdits {
  * editor keeps what it holds there as it changes, and starts from what
  * is there: a page that shows it elsewhere as the window changes (the
  * Studio's card beside its deck's cards, or alone) loses none of it.
+ *
+ * Each save names the card its edits were made from (`opened`): as the
+ * editor started, or as last saved, not as the page has read it since.
+ * A card changed elsewhere meanwhile is so never written over unseen:
+ * the save is refused (`changedElsewhere`), and the page, which by then
+ * shows the card as it is now, offers to drop the edits for it; saved
+ * again, they replace the card as it is shown. An editor that holds
+ * nothing unsaved starts again from a card that changed.
  */
 export function CardScreen({
   card,
@@ -86,6 +96,8 @@ export function CardScreen({
   busy,
   saved,
   error,
+  changedElsewhere = false,
+  onDiscard,
   onSave,
   onRemove,
   onUnsaved,
@@ -108,8 +120,12 @@ export function CardScreen({
   /** The last save succeeded (and nothing was edited since). */
   saved: boolean;
   error: ErrorText | null;
-  /** Save the card; it may resolve to whether it was saved. */
-  onSave: (content: CardContent) => void | Promise<boolean>;
+  /** The last save was refused, as the card was no longer as `opened` (`error` says so). */
+  changedElsewhere?: boolean;
+  /** The edits a save was refused for are dropped. */
+  onDiscard?: () => void;
+  /** Save the card, edited from `opened`; it may resolve to the card as saved, null when it was not. */
+  onSave: (content: CardContent, opened: Card) => void | Promise<Card | null>;
   onRemove: () => void;
   onUnsaved?: (save: (() => Promise<boolean>) | null) => void;
   /** Where the editor's edits are kept, by its owner, for the editor shown next of the same card. */
@@ -128,12 +144,22 @@ export function CardScreen({
   const [draft, setDraft] = useState(() => keep?.current?.draft ?? startDraft());
   /** The draft as it started, or as last saved: what is not saved differs from it. */
   const [pristine, setPristine] = useState(keep?.current?.pristine ?? draft);
+  /** The card the edits are made from: as the editor started, or as last saved. */
+  const [opened, setOpened] = useState(keep?.current?.opened ?? card);
   const [invalid, setInvalid] = useState<CardFieldsError | null>(null);
   /** The wrong options as changed here, until saved; null while left as the card has them. */
   const [changed, setChanged] = useState<Distractor[] | null>(keep?.current?.changed ?? null);
   // As it is rendered, so an editor gone the next moment has kept its last edit.
-  if (keep !== undefined) keep.current = { draft, pristine, changed };
+  if (keep !== undefined) keep.current = { opened, draft, pristine, changed };
   const distractors = changed ?? card.distractors ?? NO_DISTRACTORS;
+
+  /** Starts the editor again, from the card as it is now. */
+  function startAgain() {
+    const fresh = startDraft();
+    setDraft(fresh);
+    setPristine(fresh);
+    setOpened(card);
+  }
 
   // What is known of the deck (its cards' languages) may come
   // after the page opens: an editor not yet touched — no text, no
@@ -145,11 +171,7 @@ export function CardScreen({
       draft.frontImageUrl === (card.frontImageUrl ?? "") &&
       draft.backImageUrl === (card.backImageUrl ?? "") &&
       draft.markdown === isMarkdown(card.textFormat);
-    if (started.current && untouched) {
-      const fresh = startDraft();
-      setDraft(fresh);
-      setPristine(fresh);
-    }
+    if (started.current && untouched) startAgain();
     started.current = true;
   }, [hints]);
 
@@ -174,10 +196,16 @@ export function CardScreen({
       return Promise.resolve(false);
     }
     setInvalid(null);
+    // Saved again after the user was shown what the card became, the edits replace that.
+    const from = refused ? card : opened;
+    setOpened(from);
     // Wrong options left as they were are not stated: the card keeps its own.
     const content = changed === null ? check.content : { ...check.content, distractors: changed };
     submitted.current = { content, draft };
-    return Promise.resolve(onSave(content)).then((done) => done !== false);
+    return Promise.resolve(onSave(content, from)).then((done) => {
+      if (done) setOpened(done);
+      return done !== null;
+    });
   }
 
   function handleSubmit(event: Event) {
@@ -189,6 +217,24 @@ export function CardScreen({
   const saveRef = useRef(save);
   saveRef.current = save;
   const unsaved = changed !== null || draftChanged(draft, pristine);
+  /** A save was refused for what the card is now, which the page shows (once it is read). */
+  const refused = changedElsewhere && !sameContent(card, opened);
+
+  // Read afresh, the card may be another device's: an editor with nothing unsaved goes on from it.
+  useLayoutEffect(() => {
+    if (!unsaved && !busy && !sameContent(card, opened)) startAgain();
+  }, [card]);
+
+  const saveButton = useRef<HTMLButtonElement>(null);
+  function discard() {
+    startAgain();
+    setChanged(null);
+    setInvalid(null);
+    onDiscard?.();
+    // The button pressed goes with the edits.
+    saveButton.current!.focus();
+  }
+
   useEffect(() => {
     if (!unsaved || onUnsaved === undefined) return;
     onUnsaved(() => saveRef.current());
@@ -264,7 +310,7 @@ export function CardScreen({
         )}
         <CardFieldsErrorMessage invalid={invalid} />
         <div class="edit-actions">
-          <button type="submit" aria-disabled={busy}>
+          <button ref={saveButton} type="submit" aria-disabled={busy}>
             {t("card.saveButton")}
           </button>
           <button
@@ -285,6 +331,14 @@ export function CardScreen({
         {saved ? t("card.saved") : ""}
       </p>
       <ErrorMessage error={error} />
+      {refused && (
+        <>
+          <p class="hint">{t("card.changedHint")}</p>
+          <button type="button" onClick={discard}>
+            {t("card.discardMine")}
+          </button>
+        </>
+      )}
     </section>
   );
 }

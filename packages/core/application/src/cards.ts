@@ -89,7 +89,12 @@ export interface CardUseCases {
    * (validateCardContent).
    */
   addCard(deck: Deck, content: CardContent): Promise<Card>;
-  /** Same validation as addCard; a side's untagged text may stay as `card` has it, untouched. */
+  /**
+   * Same validation as addCard; a side's untagged text may stay as `card`
+   * has it, untouched. `card` is the card as the edit was made from it:
+   * one changed elsewhere since is refused (cardChangedElsewhere), with
+   * nothing written.
+   */
   updateCard(deck: Deck, card: Card, content: CardContent): Promise<Card>;
   removeCard(deck: Deck, card: Card): Promise<void>;
   /**

@@ -314,7 +314,9 @@ export interface DeckRepository {
    * state is untouched. What `content` does not state (its wrong options,
    * text format and what the card is about), when the card was made and
    * whether it is retired are kept as the card says now, not as `card`,
-   * the card as the editor read it, says.
+   * the card as the editor read it, says. Refused (cardChangedElsewhere),
+   * with nothing written, when what it does state is no longer as `card`
+   * has it: another device or tab changed it since, unless to the same.
    */
   updateCard(deck: Deck, card: Card, content: CardContent): Promise<Card>;
   /** Removes the card and its review state. */

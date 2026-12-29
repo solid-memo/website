@@ -115,6 +115,7 @@ import {
   withoutForeignShapedClasses,
 } from "./records";
 import { mapSince, readSince } from "./readSince";
+import { sameContent } from "@solid-memo/domain/libraryUpgrade";
 import { AppError } from "@solid-memo/domain/appError";
 import { linksGuestPod } from "@solid-memo/domain/guest";
 import { isHttpUrl } from "@solid-memo/domain/webId";
@@ -524,6 +525,16 @@ export function createSolidDeckRepository({
         formatVersion: CARD_FORMAT_VERSION,
         ...(stored.retired === true ? { retired: true } : {}),
       };
+      // What the edit does state replaces the card's, so it has to be as the editor read it: the save
+      // is If-Match on this read, which has a change made while the editor was open in it already.
+      const opened: CardContent = {
+        ...card,
+        ...(content.distractors === undefined ? { distractors: stored.distractors } : {}),
+        ...(content.textFormat === undefined ? { textFormat: stored.textFormat } : {}),
+      };
+      if (!sameContent(stored, opened) && !sameContent(stored, updated)) {
+        throw new AppError("cardChangedElsewhere", { card: card.url });
+      }
       const written = withCard(dataset, deck, updated, thing);
       await saveCardsDocument(deck, written.dataset, written.subjects);
       return updated;

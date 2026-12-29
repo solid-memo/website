@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render as renderBare, screen } from "@testing-library/preact";
+import { fireEvent, render as renderBare, screen, waitFor } from "@testing-library/preact";
 import { CardScreen, type CardEdits } from "./CardScreen";
 import { CardLanguage } from "./cardLanguage";
 import type { Card } from "@solid-memo/domain/deck";
@@ -96,7 +96,10 @@ describe("CardScreen", () => {
       target: { value: " fire  " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({ front: { ja: "火" }, back: { en: "fire" } });
+    expect(props.onSave).toHaveBeenCalledWith(
+      { front: { ja: "火" }, back: { en: "fire" } },
+      expect.anything(),
+    );
   });
 
   it("edits a side in the language the reader is shown, keeping its other languages", () => {
@@ -104,10 +107,13 @@ describe("CardScreen", () => {
     expect(screen.getByLabelText("Back")).toHaveValue("water");
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "fire" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "fire", ja: "みず" },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "fire", ja: "みず" },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits a side in the deck's card language first, and previews it so, as the card is shown elsewhere", () => {
@@ -142,14 +148,20 @@ describe("CardScreen", () => {
     expect(screen.getByLabelText("Front")).not.toHaveAttribute("lang");
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "fire" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({ front: { "": "水" }, back: { en: "fire" } });
+    expect(props.onSave).toHaveBeenCalledWith(
+      { front: { "": "水" }, back: { en: "fire" } },
+      expect.anything(),
+    );
   });
 
   it("states a side's language without retyping it", () => {
     const { props } = renderScreen({ card: { ...card, front: { "": "水" } } });
     chooseLanguage("card-front", "ja");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({ front: { ja: "水" }, back: { en: "water" } });
+    expect(props.onSave).toHaveBeenCalledWith(
+      { front: { ja: "水" }, back: { en: "water" } },
+      expect.anything(),
+    );
   });
 
   it("asks the language of a side saved with none once it is edited, or given a translation", () => {
@@ -182,10 +194,13 @@ describe("CardScreen", () => {
     expect(picker("card-front")).toHaveFocus();
     chooseLanguage("card-front", "ja");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水", "ja-hira": "みず" },
-      back: { en: "water" },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水", "ja-hira": "みず" },
+        back: { en: "water" },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits each text in the language the reader is shown, marked with it and saying it", () => {
@@ -253,11 +268,14 @@ describe("CardScreen", () => {
     fireEvent.click(picker("card-back-note"));
     fireEvent.click(screen.getByRole("radio", { name: "svenska (sv)" }));
     fireEvent.click(screen.getByRole("button", { name: "Spara" }));
-    expect(onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      backNote: { sv: "Ett element." },
-    });
+    expect(onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        backNote: { sv: "Ett element." },
+      },
+      expect.anything(),
+    );
     // Not until the save succeeds.
     expect(recentLanguages("own", device)).toEqual([]);
     rerender(screenOf(true));
@@ -302,11 +320,14 @@ describe("CardScreen", () => {
         .map((radio) => radio.getAttribute("value")),
     ).toEqual(["sv", "ja"]);
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      backLabel: { sv: "Betydelse" },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        backLabel: { sv: "Betydelse" },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits a note saved the same in English and another language in each language on its own", () => {
@@ -315,11 +336,14 @@ describe("CardScreen", () => {
     expect(screen.getByLabelText("Back note (optional)")).toHaveValue("Ett element.");
     expect(screen.queryByText(/Saved as the same text/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      backNote: { en: "Ett element.", sv: "Ett element." },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        backNote: { en: "Ett element.", sv: "Ett element." },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits a note's English and keeps its other languages; clearing the English clears the note", () => {
@@ -336,11 +360,14 @@ describe("CardScreen", () => {
     });
     fireEvent.input(screen.getByLabelText("Back label (optional)"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      backNote: { en: "One of the five elements.", sv: "Ett element." },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        backNote: { en: "One of the five elements.", sv: "Ett element." },
+      },
+      expect.anything(),
+    );
   });
 
   it("shows each side's note and label, prefills them and saves them", () => {
@@ -372,14 +399,17 @@ describe("CardScreen", () => {
       target: { value: " One of the five elements. " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      frontLabel: { en: "Character" },
-      frontNote: { en: "N5" },
-      backLabel: { en: "Meaning" },
-      back: { en: "water" },
-      backNote: { en: "One of the five elements." },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        frontLabel: { en: "Character" },
+        frontNote: { en: "N5" },
+        backLabel: { en: "Meaning" },
+        back: { en: "water" },
+        backNote: { en: "One of the five elements." },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits a text saved with a line break, in any of its languages, in a textarea that keeps it", () => {
@@ -405,12 +435,15 @@ describe("CardScreen", () => {
     expect(screen.getByLabelText("Back").tagName).toBe("TEXTAREA");
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "water\n\n  H₂O\n" } });
     fireEvent.keyDown(screen.getByLabelText("Back"), { key: "Enter", ctrlKey: true });
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      frontNote: { en: "Kanji" },
-      back: { en: "water\n\n  H₂O" },
-      backNote: { en: "An element.\n\nOne of five.", sv: "Ett av\nde fem elementen." },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        frontNote: { en: "Kanji" },
+        back: { en: "water\n\n  H₂O" },
+        backNote: { en: "An element.\n\nOne of five.", sv: "Ett av\nde fem elementen." },
+      },
+      expect.anything(),
+    );
   });
 
   it("edits any text saved with a break in a textarea, the label and a picture's description too, a carriage return alone a break", () => {
@@ -437,7 +470,10 @@ describe("CardScreen", () => {
     back.focus();
     fireEvent.input(back, { target: { value: "water" } });
     fireEvent.keyDown(back, { key: "Enter", ctrlKey: true });
-    expect(props.onSave).toHaveBeenCalledWith({ front: { ja: "水" }, back: { en: "water" } });
+    expect(props.onSave).toHaveBeenCalledWith(
+      { front: { ja: "水" }, back: { en: "water" } },
+      expect.anything(),
+    );
     rerender(<CardScreen {...props} card={{ ...card, back: { en: "water" } }} saved />);
     expect(screen.getByLabelText("Back")).toBe(back);
     expect(back.tagName).toBe("TEXTAREA");
@@ -496,13 +532,16 @@ describe("CardScreen", () => {
     fireEvent.input(front, { target: { value: " A flag with an emblem " } });
     fireEvent.input(back, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      frontImageUrl: FLAG,
-      frontImageDescription: { en: "A flag with an emblem", sv: "En svart, röd och grön flagga" },
-      backImageUrl: MAP,
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        frontImageUrl: FLAG,
+        frontImageDescription: { en: "A flag with an emblem", sv: "En svart, röd och grön flagga" },
+        backImageUrl: MAP,
+      },
+      expect.anything(),
+    );
   });
 
   it("saves a new picture's description in the language chosen, and none without a picture", () => {
@@ -518,12 +557,15 @@ describe("CardScreen", () => {
       target: { value: "Nothing to describe" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      backImageUrl: MAP,
-      backImageDescription: { en: "A map" },
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        backImageUrl: MAP,
+        backImageDescription: { en: "A map" },
+      },
+      expect.anything(),
+    );
   });
 
   it("saves a picture, dropping an emptied one", () => {
@@ -537,11 +579,14 @@ describe("CardScreen", () => {
       target: { value: "" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      frontImageUrl: FLAG,
-    });
+    expect(props.onSave).toHaveBeenCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        frontImageUrl: FLAG,
+      },
+      expect.anything(),
+    );
   });
 
   it("says while its edits are not saved, with a way to save them, and that there are none once saved or changed back", async () => {
@@ -555,7 +600,10 @@ describe("CardScreen", () => {
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "wet" } });
     // The save asked for has the edits as they are now.
     expect(await (onUnsaved.mock.lastCall![0] as () => Promise<boolean>)()).toBe(true);
-    expect(props.onSave).toHaveBeenLastCalledWith({ front: { ja: "水" }, back: { en: "wet" } });
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      { front: { ja: "水" }, back: { en: "wet" } },
+      expect.anything(),
+    );
     expect(save).not.toBe(onUnsaved.mock.lastCall![0]);
     rerender(<CardScreen {...props} onUnsaved={onUnsaved} saved />);
     expect(onUnsaved).toHaveBeenLastCalledWith(null);
@@ -563,7 +611,7 @@ describe("CardScreen", () => {
 
   it("says a save asked for failed, was refused, or was not made while another was under way", async () => {
     const onUnsaved = vi.fn();
-    const { props, rerender } = renderScreen({ onUnsaved, onSave: vi.fn(async () => false) });
+    const { props, rerender } = renderScreen({ onUnsaved, onSave: vi.fn(async () => null) });
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "fire" } });
     const save = () => (onUnsaved.mock.lastCall![0] as () => Promise<boolean>)();
     expect(await save()).toBe(false);
@@ -600,10 +648,102 @@ describe("CardScreen", () => {
     expect(screen.getByLabelText("Back")).toHaveValue("fire");
     expect(onUnsaved).toHaveBeenLastCalledWith(expect.any(Function));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenLastCalledWith({
-      front: { ja: "水" },
-      back: { en: "fire" },
-      distractors: [{ id: "card-1-d1", text: { en: "earth" } }],
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "fire" },
+        distractors: [{ id: "card-1-d1", text: { en: "earth" } }],
+      },
+      expect.anything(),
+    );
+  });
+
+  describe("a card changed elsewhere while its editor is open", () => {
+    const theirs: Card = { ...card, back: { en: "water (H₂O)" } };
+    const back = () => screen.getByLabelText("Back");
+    const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const discard = () => screen.queryByRole("button", { name: "Discard my changes" });
+
+    /** An editor whose edit was refused for `theirs`, which the page now shows. */
+    function refusedEdit() {
+      const onDiscard = vi.fn();
+      const onUnsaved = vi.fn();
+      const { props, rerender } = renderScreen({ onDiscard, onUnsaved });
+      fireEvent.input(back(), { target: { value: "fire" } });
+      // Read afresh as the user types: the edits stay, made from the card as it was.
+      rerender(<CardScreen {...props} card={theirs} />);
+      expect(back()).toHaveValue("fire");
+      expect(discard()).toBeNull();
+      save();
+      expect(props.onSave).toHaveBeenLastCalledWith(expect.anything(), card);
+      const refused = { ...props, card: theirs, changedElsewhere: true, error: "Changed" };
+      rerender(<CardScreen {...refused} />);
+      return { props: refused, rerender, onDiscard, onUnsaved };
+    }
+
+    it("shows the card as it is now beside the edits, which replace it once saved again", () => {
+      const { props } = refusedEdit();
+      expect(document.querySelector(".practice-card")).toHaveTextContent("water (H₂O)");
+      expect(back()).toHaveValue("fire");
+      expect(discard()).toBeInTheDocument();
+      save();
+      expect(props.onSave).toHaveBeenLastCalledWith(
+        { front: { ja: "水" }, back: { en: "fire" } },
+        theirs,
+      );
+      // What it replaces was seen, until the card changes once more.
+      expect(discard()).toBeNull();
+    });
+
+    it("starts again from the card as it is now when the edits are discarded", () => {
+      const { props, onDiscard, onUnsaved } = refusedEdit();
+      fireEvent.click(discard()!);
+      expect(back()).toHaveValue("water (H₂O)");
+      expect(onDiscard).toHaveBeenCalledOnce();
+      expect(onUnsaved).toHaveBeenLastCalledWith(null);
+      expect(discard()).toBeNull();
+      expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
+      save();
+      expect(props.onSave).toHaveBeenLastCalledWith(
+        { front: { ja: "水" }, back: { en: "water (H₂O)" } },
+        theirs,
+      );
+    });
+
+    it("discards the edits where the page asks nothing of it", () => {
+      const { props, rerender } = refusedEdit();
+      rerender(<CardScreen {...props} onDiscard={undefined} />);
+      fireEvent.click(discard()!);
+      expect(back()).toHaveValue("water (H₂O)");
+    });
+
+    it("goes on from the card as read afresh while it holds nothing unsaved", () => {
+      const { props, rerender } = renderScreen();
+      rerender(<CardScreen {...props} card={{ ...theirs }} />);
+      expect(back()).toHaveValue("water (H₂O)");
+      save();
+      expect(props.onSave).toHaveBeenLastCalledWith(expect.anything(), theirs);
+    });
+
+    it("makes the next edit from the card as it was saved", async () => {
+      const saved: Card = { ...card, back: { en: "fire" } };
+      const { props } = renderScreen({ onSave: vi.fn(async () => saved) });
+      fireEvent.input(back(), { target: { value: "fire" } });
+      save();
+      await waitFor(() => {
+        save();
+        expect(props.onSave).toHaveBeenLastCalledWith(expect.anything(), saved);
+      });
+    });
+
+    it("keeps the card its edits were made from where they are kept", () => {
+      const keep: { current: CardEdits | null } = { current: null };
+      const { props, unmount } = renderScreen({ keep });
+      fireEvent.input(back(), { target: { value: "fire" } });
+      unmount();
+      render(<CardScreen {...props} card={theirs} keep={keep} />);
+      save();
+      expect(props.onSave).toHaveBeenLastCalledWith(expect.anything(), card);
     });
   });
 
@@ -619,19 +759,25 @@ describe("CardScreen", () => {
     const options = { ...card, distractors: [{ id: "card-1-d1", text: { en: "fire" } }] };
     const { props } = renderScreen({ card: options });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenLastCalledWith({ front: { ja: "水" }, back: { en: "water" } });
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      { front: { ja: "水" }, back: { en: "water" } },
+      expect.anything(),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Add a wrong option" }));
     fireEvent.input(screen.getByLabelText("Wrong option"), { target: { value: "earth" } });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenLastCalledWith({
-      front: { ja: "水" },
-      back: { en: "water" },
-      distractors: [
-        { id: "card-1-d1", text: { en: "fire" } },
-        { id: "card-1-d2", text: { en: "earth" } },
-      ],
-    });
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      {
+        front: { ja: "水" },
+        back: { en: "water" },
+        distractors: [
+          { id: "card-1-d1", text: { en: "fire" } },
+          { id: "card-1-d2", text: { en: "earth" } },
+        ],
+      },
+      expect.anything(),
+    );
   });
 
   it("shows the wrong options as the card is read afresh while they are not changed here, and states them only once they are", () => {
@@ -652,7 +798,10 @@ describe("CardScreen", () => {
     expect(screen.getByText("air")).toBeInTheDocument();
     fireEvent.input(screen.getByLabelText("Back"), { target: { value: "H2O" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(props.onSave).toHaveBeenLastCalledWith({ front: { ja: "水" }, back: { en: "H2O" } });
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      { front: { ja: "水" }, back: { en: "H2O" } },
+      expect.anything(),
+    );
     // Changed here, then saved: the card read afresh is shown again.
     fireEvent.click(screen.getByRole("button", { name: "Restore the wrong option “fire”" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -663,6 +812,7 @@ describe("CardScreen", () => {
           { id: "card-1-d2", text: { en: "air" } },
         ],
       }),
+      expect.anything(),
     );
     rerender(<CardScreen {...props} card={options} saved />);
     expect(screen.queryByText("air")).toBeNull();
@@ -778,7 +928,10 @@ describe("CardScreen", () => {
       expect(toggle()).toBeChecked();
       expect(screen.getByLabelText("Back").tagName).toBe("TEXTAREA");
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
-      expect(props.onSave).toHaveBeenCalledWith({ front: { ja: "水" }, back: { en: "`H2O`" } });
+      expect(props.onSave).toHaveBeenCalledWith(
+        { front: { ja: "水" }, back: { en: "`H2O`" } },
+        expect.anything(),
+      );
     });
 
     it("saves a card in Markdown switched off as plain text, keeping its textareas", () => {
@@ -787,11 +940,14 @@ describe("CardScreen", () => {
       expect(screen.getByLabelText("Back").tagName).toBe("TEXTAREA");
       expect(container.querySelector(".card-preview")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
-      expect(props.onSave).toHaveBeenCalledWith({
-        front: { ja: "水" },
-        back: { en: "`H2O`" },
-        textFormat: SM.plainText,
-      });
+      expect(props.onSave).toHaveBeenCalledWith(
+        {
+          front: { ja: "水" },
+          back: { en: "`H2O`" },
+          textFormat: SM.plainText,
+        },
+        expect.anything(),
+      );
     });
 
     it("says when a plain card switched on reads differently, and saves it in Markdown", () => {
@@ -803,11 +959,14 @@ describe("CardScreen", () => {
         ),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Save" }));
-      expect(props.onSave).toHaveBeenCalledWith({
-        front: { ja: "水" },
-        back: { en: "H*2*O" },
-        textFormat: SM.markdown,
-      });
+      expect(props.onSave).toHaveBeenCalledWith(
+        {
+          front: { ja: "水" },
+          back: { en: "H*2*O" },
+          textFormat: SM.markdown,
+        },
+        expect.anything(),
+      );
     });
 
     it("says nothing of reading differently for a card already in Markdown", () => {

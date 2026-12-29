@@ -987,7 +987,9 @@ Its four tabs are links, the one shown marked (`aria-current`):
   change is saved as it's made, as one write of the card
   (`updateCard`) naming each option with `sm:distractor` and
   `schema:suggestedAnswer` alike, and the status line says so. An
-  option being written stays open until it's saved.
+  option being written stays open until it's saved, even when the
+  save is refused because another device changed the card
+  ([data-model.md](data-model.md#write-discipline)).
 - **Schedule**: the card's review state in each direction the deck
   studies, and in one it no longer does while a state is kept there
   ([`CardScheduleContainer`](../apps/studio/src/ui/CardScheduleContainer.tsx)).

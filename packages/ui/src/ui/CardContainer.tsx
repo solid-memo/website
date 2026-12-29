@@ -5,6 +5,7 @@
 import { useMemo } from "preact/hooks";
 import { useQuery } from "@tanstack/react-query";
 import type { UseCases } from "@solid-memo/application/useCases";
+import { AppError } from "@solid-memo/domain/appError";
 import type { Card, CardContent, CardTextPart, Deck } from "@solid-memo/domain/deck";
 import { deckLanguages } from "@solid-memo/domain/deckLanguages";
 import { CardScreen, type CardEdits } from "./CardScreen";
@@ -58,7 +59,8 @@ export function CardContainer({
   const release = useDeckRelease(useCases, deck);
 
   const updateCardMutation = useWrite({
-    mutationFn: (content: CardContent) => useCases.updateCard(deck, card, content),
+    mutationFn: ({ content, opened }: { content: CardContent; opened: Card }) =>
+      useCases.updateCard(deck, opened, content),
     changes: () => [changes.cards(deck)],
     onSuccess: () => onSaved?.(),
   });
@@ -82,11 +84,13 @@ export function CardContainer({
       busy={updateCardMutation.isPending || removeCardMutation.isPending}
       saved={updateCardMutation.isSuccess}
       error={errorText(updateCardMutation.error) ?? errorText(removeCardMutation.error)}
-      onSave={(content) =>
-        updateCardMutation.mutateAsync(content).then(
-          () => true,
-          () => false,
-        )
+      changedElsewhere={
+        updateCardMutation.error instanceof AppError &&
+        updateCardMutation.error.code === "cardChangedElsewhere"
+      }
+      onDiscard={() => updateCardMutation.reset()}
+      onSave={(content, opened) =>
+        updateCardMutation.mutateAsync({ content, opened }).catch(() => null)
       }
       onRemove={() => removeCardMutation.mutate()}
       onUnsaved={onUnsaved}
