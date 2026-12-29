@@ -336,7 +336,8 @@ Access Control Policies (ACP), as Inrupt's universal access does
 - **Each write** is one PATCH of `INSERT DATA`, one N-Triples statement
   a line, and takes nothing away. The grant gives true only when the
   access control, read again, lets everyone read. It gives false when
-  the server names no access control, or it can't be read.
+  the server names no access control, or it can't be read. Only a 404 or
+  a 410 says an access control isn't written yet.
 
 Every request goes by URL, so the publisher's fence sees where each
 goes.

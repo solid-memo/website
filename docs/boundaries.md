@@ -236,8 +236,17 @@ for the document, writing its own ACL (Web Access Control) or ACR
 (Access Control Policies). That fetch refuses another origin, or a
 write of anything but `<document>.acl` or `<document>.acr`, whatever
 the server names as the document's access control. No folder's
-access control changes. With `SOLID_CLIENT=solid-memo-client`, the
-grant is `solid-memo-client`'s `access.ts`, which writes the document's own ACL
+access control changes.
+
+`@inrupt/solid-client` takes any ACL it can't read for one not written
+yet, and copies the rules of a folder farther up into the document's
+own. So the fetch takes only a 404 or a 410 for an access control not
+written. When a GET of one, the document's or a folder's, gets any other
+failure, or an answer that isn't Turtle, the grant ends: nothing more is
+written, and the document is reported as not public.
+
+With `SOLID_CLIENT=solid-memo-client`, the grant is
+`solid-memo-client`'s `access.ts`, which writes the document's own ACL
 or ACR with `fetch` and `n3`
 ([solid-memo-client.md](solid-memo-client.md#the-public-read-grant)).
 

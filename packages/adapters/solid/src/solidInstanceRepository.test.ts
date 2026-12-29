@@ -18,6 +18,7 @@ import {
   readDocument,
   writeDocument,
 } from "@solid-memo/solid-client/resources";
+import { grantPublicRead } from "@solid-memo/solid-client/access";
 import { datasetFrom, readOf } from "./testing/datasets";
 import { createSolidInstanceRepository } from "./solidInstanceRepository";
 import {
@@ -287,14 +288,14 @@ describe("a public type index the app creates", () => {
   }
 
   it("is made readable by anyone with the grant, through a fetch kept to its own access control", async () => {
-    const grantPublicRead = vi.fn(async () => true);
+    const grant = vi.fn(async () => true);
     const shareFetch = vi.fn(
       async () => new Response(null, { status: 201 }),
     ) as unknown as typeof globalThis.fetch;
-    const share = await shareOf({ grantPublicRead, shareFetch });
+    const share = await shareOf({ grantPublicRead: grant, shareFetch });
 
     await expect(share(PUBLIC_INDEX)).resolves.toBe(true);
-    const [url, { fetch }] = grantPublicRead.mock.calls[0] as unknown as [
+    const [url, { fetch }] = grant.mock.calls[0] as unknown as [
       string,
       { fetch: typeof globalThis.fetch },
     ];
@@ -304,6 +305,32 @@ describe("a public type index the app creates", () => {
     await expect(fetch(PRIVATE_INDEX, { method: "PUT" })).rejects.toThrow(
       "Not the document's to change",
     );
+  });
+
+  it("is left as it is made when its access control, or its folder's, cannot be read", async () => {
+    const folder = new URL(".", PUBLIC_INDEX).href;
+    const root = "https://alice.example/.acl";
+    const rules = `@prefix acl: <http://www.w3.org/ns/auth/acl#> . <#all> a acl:Authorization; acl:agent <https://team.example/#it>; acl:default <${new URL("/", PUBLIC_INDEX).href}>; acl:mode acl:Read, acl:Write, acl:Control .`;
+    for (const failing of [`${PUBLIC_INDEX}.acl`, `${folder}.acl`]) {
+      vi.mocked(ensureTypeIndex).mockReset();
+      const methods: string[] = [];
+      const shareFetch = (async (input, init) => {
+        const url = String(input);
+        methods.push(init?.method ?? "GET");
+        // The root's ACL alone is there: its rules would be copied into the index's.
+        const there = url === root || !url.endsWith(".acl");
+        const response = new Response(there ? rules : "", {
+          status: url === failing ? 503 : there ? 200 : 404,
+          headers: { "Content-Type": "text/turtle" },
+        });
+        response.headers.set("Link", `<${url}.acl>; rel="acl"`);
+        Object.defineProperty(response, "url", { value: url });
+        return response;
+      }) as typeof globalThis.fetch;
+      const share = await shareOf({ grantPublicRead, shareFetch });
+      await expect(share(PUBLIC_INDEX)).resolves.toBe(false);
+      expect(new Set(methods)).toEqual(new Set(["HEAD", "GET"]));
+    }
   });
 
   it("is left as it is made when there is no grant, or the grant fails", async () => {

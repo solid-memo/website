@@ -70,6 +70,7 @@ async function publisherPod({
   grant = fakeGrant,
   dataLimits,
   servedAccessControl,
+  servedAs = "text/turtle",
 }: {
   wac?: boolean;
   acp?: boolean;
@@ -79,6 +80,8 @@ async function publisherPod({
   dataLimits?: ReadLimits;
   /** The text a GET of an ACL answers, as a server keeps it: the test pod stores what it parses. */
   servedAccessControl?: string;
+  /** The media type it is answered as, or null for none. */
+  servedAs?: string | null;
 } = {}) {
   const pod = await draftPod();
   const sent: string[] = [];
@@ -90,9 +93,9 @@ async function publisherPod({
       `${method} ${url}${init?.redirect ? ` redirect: ${init.redirect}` : ""}${method === "PATCH" ? ` ${String(init?.body)}` : ""}`,
     );
     if (servedAccessControl !== undefined && method === "GET" && url === `${RELEASE}.acl`) {
-      const served = new Response(servedAccessControl, {
-        headers: { "Content-Type": "text/turtle" },
-      });
+      const served = new Response(servedAccessControl);
+      served.headers.delete("Content-Type");
+      if (servedAs !== null) served.headers.set("Content-Type", servedAs);
       Object.defineProperty(served, "url", { value: url });
       return served;
     }
@@ -419,6 +422,44 @@ describe("publish, with the library's grant (client/access.ts)", () => {
       expect(writes().filter((one) => one.includes(".acl"))).not.toContain(`PATCH ${other}`);
     }
   });
+
+  it.each([
+    ["its own ACL", `${RELEASE}.acl`],
+    ["the ACL of its folder", `${INSTANCE}releases/solid/.acl`],
+  ])(
+    "publishes the release, not public, when the read of %s fails, and makes it public once it can be read",
+    async (_, acl) => {
+      const { pod, publisher, writes } = await publisherPod({ grant });
+      for (const status of [403, 503]) {
+        pod.failNext("GET", acl, status);
+        await expect(publisher.publish(INSTANCE, TURTLE, RELEASE)).resolves.toEqual({
+          public: false,
+        });
+        pod.failNext("GET", acl, status);
+        await expect(publisher.makePublic(INSTANCE, RELEASE)).rejects.toMatchObject({
+          code: "publicAccessRefused",
+        });
+      }
+      expect(writes().filter((one) => one.includes(".acl"))).toEqual([]);
+      await expect(publisher.listPublished(INSTANCE)).resolves.toEqual([RELEASE]);
+      await expect(publisher.makePublic(INSTANCE, RELEASE)).resolves.toBeUndefined();
+    },
+  );
+
+  it.each([["text/html"], [null]])(
+    "publishes the release, not public, when its own ACL is answered as %s",
+    async (servedAs) => {
+      const { publisher, writes } = await publisherPod({
+        grant,
+        servedAccessControl: "",
+        servedAs,
+      });
+      await expect(publisher.publish(INSTANCE, TURTLE, RELEASE)).resolves.toEqual({
+        public: false,
+      });
+      expect(writes()).toEqual([`PUT ${RELEASE} If-None-Match`, `PATCH ${CATALOG}`]);
+    },
+  );
 
   it("refuses an answer from another origin, and writes nothing there", async () => {
     const { publisher, writes, sent } = await publisherPod({
