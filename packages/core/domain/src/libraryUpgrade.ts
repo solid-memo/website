@@ -314,17 +314,26 @@ function contentAction(
   return libraryChanged ? "kept" : "none";
 }
 
-/** Whether two cards have the same distractors, matched by id (RDF keeps no order among a card's sm:distractor), each in use or retired alike. */
+/**
+ * Whether two cards have the same distractors, matched by id (RDF keeps
+ * no order among a card's sm:distractor), each in use or retired alike.
+ * Two of one id, as a document written by hand may have, are the same
+ * only in the same order.
+ */
 function sameDistractors(a: CardContent, b: CardContent): boolean {
   const mine = a.distractors ?? [];
-  const theirs = new Map((b.distractors ?? []).map((distractor) => [distractor.id, distractor]));
-  return (
-    mine.length === theirs.size &&
-    mine.every((distractor) => {
-      const other = theirs.get(distractor.id);
-      return other !== undefined && sameOption(distractor, other);
-    })
-  );
+  const others = b.distractors ?? [];
+  if (mine.length !== others.length) return false;
+  const theirs = new Map(others.map((distractor) => [distractor.id, distractor]));
+  if (theirs.size < others.length) {
+    return mine.every(
+      (distractor, at) => distractor.id === others[at]!.id && sameOption(distractor, others[at]!),
+    );
+  }
+  return mine.every((distractor) => {
+    const other = theirs.get(distractor.id);
+    return other !== undefined && sameOption(distractor, other);
+  });
 }
 
 /**

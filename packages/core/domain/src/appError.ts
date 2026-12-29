@@ -207,6 +207,8 @@ export const ERROR_TEMPLATES = {
     "Solid Memo did not mark the documents of “{deck}” as the deck's: {url} is outside this instance's folder, and Solid Memo found no Pod of yours that holds both that document and the instance. Nothing was changed.",
   cardGone:
     "That card no longer exists. Perhaps it was removed in another tab or app. Reload the page.",
+  cardChangedElsewhere:
+    "This card was changed elsewhere, perhaps on another device or in another tab, so nothing was saved. Look at the card as it is now, then save again if you still want to.",
   notADeck: "That is not a Solid Memo deck, so it cannot be added. Choose another deck.",
   libraryIdsRepeat:
     "This deck gives two of its cards or wrong options the same id, so Solid Memo cannot read it. Ask its creator to check it.",

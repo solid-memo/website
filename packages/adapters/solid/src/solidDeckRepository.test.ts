@@ -1857,6 +1857,9 @@ describe("updateCard", () => {
     );
   }
 
+  /** The card as read from cardsDoc, its picture too. */
+  const read: Card = { ...card, backImageUrl: "https://img.example/old.png" };
+
   it("replaces the content in place, in the current format, and returns the updated card", async () => {
     vi.mocked(getSolidDatasetOrNull).mockResolvedValue(cardsDoc());
 
@@ -1952,8 +1955,10 @@ describe("updateCard", () => {
 
   it("keeps each wrong option added to a card that holds a very long numbered one", async () => {
     const planted = `card-1-d${"9".repeat(25)}`;
-    let current: Card = { ...card, distractors: [{ id: planted, text: { en: "Planted" } }] };
-    let stored: Dataset = cardsDoc();
+    const distractors = [{ id: planted, text: { en: "Planted" } }];
+    vi.mocked(getSolidDatasetOrNull).mockResolvedValue(cardsDoc());
+    let current = await makeRepository().updateCard(deck, card, { ...card, distractors });
+    let stored = vi.mocked(writeDocument).mock.lastCall![1] as Dataset;
     for (const text of ["Fire", "Earth"]) {
       const edit = addDistractor(current.distractors!, current.id, { text: { en: text } });
       if (!edit.ok) throw edit.error;
@@ -2013,7 +2018,7 @@ describe("updateCard", () => {
       cardsDoc((stored) => stored.addIri(SM.textFormat, SM.markdown), 7),
     );
 
-    const kept = await makeRepository().updateCard(deck, card, {
+    const kept = await makeRepository().updateCard(deck, read, {
       front: { "": "水" },
       back: { "": "**water**" },
     });
@@ -2041,7 +2046,7 @@ describe("updateCard", () => {
     vi.mocked(getSolidDatasetOrNull).mockResolvedValue(
       cardsDoc((stored) => stored.addIri(SM.textFormat, unknown), 7),
     );
-    await makeRepository().updateCard(deck, card, { front: { "": "水" }, back: { "": "water" } });
+    await makeRepository().updateCard(deck, read, { front: { "": "水" }, back: { "": "water" } });
     vi.mocked(getSolidDatasetOrNull).mockResolvedValue(cardsDoc());
     // The editor's card says the unknown format, but the card as stored has none now.
     await makeRepository().updateCard(
@@ -2079,7 +2084,7 @@ describe("updateCard", () => {
     );
 
     // Retired elsewhere, after the editor read the card.
-    const updated = await makeRepository().updateCard(deck, card, {
+    const updated = await makeRepository().updateCard(deck, read, {
       front: { "": "x" },
       back: { "": "y" },
     });

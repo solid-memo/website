@@ -4,10 +4,12 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/preact";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { CardContainer } from "./CardContainer";
 import type { UseCases } from "@solid-memo/application/useCases";
-import type { Card, Deck } from "@solid-memo/domain/deck";
+import type { Card, CardContent, Deck } from "@solid-memo/domain/deck";
+import { AppError } from "@solid-memo/domain/appError";
+import { queries } from "./queries";
 import { statusTexts } from "../test/liveRegions";
 import { makeUseCasesFake } from "../test/useCasesFake";
 
@@ -126,6 +128,51 @@ describe("CardContainer", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Delete the wrong option “fire”" }));
     expect(confirm).toHaveBeenCalledOnce();
+  });
+
+  it("refuses an edit of a card changed elsewhere, shows that, and saves over it when asked again", async () => {
+    const theirs: Card = { ...card, back: { en: "water (H₂O)" } };
+    let stored = card;
+    const useCases = makeUseCasesFake({
+      listCards: vi.fn(async () => [stored]),
+      updateCard: vi.fn(async (_deck: Deck, opened: Card, content: CardContent) => {
+        if (opened.back.en !== stored.back.en) throw new AppError("cardChangedElsewhere");
+        stored = { ...stored, ...content };
+        return stored;
+      }),
+    });
+    /** As a page resolves the card, from the deck's cards. */
+    function Page() {
+      const shown = useQuery(queries.cards(useCases, deck)).data?.[0];
+      return shown === undefined ? null : (
+        <CardContainer useCases={useCases} deck={deck} card={shown} onRemoved={vi.fn()} />
+      );
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Page />
+      </QueryClientProvider>,
+    );
+    fireEvent.input(await screen.findByLabelText("Back"), { target: { value: "fire" } });
+    stored = theirs;
+    const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    save();
+    const discard = await screen.findByRole("button", { name: "Discard my changes" });
+    expect(screen.getByText(/^This card was changed elsewhere/)).toBeInTheDocument();
+    expect(document.querySelector(".practice-card")).toHaveTextContent("water (H₂O)");
+    expect(stored).toBe(theirs);
+    fireEvent.click(discard);
+    expect(screen.getByLabelText("Back")).toHaveValue("water (H₂O)");
+    await waitFor(() => expect(screen.queryByText(/^This card was changed/)).toBeNull());
+
+    fireEvent.input(screen.getByLabelText("Back"), { target: { value: "fire" } });
+    stored = { ...card, back: { en: "rain" } };
+    save();
+    await screen.findByRole("button", { name: "Discard my changes" });
+    save();
+    await waitFor(() => expect(stored.back).toEqual({ en: "fire" }));
+    await waitFor(() => expect(statusTexts()).toEqual(["Saved."]));
   });
 
   it("shows a save error", async () => {

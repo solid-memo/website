@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { CourseOutline } from "./course";
-import { MAX_DECK_METADATA, type Card, type Deck, type Distractor } from "./deck";
+import { MAX_DECK_METADATA, type Card, type CardContent, type Deck, type Distractor } from "./deck";
 import type { LibraryCard, LibraryDeckContent } from "./library";
 import {
   applyLibraryUpgrade,
@@ -1174,6 +1174,17 @@ describe("what cards are about (subjects) in an upgrade", () => {
     expect(
       planLibraryUpgrade({ deck, cards: reached, from: was, to: only, releases, course: true }),
     ).toMatchObject({ about: [], unreached: true });
+  });
+
+  it("finds a card that names two wrong options of one id the same as itself, and as no other", () => {
+    const naming = (...texts: string[]): CardContent => ({
+      front: {},
+      back: {},
+      distractors: texts.map((en) => ({ id: "d", text: { en } })),
+    });
+    expect(sameContent(naming("Lyon", "Lille"), naming("Lyon", "Lille"))).toBe(true);
+    expect(sameContent(naming("Lyon", "Lille"), naming("Lille", "Lyon"))).toBe(false);
+    expect(sameContent(naming("Lyon"), naming("Lyon", "Lyon"))).toBe(false);
   });
 
   it("is no part of a card's content", () => {
