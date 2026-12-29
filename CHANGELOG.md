@@ -21,6 +21,13 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.21.1](https://github.com/solid-memo/website/compare/v8.21.0...v8.21.1) (2026-12-29)
+
+### Fixes
+
+* **solid:** add a deck whatever else the catalog document says ([7e311d0](https://github.com/solid-memo/website/commit/7e311d06839232e834f4d2358ede97c63673ccbc))
+* **solid:** write no access control when one cannot be read ([e80945a](https://github.com/solid-memo/website/commit/e80945aaf62aba600b315b7cba3b6d5bf4634d3b))
+
 ## [8.21.0](https://github.com/solid-memo/website/compare/v8.20.1...v8.21.0) (2026-12-29)
 
 ### Features
