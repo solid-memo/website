@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, it, vi } from "vitest";
+import { AppError } from "@solid-memo/domain/appError";
 import { type Deck, MAX_CATALOG_LINKS, MAX_DECK_GROUPS } from "@solid-memo/domain/deck";
 import {
   decksOf,
@@ -344,7 +345,7 @@ describe("a class another app gave a subject of the catalog document", () => {
     ["a move", { kind: "move", node: at("c"), to: { parent: at("group-1"), after: null } }],
     ["a group's rename", { kind: "rename", group: at("group-1"), title: { en: "Words" } }],
   ] as const)(
-    "does not stop %s, which leaves the catalog's links as they are, when the catalog is also typed so",
+    "does not stop %s, which leaves the catalog as it is, when the catalog is also typed so",
     async (_, edit) => {
       const pod = await podWith(
         `${grouped}
@@ -353,7 +354,7 @@ describe("a class another app gave a subject of the catalog document", () => {
       );
       await checked(pod).editDeckTree(INSTANCE, edit);
       expect(typesOf(pod, ROOT).sort()).toEqual(
-        [`<http://www.w3.org/ns/dcat#Catalog>`, `<${FOAF_DOCUMENT}>`].sort(),
+        [`<http://www.w3.org/ns/dcat#Catalog>`, `<${SM_CARD}>`, `<${FOAF_DOCUMENT}>`].sort(),
       );
     },
   );
@@ -394,5 +395,174 @@ describe("a class another app gave a subject of the catalog document", () => {
     await repository.setCompletedChapters(deck, { kind: "restart" });
     expect(typesOf(pod, at("a"))).not.toContain(`<${DATA_SERVICE}>`);
     expect(pod.triples(CATALOG)!.some((triple) => triple.includes("completedChapter"))).toBe(false);
+  });
+});
+
+describe("a new deck beside data in the catalog document that does not conform (GHSA-cmxv-7mjq-whmh)", () => {
+  const TITLE = `dcterms:title "Main" ;`;
+  const PUBLISHER = "dcterms:publisher <https://pod.example/profile/card#me> ;";
+  const content = {
+    url: "https://releases.example/capitals/v1.ttl",
+    formatVersion: 6,
+    version: "1",
+    seriesUrl: "https://releases.example/capitals",
+    title: { en: "Capitals" },
+    authors: [],
+    direction: "front-to-back" as const,
+    themes: [],
+    keywords: {},
+    cards: [],
+  };
+  const deck: Deck = {
+    id: "deck-new",
+    url: at("deck-new"),
+    title: { en: "New" },
+    authors: [],
+    direction: "front-to-back",
+    themes: [],
+    keywords: {},
+    cardsDocumentUrl: `${INSTANCE}decks/deck-new.ttl`,
+    reviewsDocumentUrl: `${INSTANCE}reviews/deck-new.ttl`,
+    createdAt: "2026-10-06T10:00:00.000Z",
+    formatVersion: 6,
+  };
+  type Repository = ReturnType<typeof repositoryOn>;
+  const ways: [string, (repository: Repository) => Promise<Deck>][] = [
+    ["createDeck", (repository) => repository.createDeck(INSTANCE, { en: "New" })],
+    ["registerDeck", (repository) => repository.registerDeck(deck)],
+    ["importDeck", (repository) => repository.importDeck(INSTANCE, content)],
+    ["addDeck", (repository) => repository.addDeck(deck)],
+  ];
+
+  /** A pod whose catalog lists decks a and b, with what `root` says of the catalog and `extra` beside it. */
+  const catalogOf = async (root: string, extra = "") => {
+    const pod = fakePod();
+    await pod.put(
+      CATALOG,
+      `${PREFIXES}<#catalog> a dcat:Catalog ; ${root} dcterms:description "My decks." ; dcat:dataset <#a>, <#b> .
+      ${deckTtl("a")}${deckTtl("b")}${extra}`,
+    );
+    return pod;
+  };
+  const checkOf = (pod: ReturnType<typeof fakePod>) =>
+    createShaclShapeValidator({ fetch: pod.fetch, shapesFetch, ...SHAPE_SOURCES }).over(pod.fetch)
+      .checkSubjects;
+  /** The positions the catalog document states, by the fragment of their subject. */
+  const positions = (pod: ReturnType<typeof fakePod>) =>
+    Object.fromEntries(
+      pod
+        .triples(CATALOG)!
+        .map((triple) => /#([\w-]+)> <[^>]*#position> "(\d+)"/.exec(triple))
+        .filter((match) => match !== null)
+        .map((match) => [match[1], Number(match[2])]),
+    );
+  const about = (pod: ReturnType<typeof fakePod>, subject: string) =>
+    pod.triples(CATALOG)!.filter((triple) => triple.startsWith(`<${subject}>`));
+
+  const catalogs: [string, string][] = [
+    ["conforms", `${TITLE} ${PUBLISHER}`],
+    ["lists a deck that is gone", `${TITLE} ${PUBLISHER} dcat:dataset <#gone> ;`],
+    ["has a second title", `${TITLE} ${PUBLISHER} dcterms:title "Other" ;`],
+    [
+      "has a second publisher",
+      `${TITLE} ${PUBLISHER} dcterms:publisher <https://other.example/#me> ;`,
+    ],
+    ["has no title", PUBLISHER],
+    ["has no publisher", TITLE],
+  ];
+
+  it.each(ways.flatMap(([way, add]) => catalogs.map(([says, root]) => ({ way, says, add, root }))))(
+    "is saved last at the top level by $way when the catalog $says",
+    async ({ add, root }) => {
+      const pod = await catalogOf(root);
+      const before = about(pod, ROOT);
+      const added = await add(repositoryOn(pod.fetch, checkOf(pod)));
+      expect(positions(pod)).toEqual({ a: 0, b: 1, [added.id]: 2 });
+      // All that is written of the catalog is its link to the deck.
+      expect(about(pod, ROOT).sort()).toEqual(
+        [...before, `<${ROOT}> <http://www.w3.org/ns/dcat#dataset> <${added.url}> .`].sort(),
+      );
+    },
+  );
+
+  /** A group with no position, listing a group that is not typed the dcat:Catalog that DCAT-AP asks for. */
+  const misfitGroup = `<#catalog> dcat:catalog <#group-1> .
+    <#group-1> a sm:DeckGroup, dcat:Catalog ; sm:formatVersion 1 ; dcterms:title "Languages"@en ;
+      dcterms:description "Deck group: Languages."@en ; dcterms:publisher <https://pod.example/profile/card#me> ;
+      dcat:catalog <#group-2> .
+    <#group-2> a sm:DeckGroup .`;
+
+  it.each(ways)(
+    "is saved with no position by %s when a group to renumber does not conform",
+    async (_, add) => {
+      const pod = await catalogOf(`${TITLE} ${PUBLISHER}`, misfitGroup);
+      const before = about(pod, group.url);
+      const repository = repositoryOn(pod.fetch, checkOf(pod));
+      const added = await add(repository);
+      expect((await repository.listDecks(INSTANCE)).map(({ url }) => url)).toContain(added.url);
+      expect(positions(pod)).toEqual({});
+      expect(about(pod, group.url)).toEqual(before);
+    },
+  );
+
+  it.each(ways)(
+    "is saved last at the top level by %s, a group without a position numbered with the rest, when the group conforms",
+    async (_, add) => {
+      const pod = await catalogOf(
+        `${TITLE} ${PUBLISHER} dcat:dataset <#gone> ;`,
+        `${misfitGroup} <#group-2> a dcat:Catalog .`,
+      );
+      const added = await add(repositoryOn(pod.fetch, checkOf(pod)));
+      expect(positions(pod)).toEqual({ a: 0, b: 1, "group-1": 2, [added.id]: 3 });
+    },
+  );
+
+  it("is placed after a group that does not conform but has a position, which is not written", async () => {
+    const pod = await catalogOf(
+      `${TITLE} ${PUBLISHER}`,
+      `${misfitGroup} <#a> sm:position 0 . <#b> sm:position 1 . <#group-1> sm:position 2 .`,
+    );
+    await repositoryOn(pod.fetch, checkOf(pod)).createDeck(INSTANCE, { en: "New" });
+    expect(positions(pod)).toEqual({ a: 0, b: 1, "group-1": 2, "deck-new": 3 });
+  });
+
+  it.each(ways)(
+    "is refused by %s when it does not conform itself, or the check of its place fails otherwise",
+    async (_, add) => {
+      const pod = await catalogOf(`${TITLE} ${PUBLISHER}`, misfitGroup);
+      const refused = new AppError("dataNotConforming", { problems: "refused" });
+      const all: WriteCheck = async () => {
+        throw refused;
+      };
+      await expect(add(repositoryOn(pod.fetch, all))).rejects.toBe(refused);
+      const failed = new Error("the shapes could not be read");
+      // Only the check of the group to renumber fails, so the deck's own does not stand in for it.
+      const broken: WriteCheck = async (_dataset, subjects) => {
+        if (subjects.includes(group.url)) throw failed;
+      };
+      await expect(add(repositoryOn(pod.fetch, broken))).rejects.toBe(failed);
+      expect(writes(pod)).toEqual([]);
+    },
+  );
+
+  it("does not stop a rearrangement that leaves the catalog's links as they are, and one that changes them is refused", async () => {
+    const pod = await catalogOf(`${TITLE} ${PUBLISHER} dcat:dataset <#gone> ;`);
+    const repository = repositoryOn(pod.fetch, checkOf(pod));
+    const before = about(pod, ROOT);
+    await repository.editDeckTree(INSTANCE, {
+      kind: "move",
+      node: at("b"),
+      to: { parent: null, after: null },
+    });
+    expect(positions(pod)).toEqual({ b: 0, a: 1 });
+    await expect(
+      repository.editDeckTree(INSTANCE, {
+        kind: "combine",
+        dragged: at("b"),
+        target: at("a"),
+        group,
+      }),
+    ).rejects.toMatchObject({ code: "dataNotConforming" });
+    expect(about(pod, ROOT)).toEqual(before);
   });
 });

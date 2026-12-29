@@ -1375,7 +1375,9 @@ such).
   member gets 0…n−1 in the order shown, the new deck last, so the
   level's order is stated from then on. A level the app may
   not write (a group or member a newer version wrote) is left as it
-  is, the new deck with no position. An arrangement
+  is, the new deck with no position. So is one where a group to renumber
+  doesn't conform: what is beside a new deck never stops it from being
+  saved. An arrangement
   writes positions 0…n−1 for every member of each level it changes.
   Opening the app writes none, so a level an earlier version or
   another app wrote keeps the order shown until the user changes it.
@@ -1453,9 +1455,9 @@ applies the edit to `catalog.ttl` as the pod holds it then:
   longer fits (its group or node gone) fails with `deckTreeChanged`;
 - **a PATCH, never a whole PUT**: where the pod has no strong ETag, a
   PUT would undo what changed since the read;
-- **only the groups written and the catalog are checked** before the
-  write (`checkWrite`), so a deck set aside beside the one moved doesn't
-  stop the move;
+- **only the groups written are checked** before the write
+  (`checkWrite`), and the catalog when its `dcat:catalog` changes, so a
+  deck set aside beside the one moved doesn't stop the move;
 - **removing a deck** removes it from every group's `dcat:dataset` too,
   in the same write; its siblings keep their positions, and the next
   arrangement closes the gap. A group a newer version wrote keeps its

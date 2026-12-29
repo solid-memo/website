@@ -98,7 +98,10 @@ export function toStoredLayout(dataset: Dataset, catalogUrl: string): StoredLayo
 /**
  * The catalog document with an arrangement's changes (domain/deckTree.ts
  * `treeChanges`) written, and the subjects to check before it is saved:
- * the groups written and the catalog. Groups are written in their
+ * the groups written, and the catalog when its links to the top-level
+ * groups change. Otherwise the catalog is neither written nor checked,
+ * so that what it already says never refuses a write that leaves it as
+ * it is. Groups are written in their
  * shape's format, a new one published by the catalog's publisher; the
  * catalog's `dcat:catalog` and the decks' `sm:position` are triples no
  * shape owns, written as they are. A member link to a node the layout
@@ -187,36 +190,31 @@ export function withTreeChanges(
     );
   }
 
-  if (changes.rootGroups !== undefined && root === null) throw noCatalog();
-  if (root !== null) {
-    // The catalog is among the subjects checked, so a class another app gave it that a shape asks
-    // something of goes on every edit, as recordThing drops it; its links change only with rootGroups.
-    // One a newer app wrote is left as it is (the check leaves it alone too), unless its links change.
-    const before = edit.getThing(rootUrl)!;
-    const kept = changes.rootGroups === undefined ? before : unlessNewer(before);
-    const catalog = buildThing(
-      storedVersionOf(kept) > CATALOG_V1.version
-        ? kept
-        : withoutForeignShapedClasses(kept, CATALOG_V1),
-    );
-    // Set in one call (setIriAll): a link that is no URL, which another app may have written, stays as it is.
-    if (changes.rootGroups !== undefined)
-      catalog.setIriAll(DCAT.catalog, [
+  if (changes.rootGroups === undefined) return { dataset: edit.done(), subjects: [...written] };
+  if (root === null) throw noCatalog();
+  // The catalog is among the subjects checked now that it is written, so a class another app gave it that
+  // a shape asks something of goes, as recordThing drops it.
+  const catalog = withoutForeignShapedClasses(unlessNewer(edit.getThing(rootUrl)!), CATALOG_V1);
+  // Set in one call (setIriAll): a link that is no URL, which another app may have written, stays as it is.
+  edit.setThing(
+    buildThing(catalog)
+      .setIriAll(DCAT.catalog, [
         ...changes.rootGroups,
         ...foreign(allIris(root, DCAT.catalog), catalogs),
-      ]);
-    edit.setThing(catalog.build());
-  }
-
-  return { dataset: edit.done(), subjects: [...written, ...(root === null ? [] : [rootUrl])] };
+      ])
+      .build(),
+  );
+  return { dataset: edit.done(), subjects: [...written, rootUrl] };
 }
 
 /**
  * The catalog document with a deck just added to it (`deckUrl`, at the
  * top level) placed last there (domain/deckTree.ts `newDeckChanges`), and
- * the subjects that writes beside the deck's: the positions of the
- * level, when one of its members had none, so that its order is stated
- * and no longer the order a server returns statements in. A level this
+ * the subjects to check that writes beside the deck's: the groups of the
+ * level given a position, when one of its members had none, so that its
+ * order is stated and no longer the order a server returns statements
+ * in. The caller writes the deck with no position when one of those
+ * groups does not conform (solidDeckRepository.ts `placed`). A level this
  * app may not write (a group in a newer format, or a member a newer
  * version wrote) is left as it is, the deck with no position.
  */

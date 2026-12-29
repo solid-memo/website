@@ -182,11 +182,6 @@ function cappedLayout(dataset: Dataset, catalogUrl: string): StoredLayout {
   return layout;
 }
 
-/** The subjects a new entry writes: the deck's, and those placing it (withNewDeckPlaced), each once. */
-function entrySubjects(placed: { dataset: Dataset; subjects: readonly string[] }, deck: Deck) {
-  return [...new Set([...deckSubjects(placed.dataset, deck), ...placed.subjects])];
-}
-
 export function createSolidDeckRepository({
   fetch,
   publicFetch = fetch,
@@ -213,6 +208,25 @@ export function createSolidDeckRepository({
   ): Promise<void> {
     await checkWrite(dataset, subjects, "pod");
     await saveDataset(url, dataset, fetch, options);
+  }
+
+  /**
+   * The catalog document with a deck just added to it placed last at the
+   * top level (withNewDeckPlaced), the groups that renumbers checked
+   * here. The deck is saved whatever is beside it: when one of those
+   * groups does not conform, `dataset` is given back as it is, the deck
+   * with no position. The deck's own subjects are the caller's to check.
+   */
+  async function placed(dataset: Dataset, catalogUrl: string, deck: Deck): Promise<Dataset> {
+    const { dataset: written, subjects } = withNewDeckPlaced(dataset, catalogUrl, deck.url);
+    if (subjects.length === 0) return written;
+    try {
+      await checkWrite(written, subjects, "pod");
+      return written;
+    } catch (error) {
+      if (error instanceof AppError && error.code === "dataNotConforming") return dataset;
+      throw error;
+    }
   }
 
   /**
@@ -393,19 +407,15 @@ export function createSolidDeckRepository({
       return editDocument(
         catalogUrl,
         fetch,
-        (read) => {
+        async (read) => {
           const dataset = read ?? createSolidDataset();
           if (getThing(dataset, deck.url) !== null)
             throw new PreconditionFailedError(deck.url, "absent");
           refuseFullDeckList(toDecks(dataset, catalogUrl));
-          const placed = withNewDeckPlaced(
-            withOwnTerms(withDeck(dataset, written), deck),
-            catalogUrl,
-            deck.url,
-          );
+          const added = withOwnTerms(withDeck(dataset, written), deck);
           return {
-            dataset: placed.dataset,
-            subjects: entrySubjects(placed, written),
+            dataset: await placed(added, catalogUrl, written),
+            subjects: deckSubjects(added, written),
             result: written,
           };
         },
@@ -444,7 +454,7 @@ export function createSolidDeckRepository({
             catalogUrl,
             treeChanges(stored, after),
           );
-          // Only the groups and the catalog are checked: a deck's position is
+          // Only the groups, and the catalog when it is written, are checked: a deck's position is
           // no shape's, and a deck set aside beside the moved one must not stop it.
           // A PATCH, If-Match the read: where the pod has no strong ETag
           // to match, a whole PUT would undo what changed meanwhile.
@@ -1170,8 +1180,8 @@ export function createSolidDeckRepository({
   }
 
   /**
-   * The catalog as it is now with the deck's entry added, and the subjects
-   * that adds, for the write check; refused (alreadyExists) when it has one of its URL,
+   * The catalog as it is now with the deck's entry added and placed, and
+   * the deck's subjects, for the write check; refused (alreadyExists) when it has one of its URL,
    * and (catalogFull) when it has MAX_CATALOG_LINKS decks already.
    */
   async function catalogWithEntry(deck: Deck) {
@@ -1179,12 +1189,12 @@ export function createSolidDeckRepository({
     const read = (await getSolidDatasetOrNull(catalogUrl, fetch)) ?? createSolidDataset();
     if (getThing(read, deck.url) !== null) throw new AppError("alreadyExists", { url: deck.url });
     refuseFullDeckList(toDecks(read, catalogUrl));
-    const placed = withNewDeckPlaced(
-      withOwnTerms(withDeck(read, deck), deck),
+    const added = withOwnTerms(withDeck(read, deck), deck);
+    return {
       catalogUrl,
-      deck.url,
-    );
-    return { catalogUrl, dataset: placed.dataset, subjects: entrySubjects(placed, deck) };
+      dataset: await placed(added, catalogUrl, deck),
+      subjects: deckSubjects(added, deck),
+    };
   }
 
   /** An import cut off after its entry was checked, whose only document is its cards. */
