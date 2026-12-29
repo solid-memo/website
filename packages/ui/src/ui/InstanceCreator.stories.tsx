@@ -37,8 +37,11 @@ export const Create: Story = {
   },
 };
 
-/** The type indexes are still being read: the two kinds are offered. */
-export const OptionsLoading: Story = { args: { options: null } };
+/** The type indexes are still being read: the two kinds are shown, and Create waits. */
+export const OptionsLoading: Story = { args: { options: null, readingOptions: true } };
+
+/** The type indexes could not be read: an instance can be made all the same. */
+export const OptionsUnread: Story = { args: { options: null } };
 
 /** The instance being created: the form can't be changed. */
 export const Busy: Story = { args: { busy: true } };

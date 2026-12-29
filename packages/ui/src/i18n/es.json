@@ -920,6 +920,7 @@
     "namePlaceholder": "Mi instancia",
     "location": "Ubicación",
     "locationHint": "La carpeta de tu Pod donde esta instancia guarda sus mazos y tus datos de estudio.",
+    "readingOptions": "Leyendo tus índices de tipos…",
     "create": "Crear instancia",
     "back": "Volver"
   },

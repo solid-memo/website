@@ -21,11 +21,12 @@ import { withCardLanguage } from "@solid-memo/domain/deckCardLanguage";
 import { DEFAULT_PREFERENCES, PREFERENCES_FORMAT_VERSION } from "@solid-memo/domain/preferences";
 import { REVIEW_STATE_FORMAT_VERSION } from "@solid-memo/domain/review";
 import { GUEST_INSTANCE_URL, GUEST_ORIGIN } from "@solid-memo/domain/guest";
-import type { Instance } from "@solid-memo/domain/instance";
+import type { Instance, RegistrationOptions } from "@solid-memo/domain/instance";
 import type { Session } from "@solid-memo/domain/session";
 import type { Storage } from "@solid-memo/domain/storage";
 import type { ValidationReport } from "@solid-memo/domain/validation";
 import { makeUseCasesFake } from "../test/useCasesFake";
+import { REGISTRATION_OPTIONS } from "../test/fakes/instances";
 import { deckProgressOf, todayFiguresFrom } from "../test/fakes/statistics";
 import { QUEUE_DEFAULTS } from "../test/fakes/study";
 import { routeToHash, statisticsHref, type RouteRef } from "./router";
@@ -90,6 +91,13 @@ async function openMenu() {
 async function followMenu(name: string) {
   await openMenu();
   fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
+/** The Create button, once it no longer waits for the type indexes. */
+async function createReady(): Promise<HTMLElement> {
+  const create = screen.getByRole("button", { name: "Create instance" });
+  await waitFor(() => expect(create).toHaveAttribute("aria-disabled", "false"));
+  return create;
 }
 
 /** The masthead's menu names the open instance, `name`, over its items; the menu is left closed. */
@@ -689,7 +697,7 @@ describe("Workspace", () => {
     fireEvent.input(await screen.findByLabelText("Name"), {
       target: { value: "Deck set A" },
     });
-    fireEvent.submit(screen.getByRole("button", { name: "Create instance" }).closest("form")!);
+    fireEvent.submit((await createReady()).closest("form")!);
 
     expect(await screen.findByRole("heading", { name: "Decks" })).toBeInTheDocument();
     await expectInstance("Deck set A");
@@ -714,7 +722,7 @@ describe("Workspace", () => {
     fireEvent.input(await screen.findByLabelText("Name"), {
       target: { value: "Deck set A" },
     });
-    fireEvent.submit(screen.getByRole("button", { name: "Create instance" }).closest("form")!);
+    fireEvent.submit((await createReady()).closest("form")!);
 
     await waitFor(() => expect(useCases.listLibraryDecks).toHaveBeenCalledOnce());
     expect(screen.queryByRole("heading", { name: "Decks" })).not.toBeInTheDocument();
@@ -791,6 +799,52 @@ describe("Workspace", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("makes no instance until the type indexes are read, as Create moves when their choices come in", async () => {
+    let answer!: (options: RegistrationOptions) => void;
+    const options = new Promise<RegistrationOptions>((resolve) => {
+      answer = resolve;
+    });
+    const useCases = makeUseCases({
+      listStorages: vi.fn(async () => [storageA]),
+      getRegistrationOptions: vi.fn(() => options),
+    });
+    renderWorkspace(useCases);
+    fireEvent.input(await screen.findByLabelText("Name"), { target: { value: "X" } });
+    const create = screen.getByRole("button", { name: "Create instance" });
+
+    expect(create).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Reading your type indexes…")).toBeInTheDocument();
+    fireEvent.submit(create.closest("form")!);
+    answer(REGISTRATION_OPTIONS);
+
+    await createReady();
+    expect(screen.getByLabelText("Another type index in your Pod")).toBeInTheDocument();
+    expect(screen.queryByText("Reading your type indexes…")).toBeNull();
+    expect(useCases.createInstance).not.toHaveBeenCalled();
+    fireEvent.submit(create.closest("form")!);
+    await waitFor(() => expect(useCases.createInstance).toHaveBeenCalledOnce());
+  });
+
+  it("makes an instance though the type indexes could not be read", async () => {
+    const useCases = makeUseCases({
+      listStorages: vi.fn(async () => [storageA]),
+      getRegistrationOptions: vi.fn(async () => {
+        throw new Error("no answer");
+      }),
+    });
+    renderWorkspace(useCases);
+    fireEvent.input(await screen.findByLabelText("Name"), { target: { value: "X" } });
+
+    fireEvent.submit((await createReady()).closest("form")!);
+
+    await waitFor(() =>
+      expect(useCases.createInstance).toHaveBeenCalledWith(
+        session,
+        expect.objectContaining({ registrationTarget: "private" }),
+      ),
+    );
+  });
+
   it("shows a create error and stays on the creator", async () => {
     const useCases = makeUseCases({
       listStorages: vi.fn(async () => [storageA]),
@@ -803,7 +857,7 @@ describe("Workspace", () => {
     fireEvent.input(await screen.findByLabelText("Name"), {
       target: { value: "X" },
     });
-    fireEvent.submit(screen.getByRole("button", { name: "Create instance" }).closest("form")!);
+    fireEvent.submit((await createReady()).closest("form")!);
     expect(await screen.findByText("registration refused")).toBeInTheDocument();
   });
 

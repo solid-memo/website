@@ -873,6 +873,10 @@ export function Workspace({
             <InstanceCreator
               storage={{ url: route.storageUrl, source: route.source }}
               options={registrationOptions}
+              // Once a read has failed, or while offline, an instance can be made without them.
+              readingOptions={
+                registrationOptionsQuery.isLoading && registrationOptionsQuery.failureCount === 0
+              }
               busy={createInstanceMutation.isPending}
               error={errorText(createInstanceMutation.error)}
               onCreate={(args) => createInstanceMutation.mutate(args)}

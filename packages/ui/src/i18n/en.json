@@ -873,6 +873,7 @@
     "namePlaceholder": "My instance",
     "location": "Location",
     "locationHint": "The folder in your Pod where this instance keeps its decks and study.",
+    "readingOptions": "Reading your type indexes…",
     "create": "Create instance",
     "back": "Back"
   },
