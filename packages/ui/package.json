@@ -52,7 +52,7 @@
   "dependencies": {
     "@fontsource-variable/fredoka": "^6.0.0",
     "@fontsource-variable/noto-naskh-arabic": "^6.0.0",
-    "@fontsource/bangers": "^6.0.0",
+    "@fontsource/bangers": "^6.0.1",
     "@solid-memo/application": "*",
     "@solid-memo/domain": "*",
     "@solid-memo/markdown": "*",
