@@ -55,9 +55,9 @@ two of criterion 3 were first scored partial, and corrected on
 2026-12-30.
 
 What's left ([What remains](#what-remains)): actions for the
-maintainer (search engines, local branches, a second reviewer),
-eleven small fixes, and gaps in criteria 3, 6, 7, 9, 11, 12, 14 and
-16, those in 6, 7 and 16 decided.
+maintainer (search engines, a second reviewer), eleven small fixes,
+and gaps in criteria 3, 6, 7, 9, 11, 12, 14 and 16, those in 6, 7 and
+16 decided.
 
 ## Scorecard
 
@@ -232,9 +232,9 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   with its docs in the repository at its tag and, since 3.3.0, in an
   archive on its GitHub release
   ([deployment.md](deployment.md#older-releases-docs)). The 17 leftover
-  `pc/*` and `*-backup` branches are gone. The maintainer's machine
-  still holds 21 branches whose newest commit isn't on GitHub, 17 of
-  them with work that isn't on `main`.
+  `pc/*` and `*-backup` branches are gone. The verdict counted the
+  branches the maintainer hadn't pushed. Those are a local matter, not
+  part of the project, and no reason for partial in a later assessment.
 - OPTIONAL, met — the footer on every screen links to the About page,
   the docs, the source code, the commit, the changelog, the issue
   tracker and Discussions
@@ -1012,9 +1012,6 @@ Only an admin of the repository can change these. All are done, as
 - **Open.** **Search engines:** verifying solid-memo.com in Google
   Search Console and Bing Webmaster Tools, and submitting
   `sitemap.xml`. *(14)*
-- **Open.** **Local branches with work:** publishing or deleting the
-  17 branches on the maintainer's machine whose work is neither on
-  GitHub nor on `main`. *(1)*
 - **Open.** **A second reviewer.** Once there's one, the ruleset on
   `main` requires one approval and code-owner review, and Renovate's
   pull requests wait for a maintainer's approval before automerge
@@ -1146,7 +1143,7 @@ Most of it landed on the branch `standard-for-public-code`.
   the 0.x dependencies' maturity in
   [vendor-code.md](vendor-code.md#maturity).
 - **Done.** **Branches**, the leftover `pc/*` and `*-backup` ones
-  deleted; local branches with work remain (above).
+  deleted.
 
 ### Phase 2: CI and GitHub settings
 
