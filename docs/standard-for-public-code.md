@@ -45,11 +45,14 @@ time:
   sign-in and to the type index work;
 - solidproject.org lists the app among its apps.
 
-The scores moved by one each way. One MUST went from met to partial:
+One MUST went from met to partial:
 [standards.md](standards.md) lacks five OAuth and OpenID Connect
 specifications that the app's own Solid client implements, and a few
-other formats (criterion 11). One SHOULD went from not met to met: the
-listing on solidproject.org is a software catalog (criterion 14).
+other formats (criterion 11). Three SHOULDs went from not met to met:
+the listing on solidproject.org is a software catalog (criterion 14),
+and other parties use the code and shape the roadmap (criterion 3). The
+two of criterion 3 were first scored partial, and corrected on
+2026-12-30.
 
 What's left ([What remains](#what-remains)): actions for the
 maintainer (search engines, local branches, a second reviewer),
@@ -66,7 +69,7 @@ counts as met, and the text says so.
 |---|---|---|---|---|
 | 1 | [Code in the open](https://www.standardforpubliccode.org/criteria/code-in-the-open.html) | 3/3 | 0/1 | Compliant |
 | 2 | [Bundle policy and source code](https://www.standardforpubliccode.org/criteria/bundle-policy-and-source-code.html) | 2/2 | 2/2 | Compliant |
-| 3 | [Make the codebase reusable and portable](https://www.standardforpubliccode.org/criteria/make-the-codebase-reusable-and-portable.html) | 2/2 | 4/8 | Compliant |
+| 3 | [Make the codebase reusable and portable](https://www.standardforpubliccode.org/criteria/make-the-codebase-reusable-and-portable.html) | 2/2 | 6/8 | Compliant |
 | 4 | [Welcome contributors](https://www.standardforpubliccode.org/criteria/welcome-contributors.html) | 3/3 | 4/4 | Compliant |
 | 5 | [Make contributing easy](https://www.standardforpubliccode.org/criteria/make-contributing-easy.html) | 5/5 | – | Compliant |
 | 6 | [Maintain version control](https://www.standardforpubliccode.org/criteria/maintain-version-control.html) | 1/3 | 4/4 | Non-compliant |
@@ -80,7 +83,7 @@ counts as met, and the text says so.
 | 14 | [Make the codebase findable](https://www.standardforpubliccode.org/criteria/make-the-codebase-findable.html) | – | 5/8 | No MUSTs |
 | 15 | [Use a coherent style](https://www.standardforpubliccode.org/criteria/use-a-coherent-style.html) | 1/1 | 2/2 | Compliant |
 | 16 | [Document codebase maturity](https://www.standardforpubliccode.org/criteria/document-codebase-maturity.html) | 2/3 | 2/2 | Partial |
-| | **Total** | **40/46** | **37/51** | |
+| | **Total** | **40/46** | **39/51** | |
 
 A criterion is compliant when all its MUSTs are met. It's non-compliant
 when more than half of them aren't met, and partial otherwise.
@@ -96,12 +99,17 @@ The assessment of 2026-10-18 scored 41/46 MUSTs and 36/51 SHOULDs.
   well-known path, none of them in standards.md.
 - **Criterion 14, software catalogs** (SHOULD): not met to met, with
   the listing on solidproject.org.
-
-Four verdicts kept their count with new evidence:
-
 - **Criterion 3, used by several parties and a roadmap shaped by
-  several parties** (SHOULDs): not met to partial, with the Ponder
-  Source fork and the outside issues behind merged work.
+  several parties** (SHOULDs): not met to met, with the Ponder Source
+  fork and the outside issues behind merged work. This assessment first
+  scored both partial, as it asked for a third party using the code and
+  for roadmap items other parties proposed. The Standard asks for
+  neither: the codebase is to be "in use by multiple parties", and the
+  roadmap "influenced by the needs of multiple parties". Corrected on
+  2026-12-30.
+
+Three verdicts kept their count with new evidence:
+
 - **Criterion 9, examples for all functionality** (SHOULD): still
   partial. Attaching an instance by its address now has a journey, and
   a dozen features since 3.11.0 have neither a journey nor a worked
@@ -282,16 +290,25 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   ([testing.md](testing.md#pod-providers)). The release, the deploys and
   those jobs run on GitHub Actions, for this deployment only. A build
   needs none of them.
-- SHOULD, partial — used by several parties. Ponder Source runs its own
-  deployment from its fork, which changes the domain, the page's
-  metadata and how the app stores data. No other party is known to use
-  the code.
-- SHOULD, partial — a roadmap shaped by several parties.
-  [ROADMAP.md](../ROADMAP.md) says how to propose an item, and no other
-  party has. Issues from four people outside the project led to merged
-  work: Linked Web Storage sign-in (#594, #604), the type index (#643,
-  #644, #672, #799) and logging in over `http` on a loopback address
-  (#975, #976).
+- SHOULD, met — used by several parties. Besides this project's own
+  deployment, Ponder Source, a non-profit that maintains forks of open
+  source projects, runs
+  [its own](https://solid-memo.pondersource.com/) from its fork and
+  offers it among [its apps](https://pondersource.com/apps/solid-memo/).
+  The fork changes the domain, the page's metadata and how the app
+  stores data.
+- SHOULD, met — a roadmap shaped by several parties.
+  [ROADMAP.md](../ROADMAP.md) names the work people outside the project
+  asked for, and says how to propose an item. Issues from four of them
+  led to merged work:
+  - Linked Web Storage sign-in (#594, #604);
+  - the type index (#643, #644, #672, #799);
+  - logging in over `http` on a loopback address (#975, #976);
+  - corrections to the Solid course (#863, #868);
+  - the order of new decks (#1211).
+
+  What Ponder Source's fork had to change by hand led to #1252 and
+  #1253.
 - SHOULD, not met — developed by several parties. Of the 2,603 commits
   on `main`, 2,094 are the maintainer's, 219 Renovate's and 289 the
   release's. One, `89796353`, has a placeholder author, from a test of
@@ -1067,9 +1084,8 @@ These aren't met, and the settings and actions above don't close them:
   run the app. The other SHOULDs need a reviewer from a different
   context, and, for review within two business days, enough reviewers
   and a way to measure it.
-- **Criterion 3, several parties.** One fork deploys the app and four
-  outside people's issues shaped work, but development needs other
-  parties' commits, and the roadmap their items.
+- **Criterion 3, developed by several parties.** Other parties use the
+  code and shape the roadmap, but none has a commit on `main` yet.
 - **Criterion 3, situation-specific information.** The files criterion
   3 lists, which [reuse.md](reuse.md#6-what-you-edit-by-hand) lists
   for a copy to change, and three old commits that name paths on the
