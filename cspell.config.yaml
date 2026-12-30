@@ -222,6 +222,7 @@ words:
   - indexeddb
   - jamo
   - keymap
+  - ntriples
   - prefs
   - premerge
   - replayable

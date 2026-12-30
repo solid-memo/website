@@ -186,6 +186,9 @@ Some colors stay fixed whatever the palette:
 - forced colors (Windows High Contrast and the like), whose rules
   draw with the system's colors over every palette.
 
+The animated pictures bring the logo in one color at a time, in about a
+second. A device that asks for reduced motion gets the still ones.
+
 ## Palette sources
 
 Some of the palettes' colors come from published color schemes,

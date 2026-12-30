@@ -67,14 +67,26 @@ The first screen offers three ways in
   next time. You log in
   on the provider's page and come back to Solid Memo, which finds your
   Pod from your profile and says "Your Pod is connected." Press
-  Continue ([authentication.md](authentication.md)). To go straight on
-  next time, on every device, first check "Don't show this screen after
-  logging in"
+  Continue ([authentication.md](authentication.md)). For example, check
+  the box, log in with `https://you.example/profile/card#me` and log
+  out: the form holds that address, ready to log in with again. To go
+  straight on next time, on every device, first check "Don't show this
+  screen after logging in"
   ([onboarding.md](onboarding.md#skipping-the-connected-screen)).
 - **No Pod yet?** Each provider is listed with its own "Create a Pod"
   button, which opens that provider's sign-up page in a new tab. Come
   back when you're done, and log in
-  ([onboarding.md](onboarding.md#offered-for-creating-a-pod)).
+  ([onboarding.md](onboarding.md#offered-for-creating-a-pod)). For
+  example, press "Create a Pod" beside solidcommunity.net, sign up in
+  the new tab, then pick solidcommunity.net under "Log in with your
+  Pod".
+
+Solid Memo stops a login that isn't safe, and says why. For example,
+when a provider's answer doesn't say which provider it's from, you see
+"Your provider did not say which provider it is, so Solid Memo stopped
+the login for safety." Under it, "Read more" links the security advisory
+that explains the check. Log in again, or pick another provider
+([authentication.md](authentication.md#the-issuer-on-the-providers-answer)).
 
 The first time you log in, Solid Memo asks which storage to use if your
 Pod has more than one, then a name for your instance and where in your
@@ -86,7 +98,10 @@ your profile that tells apps where your data is. It recommends your
 private one, and offers to create one if you have none. When your Pod
 has several, each says what Solid Memo knows of it, such as one that
 anyone can read. You can enter another type index in your Pod by its
-address too.
+address too. For example, keep "Private type index (Recommended)", and
+only you see that the instance exists. Choose "Public type index"
+instead, and anyone can see its name and where it is, though not open it
+unless you let them.
 
 ## On every screen
 
@@ -102,6 +117,13 @@ address too.
   Spanish › Browser, each part a link back up. Back and Forward work,
   and every screen has its own address to bookmark or open in a new tab
   ([routing.md](routing.md)).
+- **The logo dresses up** for a day or two at New Year, Easter,
+  midsummer, Halloween and Christmas. For example, on December 24 and 25
+  it's a Christmas one, and on the 26th the usual one is back.
+- **A line above the screen** says when a server asked Solid Memo to
+  wait. For example: "The server pod.example asked Solid Memo to slow
+  down. Trying again in 40 s." The seconds count down, you can go on
+  meanwhile, and the line goes away by itself.
 - **"Skip to content"** is the first thing the Tab key reaches.
 - **"Something went wrong"** takes a screen's place if it breaks, and
   the top and the footer stay. **Try again**, or **Go to the start**.
@@ -118,12 +140,16 @@ The deck list is home. From the top:
   shown, newest first, under the version's number.
   **Close** puts it away on this browser until a later version brings
   more. A first visit shows none, and a version that only fixes things
-  brings none.
+  brings none. For example, if version 9.1.0 brought a highlight, you'd
+  see "New in Solid Memo 9.1.0" and a sentence on it once, and not
+  again after **Close**.
 - **Message of the day**: once you have a deck or a course, a short
   line on about one day in three. It tells of a feature you may not know
   of, a way to take part in the project, or donating. Every device shows
-  the same message that day. **Hide for today** (the cross) puts it away
-  on this browser until the next day.
+  the same message that day. For example: "Did you know? Pressed the
+  wrong button while studying? U takes your last answer back." **Hide
+  for today** (the cross) puts it away on this browser until the next
+  day.
 - **Today**: once you've studied today, your streak (days in a row), a
   word of praise and the day's numbers, with a link to all your
   statistics ([statistics.md](statistics.md#the-today-strip)). Finish
@@ -137,8 +163,11 @@ The deck list is home. From the top:
   **Cram the leeches**, which crams every deck's leeches together.
   Cramming changes no due date. Go through every leech and you come
   back to a gold card, with a burst of sparkles, that says the cram is
-  complete. **Cram again** goes through them once more, if you like. It may come the same day as the
-  message of the day. **Hide for today** (the cross) puts it away on
+  complete. **Cram again** goes through them once more, if you like. For
+  example, "You have 3 leeches: cards you keep forgetting." Press **Cram
+  the leeches**, recall all three, and the card says "Cram complete!"
+  for the rest of the day. It may come the same day as the message of
+  the day. **Hide for today** (the cross) puts it away on
   this browser until the next day.
 - **Your courses**: each course you've added and not finished, started
   or not, with how many of its chapters are done and a button to start
@@ -169,7 +198,9 @@ The deck list is home. From the top:
   out a little differently from row to row. A course turns gold only
   once you've finished every chapter and learned every card of it. It
   says "Course completed" after its name and gets a
-  larger star and more small ones. Click a deck's name to open its page. A
+  larger star and more small ones. For example, a deck of 20 cards at 5
+  new cards a day turns gold on the fourth day, once you've met the last
+  five. Click a deck's name to open its page. A
   library deck says "New release" after its name when the library has a
   newer release, and its page offers the update. A new instance with no
   decks offers the course for newcomers here: "Start the course".
@@ -177,6 +208,9 @@ The deck list is home. From the top:
   "Open in Studio", **Pause** (or **Resume**), Rename, moves up, down
   and into groups, and "Delete deck". Drag a deck onto another to make a
   group, and in and out of groups. Deleting a group keeps its decks.
+  For example, drag "Korean verbs" onto "Korean nouns": both are now in
+  a group called "New group", and **Rename** in its menu makes it
+  "Korean".
 
 ### Pausing a deck
 
@@ -221,7 +255,9 @@ with a **Study** button, and shows:
 
 Its buttons lead to **Preferences** (the deck's name, its own daily
 limits, the language its cards are shown in first, and the languages
-of its text), the **Browser** (its cards) and **Open in Studio**.
+of its text), the **Browser** (its cards) and **Open in Studio**. For
+example, set New cards per day to 2 for one hard deck, and the others
+keep the 5 of your preferences.
 
 ## Studying
 
@@ -249,12 +285,17 @@ session is over it says so, with "End session" under it and Undo
 beside it.
 
 A deck you study both ways asks each card front to back and back to
-front, each on its own schedule.
+front, each on its own schedule. For example, a card with "France"
+and "Paris" asks you for France's capital and, separately, for the
+country Paris is the capital of. You may know the first for weeks while
+the second still comes back daily.
 
 A card with a picture? Tap the picture to see it as large as the
 screen allows. Pinch to zoom in, or double tap a spot to zoom in on it
 and double tap again to zoom back out; drag to look around. Tap once,
-press Escape, or throw the picture up or down to put it back.
+press Escape, or throw the picture up or down to put it back. For
+example, on a card of the Famous paintings deck, tap the painting, then
+double tap a face to see it close up.
 
 A deck or course you added from a link keeps its pictures hidden until
 you press **Show pictures from** the server they're on, as that server
@@ -273,10 +314,13 @@ reports ([deck-library.md](deck-library.md#reporting-a-mistake)).
 
 A leech is a card you keep forgetting: 4 times or more in its reviews of
 the last 12 months. It stops being one once you've recalled it 3 times
-in a row since you last forgot it, in each direction you study it in. **Cram the leeches**, under a deck's hardest cards,
-asks that deck's leeches now, due or not, shuffled. You answer them as
-in a study session, and a card you get wrong comes back later in the
-cram. At the end, **Cram again** goes through them once more, as often
+in a row since you last forgot it, in each direction you study it in.
+For example, you forget "ephemeral" for the fourth time since spring, and
+it's a leech. Recall it in your next three reviews, and it's let go.
+
+**Cram the leeches**, under a deck's hardest cards, asks that deck's
+leeches now, due or not, shuffled. You answer them as in a study
+session, and a card you get wrong comes back later in the cram. At the end, **Cram again** goes through them once more, as often
 as you like. Under the leeches on the statistics' Memory tab, **Cram the
 leeches** does the same for all your decks, each card's heading naming
 its deck.
@@ -315,7 +359,9 @@ Arabic has four: Basic Arabic and the most common nouns, verbs and
 adjectives.
 
 - Click a deck to read what it covers, who made it, its license and
-  sources, and **Browse cards** to list its cards.
+  sources, and **Browse cards** to list its cards. More than five
+  sources are folded away: for example, Reading Hangul says "13
+  sources", and a click lists them.
 - **Preview** shows its cards at random, recording nothing. A course's
   preview lists its chapters: open one to read each step's theory and
   answer its questions, as the course asks them.
@@ -371,8 +417,10 @@ tabs, each a link of its own, hold
   figures; over all time, the cards you've started and grown mature and
   about how long you've studied. "Download my answers (CSV)" saves the
   range's answers on your device as a spreadsheet file, sending nothing
-  anywhere. Your streaks, the calendar, and this week and month on
-  Activity look back a year, whatever the range.
+  anywhere. For example, pick the last 30 days and press it: the file
+  has a row for each answer, with its time, deck, card and grade. Your
+  streaks, the calendar, and this week and month on Activity look back a
+  year, whatever the range.
 - **Activity**: what each recent day held, the weekdays you study, this
   week and month beside the last, and about how long you study; folded
   away, the hours you study in and how your cards grew week by week.
@@ -420,6 +468,11 @@ These stay in your Pod with your answers, and nothing turns them off
 | After logging in | Whether logging in shows the screen that says your Pod is connected. Each instance keeps the choice; logging in skips the screen only when it's off in every one, and shows it when one's preferences can't be read or saved ([onboarding.md](onboarding.md#skipping-the-connected-screen)). Not offered to a guest. |
 | Developer mode | Shows developer tools: your WebID document, and a check of the instance against Solid Memo's data shapes. |
 
+For example, with "Day starts at" at 4, what you study at 1 in the
+morning on Tuesday still counts for Monday. If another app writes
+something Solid Memo can't use into one deck, that deck says "Set aside:
+its data needs fixing", and you study the others as usual.
+
 Press **Save**. A deck's own preferences can set daily limits for that
 deck, where an empty field follows these, and show its cards in another
 language ([Languages](#languages)).
@@ -430,7 +483,9 @@ the entries earlier versions added to your Pod's type indexes for each
 kind of this instance's data. Press **Remove old registrations** to
 take them out. Your data doesn't change, the instance stays on your
 list, and entries other apps added stay where they are
-([data-model.md](data-model.md#registrations)).
+([data-model.md](data-model.md#registrations)). For example, it may list
+"Decks: in your private type index" and "Cards: in your private type
+index". Press the button, and it says "Removed."
 
 ## Languages
 
@@ -465,9 +520,12 @@ Pod too.
 
 Right-to-left text, such as Arabic, runs right to left:
 on a card, where Arabic starts at the right, in a deck's name, and
-inside an English sentence, which keeps its punctuation in place. The
-screens stay left to right, since none of the app's languages is
-written right to left.
+inside an English sentence, which keeps its punctuation in place. For
+example, a card of the Basic Arabic deck shows
+السَّلَامُ عَلَيْكُمْ from the right. Its back, "hello (peace be upon you)",
+runs from the left, and so does its note, with the Arabic reply
+وَعَلَيْكُمُ السَّلَام inside it. The screens stay left to right, since none
+of the app's languages is written right to left.
 
 ## Theme
 
@@ -518,7 +576,10 @@ You can study it, but no answer or edit is saved to those documents,
 and removing the deck only takes it off the list. If they're
 the deck's, press **These are this deck's documents**, check the
 addresses once more and press **Mark them as the deck's**. The deck
-then works like any other.
+then works like any other. For example, you once moved a deck's cards
+from the instance's folder to `/archive/spanish.ttl`. The deck is listed
+with that address: you recognize it, confirm it, and your answers are
+saved again.
 
 Some decks have no such button: those with a document outside the
 instance's folder, when Solid Memo finds no Pod of yours that holds both

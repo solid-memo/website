@@ -2621,7 +2621,10 @@ the library's releases are
   - The themes are in groups: the EU's data theme EDUC; Solid Memo's
     optional topics (`TOPICS`, from [topics.ttl](../ns/vocab/topics.ttl)),
     named in the reader's language, each narrower one under its broader
-    one; and any other, by its IRI, to keep or leave out.
+    one; and any other, by its IRI, to keep or leave out. For example,
+    a release of Swedish verbs has "Education, culture and sport (EDUC)"
+    checked under the EU's data theme, and "Swedish" under Solid Memo's
+    topics, so the library lists it among the Swedish decks.
   - Of the languages and themes outside these tables, the screen lists
     at most `OTHER_CHOICE_LIMIT` of each, and says how many more the
     release states; those it doesn't list stay in the release. It looks
