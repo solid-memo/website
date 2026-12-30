@@ -1052,11 +1052,13 @@ Only an admin of the repository can change these. All are done, as
 
 ### Small fixes this assessment found
 
-Found on 2026-12-30, and not made yet.
+Found on 2026-12-30. The scores above are still the assessment's; the
+next one counts what the fixes made since change.
 
-- **Open.** **standards.md's four gaps:** N-Triples, RDF 1.2's base
+- **Done.** **standards.md's four gaps:** N-Triples, RDF 1.2's base
   direction, WAI-ARIA and Controlled Identifiers. Its IndexedDB row says
-  "W3C specification", where the page it links is a Working Draft. *(11)*
+  "W3C specification", where the page it links is a Working Draft. RFC
+  6585, RFC 6750 and RFC 7519 are listed since too. *(11)*
 - **Open.** **The email address in Famous paintings 4 to 6.** privacy.md
   says that versions after the first 205 have none. The next version can
   leave it out, and the library's check can refuse an address in any
@@ -1076,9 +1078,13 @@ Found on 2026-12-30, and not made yet.
   links. `apps/web/.env.example` names an old path for the Pod
   providers' list, and configuration.md's counts of sentences and links
   are out of date. *(3, 10)*
-- **Open.** **The user guide**, without the logo for a holiday and the
+- **Done.** **The user guide**, without the logo for a holiday and the
   line shown while a server asks the app to wait. theme.md doesn't say
   that the logo comes in one color at a time. *(9)*
+- **Done.** **Examples** of each feature criterion 9 lists as shown by
+  neither a journey nor a worked example, and of others the user guide
+  describes, such as confirming a deck's documents, one deck's own
+  limits and downloading the answers. *(9)*
 - **Open.** **ROADMAP.md.** "Done recently" stops at 8.5. *(4)*
 - **Open.** **#1236 and #1246**, closed with no comment. Each needs a
   line naming the pull request that replaced it. *(7)*
@@ -1109,10 +1115,9 @@ These aren't met, and the settings and actions above don't close them:
   them release commits and Renovate's, and most older ones, link no
   issue. The requirement applies from 1.x (decision 12), and CI
   refuses a new commit that names no issue or advisory.
-- **Criterion 9, examples for all functionality**, for the features
-  and the text direction criterion 9 names.
-- **Criterion 11, every standard listed**, until standards.md has the
-  four specifications the small fixes above name.
+- **Criterion 9, examples for all functionality**, and **criterion 11,
+  every standard listed**, until the next assessment checks what the
+  small fixes above added.
 - **Criterion 12, the docs' coverage**: READMEs and export comments.
 - **Criterion 16, dependencies ready to use.** A decided gap (decision
   14), closed when each of the four
