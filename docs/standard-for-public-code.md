@@ -7,21 +7,22 @@ SHOULD or OPTIONAL. The project is committed to meeting the Standard,
 as the commitment badge in its
 [README](../README.md#the-standard-for-public-code) says.
 
-This is an assessment of `main` at `feb78041`, made on 2026-11-26.
-`feb78041` is the release commit of 8.5.7. Every requirement of the 16
-criteria, MUST, SHOULD and OPTIONAL, was checked again against the
-Standard's own list, the tree, its history and the settings GitHub's
-public API shows. About 1,970 commits have landed since the last
-assessment on `main`.
+This is an assessment of `main` at `97b7f196`, made on 2026-12-30.
+`97b7f196` is 8.21.1 with two later changes to this page. Every
+requirement of the 16 criteria, MUST, SHOULD and OPTIONAL, was checked
+again against the Standard's own list, the tree, its history and the
+settings GitHub's public API shows. 442 commits have landed since the
+last assessment.
 
-It replaces the assessments of 2026-10-18 (`main` at `befdae42`,
-3.11.0, #167), 2026-10-16 (`main` at `2b780237`, 2.1.1, #78) and
-2026-10-11 (the branch `standard-for-public-code`, on `main` at
-`cae0a9f`). It replaces the re-review of 2026-10-13 (`main` at
-`90652c08` with the branch `public-code-followup`) and the first one,
-of `main` at `18eace6` on 2026-10-10. A pass at 5.3.1 on 2026-10-22
-was never merged; its small fixes landed in #232 and #287. This page
-isn't a promise: items are checked off and re-assessed as they land.
+It replaces the assessments of 2026-11-26 (`main` at `feb78041`, 8.5.7),
+2026-10-18 (`main` at `befdae42`, 3.11.0, #167), 2026-10-16 (`main` at
+`2b780237`, 2.1.1, #78) and 2026-10-11 (the branch
+`standard-for-public-code`, on `main` at `cae0a9f`). It replaces the
+re-review of 2026-10-13 (`main` at `90652c08` with the branch
+`public-code-followup`) and the first one, of `main` at `18eace6` on
+2026-10-10. A pass at 5.3.1 on 2026-10-22 was never merged; its small
+fixes landed in #232 and #287. This page isn't a promise: items are
+checked off and re-assessed as they land.
 
 ## Summary
 
@@ -33,31 +34,27 @@ guidelines, governance, a security policy, CI with one required
 maintainer has since changed every setting it asked for
 ([GitHub settings](#github-settings)).
 
-Since 3.11.0, `main` has released 263 versions, up to 8.5.7, among
-them five major versions that each break a data format or what the
-app writes ([criterion 16](#16-document-codebase-maturity)). The
-project has published 397 security advisories, each fixed in a pull
-request but the first. Outside parties have taken part for the first
-time:
+Since the assessment at 8.5.7, `main` has released 58 versions, up to
+8.21.1, with no major version among them. The eleven small fixes that
+assessment found are made. The project has published 397 security
+advisories, each fixed in a pull request but the first. Outside parties
+take part:
 
-- a fork by Ponder Source runs its own deployment of the app;
-- issues from people outside the project led to Linked Web Storage
-  sign-in and to the type index work;
+- Ponder Source runs its own deployment of the app from its fork;
+- issues from people outside the project led to merged work, such as
+  Linked Web Storage sign-in and the order of new decks;
+- one of them opened the first discussion (#1248);
 - solidproject.org lists the app among its apps.
 
-One MUST went from met to partial:
-[standards.md](standards.md) lacks five OAuth and OpenID Connect
-specifications that the app's own Solid client implements, and a few
-other formats (criterion 11). Three SHOULDs went from not met to met:
-the listing on solidproject.org is a software catalog (criterion 14),
-and other parties use the code and shape the roadmap (criterion 3). The
-two of criterion 3 were first scored partial, and corrected on
-2026-12-30.
+One SHOULD went from partial to met: publishing code not in use
+(criterion 1). The MUSTs stay at 40/46. Criterion 11 stays partial:
+[standards.md](standards.md) has every specification the last assessment
+missed, but this one found four more it lacks.
 
 What's left ([What remains](#what-remains)): actions for the
-maintainer (search engines, a second reviewer), eleven small fixes,
-and gaps in criteria 3, 6, 7, 9, 11, 12, 14 and 16, those in 6, 7 and
-16 decided.
+maintainer (search engines, a second reviewer), nine small fixes, and
+gaps in criteria 3, 6, 7, 9, 11, 12, 14 and 16, those in 6, 7 and 16
+decided.
 
 ## Scorecard
 
@@ -67,7 +64,7 @@ counts as met, and the text says so.
 
 | # | Criterion | MUST | SHOULD | Verdict |
 |---|---|---|---|---|
-| 1 | [Code in the open](https://www.standardforpubliccode.org/criteria/code-in-the-open.html) | 3/3 | 0/1 | Compliant |
+| 1 | [Code in the open](https://www.standardforpubliccode.org/criteria/code-in-the-open.html) | 3/3 | 1/1 | Compliant |
 | 2 | [Bundle policy and source code](https://www.standardforpubliccode.org/criteria/bundle-policy-and-source-code.html) | 2/2 | 2/2 | Compliant |
 | 3 | [Make the codebase reusable and portable](https://www.standardforpubliccode.org/criteria/make-the-codebase-reusable-and-portable.html) | 2/2 | 6/8 | Compliant |
 | 4 | [Welcome contributors](https://www.standardforpubliccode.org/criteria/welcome-contributors.html) | 3/3 | 4/4 | Compliant |
@@ -83,51 +80,50 @@ counts as met, and the text says so.
 | 14 | [Make the codebase findable](https://www.standardforpubliccode.org/criteria/make-the-codebase-findable.html) | – | 5/8 | No MUSTs |
 | 15 | [Use a coherent style](https://www.standardforpubliccode.org/criteria/use-a-coherent-style.html) | 1/1 | 2/2 | Compliant |
 | 16 | [Document codebase maturity](https://www.standardforpubliccode.org/criteria/document-codebase-maturity.html) | 2/3 | 2/2 | Partial |
-| | **Total** | **40/46** | **39/51** | |
+| | **Total** | **40/46** | **40/51** | |
 
 A criterion is compliant when all its MUSTs are met. It's non-compliant
 when more than half of them aren't met, and partial otherwise.
 
-### What changed since 2026-10-18
+### What changed since 2026-11-26
 
-The assessment of 2026-10-18 scored 41/46 MUSTs and 36/51 SHOULDs.
+The assessment of 2026-11-26 scored 40/46 MUSTs and, with its two
+corrections, 39/51 SHOULDs.
 
-- **Criterion 11, every standard listed** (MUST): met to partial.
-  Since 7.x the app signs in through its own Solid client, which
-  implements PKCE, OpenID Connect Discovery, dynamic client
-  registration, the `iss` response parameter and RFC 8414's
-  well-known path, none of them in standards.md.
-- **Criterion 14, software catalogs** (SHOULD): not met to met, with
-  the listing on solidproject.org.
-- **Criterion 3, used by several parties and a roadmap shaped by
-  several parties** (SHOULDs): not met to met, with the Ponder Source
-  fork and the outside issues behind merged work. This assessment first
-  scored both partial, as it asked for a third party using the code and
-  for roadmap items other parties proposed. The Standard asks for
-  neither: the codebase is to be "in use by multiple parties", and the
-  roadmap "influenced by the needs of multiple parties". Corrected on
-  2026-12-30.
+- **Criterion 1, code not in use published** (SHOULD): partial to met.
+  The partial counted branches the maintainer hadn't pushed, a local
+  matter that isn't part of the project.
 
 Three verdicts kept their count with new evidence:
 
+- **Criterion 11, every standard listed** (MUST): still partial. The
+  specifications missing then are listed, and four others aren't.
 - **Criterion 9, examples for all functionality** (SHOULD): still
-  partial. Attaching an instance by its address now has a journey, and
-  a dozen features since 3.11.0 have neither a journey nor a worked
-  example.
-- **Criterion 12, contributions pass all tests** (MUST): still met.
-  One advisory's fix reached `main` from its private fork before CI ran
-  on it, and every later fix went through a pull request.
-- **Criterion 6, the commit counts**, recounted with one rule for every
-  merge commit. The assessment of 2026-10-18 counted a merge queue
-  merge whose body is only the pull request's title as having a body,
-  so its 113 commits with no body at `befdae42` were 156.
+  partial. A journey now crams a leech and finishes a day, and features
+  released since have no example.
+- **Criterion 16, ready dependencies** (MUST): still partial, for the
+  same four packages. Mermaid 13 no longer brings packages before 1.0.0.
 
-Everything else held, its text updated for what landed since: the
-regrouped packages, the public API's folder
-`semver-public-api-declaration/` (#1034), the prose check, three more
-deployment environments and the deck versions since.
+One fact was wrong before: the maintainer's email address is in three
+more deck versions than the 205 this page counted (criterion 1).
 
 ### Earlier scores
+
+Against the assessment of 2026-10-18 (41/46 and 36/51), the assessment
+of 2026-11-26, at 8.5.7, had one MUST go from met to partial and three
+SHOULDs go to met:
+
+- every standard listed (11), as standards.md lacked the sign-in
+  specifications the app's own Solid client implements;
+- software catalogs (14), with the listing on solidproject.org;
+- used by several parties, and a roadmap shaped by several parties (3).
+  It first scored both partial, asking for more than the Standard does,
+  and was corrected on 2026-12-30.
+
+It also recounted criterion 6 with one rule for every merge commit. The
+assessment of 2026-10-18 counted a merge queue merge whose body is only
+the pull request's title as having a body, so its 113 commits with no
+body at `befdae42` were 156.
 
 Against the assessment of 2026-10-16 (41/46 and 34/51), the
 assessment of 2026-10-18 had two SHOULDs go from partial to met, with
@@ -163,7 +159,7 @@ issue link), 7 (no second reviewer), 11 (standards not listed) and 16
 ## GitHub settings
 
 Some requirements depend on settings outside the repository. Their
-state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
+state on 2026-12-30, read from GitHub's and Zenodo's public APIs:
 
 - Discussions and issues are on; the wiki and projects are off. The
   repository's description is "Spaced-repetition flashcards and courses
@@ -194,7 +190,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   are on, with no open secret scanning alert. "Allow auto-merge" is on,
   so Renovate can add its pull requests to the merge queue.
 - CodeQL's default setup is on, with no open alert.
-- Every version from 1.0.0 to 8.5.7, 289 in all, has its tag and its
+- Every version from 1.0.0 to 8.21.1, 347 in all, has its tag and its
   GitHub release. Zenodo has archived all but 1.0.1 and 2.1.1 under
   the concept DOI.
 
@@ -217,24 +213,21 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   FSRS-6 schedulers and the library's rules ([policy.md](policy.md)).
 - MUST, met — no sensitive information about users or third parties, and
   no secrets in the tree or its history. The maintainer's email address
-  is in 205 of the 265 published deck versions, by his choice, and in
-  the code of conduct, as its contact
-  ([privacy.md](privacy.md#what-the-project-has-published)). The other
-  60 give the issue tracker as their contact; every version since 2.1.1
-  does. The Studio's release check for the library flags an email
-  address, and its release screen writes the contact (#166). Since
-  `ccc7e0e8`, a test fixture names the maintainer's address too, which
-  privacy.md doesn't list
-  ([Small fixes](#small-fixes-this-assessment-found)).
-- SHOULD, partial — publish code not in use. The history, the pull
-  requests, the old deck and shape versions, every released version and
-  the unmerged branches on GitHub are public. Each release is tagged,
-  with its docs in the repository at its tag and, since 3.3.0, in an
-  archive on its GitHub release
-  ([deployment.md](deployment.md#older-releases-docs)). The 17 leftover
-  `pc/*` and `*-backup` branches are gone. The verdict counted the
-  branches the maintainer hadn't pushed. Those are a local matter, not
-  part of the project, and no reason for partial in a later assessment.
+  is in the code of conduct, as its contact, and in 208 of the 271
+  published deck versions
+  ([privacy.md](privacy.md#what-the-project-has-published)).
+  - 205 name it as their creator's `foaf:mbox`, by his choice. The other
+    66 give the issue tracker as their contact; every version since
+    2.1.1 does.
+  - Three of those 66, Famous paintings 4 to 6, hold the address in the
+    recorded command that made them. The library's check and the
+    Studio's read only `foaf:mbox`, and privacy.md doesn't say so
+    ([Small fixes](#small-fixes-this-assessment-found)).
+- SHOULD, met — publish code not in use. The history, the pull requests,
+  the old deck and shape versions and every released version are public.
+  Each release is tagged, with its docs in the repository at its tag
+  and, since 3.3.0, in an archive on its GitHub release
+  ([deployment.md](deployment.md#older-releases-docs)).
 - OPTIONAL, met — the footer on every screen links to the About page,
   the docs, the source code, the commit, the changelog, the issue
   tracker and Discussions
@@ -274,7 +267,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   GitHub Pages deploy deploys only released versions, so a fork using
   it releases its own, with its own deploy key
   ([releasing.md](releasing.md#the-deploy-key)), and serves its own
-  releases' docs.
+  releases' docs. The site's address follows `CNAME` (#1252).
   [Ponder Source's fork](https://github.com/pondersource/solid-memo)
   does so, with its own domain, since 2026-11.
 - MUST, met — no dependency on secret or proprietary software or
@@ -309,11 +302,11 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 
   What Ponder Source's fork had to change by hand led to #1252 and
   #1253.
-- SHOULD, not met — developed by several parties. Of the 2,603 commits
-  on `main`, 2,094 are the maintainer's, 219 Renovate's and 289 the
-  release's. One, `89796353`, has a placeholder author, from a test of
-  the maintainer's. No pull request from another person has been
-  opened.
+- SHOULD, not met — developed by several parties. Of the 3,045 commits
+  on `main`, 2,372 are the maintainer's, 324 Renovate's, 347 the
+  release's and one the project's taxonomy app's. One, `89796353`, has a
+  placeholder author, from a test of the maintainer's. No pull request
+  from another person has been opened.
 - SHOULD, met — configuration rather than code.
 - SHOULD, met — localizable. The app speaks six languages, and card
   text written right to left, such as the Arabic decks', keeps its
@@ -326,22 +319,22 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   Still written for this deployment, and listed in
   [reuse.md](reuse.md#6-what-you-edit-by-hand) as files to edit by
   hand:
-  - `index.html`'s absolute URLs on solid-memo.com (the canonical link,
-    `og:url`, `og:image`, and the JSON-LD `url`, `@id` and `image`), its
-    description and its app-store block;
-  - the About page, with its address and its links to this repository;
+  - `index.html`'s description and the developer its app-store block
+    names;
+  - the About page's text;
   - Solid Memo's wordmark and logo;
   - the screenshots of the app;
-  - `CNAME`, the domain the build writes `sitemap.xml` and `robots.txt`
-    on;
+  - `CNAME`, the one place the site's address is written;
   - `publiccode.yml`;
   - the README;
-  - the journeys' job and its report's repository and host;
+  - the journeys' and the Storybook's jobs, with the repository and host
+    each publishes to;
   - the docs, which the build publishes and which describe this
     deployment.
 
-  The Storybook's job names its repository and host, which reuse.md
-  doesn't list ([Small fixes](#small-fixes-this-assessment-found)).
+  reuse.md doesn't list the contact every new library deck must name,
+  this project's issue tracker, or a few files such as `CITATION.cff`
+  ([Small fixes](#small-fixes-this-assessment-found)).
   The footer's credit to antwika stays, by choice. The tree names no
   path on the maintainer's machine, but three old commits on `main`
   do.
@@ -357,7 +350,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   issue forms, or in a pull request from a fork, which CI runs on. Every
   pull request, the maintainer's and Renovate's included, is merged
   through the merge queue (#76). People outside the project have opened
-  eight issues, and none has opened a pull request.
+  ten issues, and none has opened a pull request.
 - MUST, met — contribution guidelines in [CONTRIBUTING.md](../CONTRIBUTING.md).
 - MUST, met — governance in [GOVERNANCE.md](../GOVERNANCE.md). It,
   `.github/CODEOWNERS` and CODE_OF_CONDUCT.md name the maintainer's
@@ -371,8 +364,8 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 - SHOULD, met — the engagement of organizations: GOVERNANCE.md says
   none is committed.
 - SHOULD, met — a public roadmap in [ROADMAP.md](../ROADMAP.md). Its
-  "Done recently" lists what came after 1.0.0 up to 6.4.0, and leaves
-  out the 2 major versions and 238 releases since
+  "Done recently" lists what came after 1.0.0 and names the work people
+  outside the project asked for, up to 8.5
   ([Small fixes](#small-fixes-this-assessment-found)).
 - SHOULD, met — activity statistics: the README's badges for commit
   activity, the last commit and the contributors, and links to GitHub's
@@ -391,8 +384,8 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 - MUST, met — the README links the issues and the pull requests.
 - MUST, met — communication channels. The README, CONTRIBUTING.md,
   the issue forms, the app's footer (#113) and the message of the day
-  send questions to Discussions, where no discussion has been opened
-  yet. The project talks only in public and in writing (issues,
+  send questions to Discussions, where a learner opened the first one
+  on 2026-12-26 (#1248). The project talks only in public and in writing (issues,
   Discussions, pull requests and commit messages), with no chat and no
   calls; only security and code of conduct reports are private
   (decision 13, [GOVERNANCE.md](../GOVERNANCE.md#where-the-project-talks)).
@@ -407,17 +400,17 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 
 - MUST, met — every file is in Git.
 - MUST, partial — decisions in commit messages.
-  - Of the 2,603 commits on `main` at `feb78041`, 985 have no body once
+  - Of the 3,045 commits on `main` at `97b7f196`, 1,213 have no body once
     their trailers are left out, 96 of them from before 1.0.0
     (`d5d13c84`).
-  - Since 1.0.0, 889 of the 2,196 commits have none: 770 merge commits
-    whose message names the pull request that says why, 118 release
+  - Since 1.0.0, 1,117 of the 2,638 commits have none: 940 merge commits
+    whose message names the pull request that says why, 176 release
     commits and one merge of `main` into a branch (`094e64be`), which CI
     now refuses.
   - Every other commit since 1.0.0 has a body, which CONTRIBUTING.md
-    asks to say why: all 1,005 of the maintainer's and all 131 of
-    Renovate's. Renovate's (`commitBody` in `renovate.json5`) give each
-    update, from what version to what, where, its source and release
+    asks to say why: all 1,119 of the maintainer's, all 230 of
+    Renovate's and the taxonomy app's one. Renovate's (`commitBody` in
+    `renovate.json5`) give each update, from what version to what, where, its source and release
     notes, and why. Each release commit carried its changelog until
     6.29.21. Since, its message is its subject alone,
     `chore(release): X.Y.Z`, and the changelog is in `CHANGELOG.md` and
@@ -430,13 +423,13 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   - The history can't change, so this stays partial; it applies from
     1.x (decision 12).
 - MUST, partial — commit messages link to issues and discussions.
-  - Of the 2,603 commits, 1,432 link an issue or a pull request; since
-    1.0.0, 1,418 of 2,196. Another 428 since 1.0.0 name a security
+  - Of the 3,045 commits, 1,695 link an issue or a pull request; since
+    1.0.0, 1,681 of 2,638. Another 451 since 1.0.0 name a security
     advisory (`Refs: GHSA-…`) instead, as CONTRIBUTING.md asks of a
     security fix.
   - Since the commit checks (#92), every commit of the maintainer links
-    one or the other. Of the 350 since 1.0.0 that link nothing, 210 are
-    release commits, 130 are Renovate's and two are merges: `094e64be`
+    one or the other. Of the 506 since 1.0.0 that link nothing, 268 are
+    release commits, 228 are Renovate's and two are merges: `094e64be`
     and `05078e24`, an advisory's fix
     ([criterion 12](#12-use-continuous-integration)). The other eight
     are the Arabic decks and the fix released as 1.0.1, rebased onto
@@ -454,12 +447,12 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 - SHOULD, met — guidelines ask for one logical change per commit.
 - SHOULD, met — released versions marked. semantic-release tags each
   version `vX.Y.Z` and makes a GitHub release of it, `v1.0.0` to
-  `v8.5.7`, protected by the ruleset "version tags"
+  `v8.21.1`, protected by the ruleset "version tags"
   ([releasing.md](releasing.md)).
 - SHOULD, met — diff-friendly formats: CONTRIBUTING.md asks for text
   formats, and `.gitattributes` fixes the line endings.
-- OPTIONAL, partial — signed commits and an email address. 932 of the
-  2,603 commits are signed, each by GitHub: the merge commits, most of
+- OPTIONAL, partial — signed commits and an email address. 1,196 of the
+  3,045 commits are signed, each by GitHub: the merge commits, most of
   Renovate's and one edit on the web. The maintainer's own and the
   release commits aren't. Every commit has an author's email address,
   one of them a placeholder (`89796353`).
@@ -471,14 +464,13 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   - The maintainer merges his own pull requests without review, a
     temporary exception GOVERNANCE.md states, and Renovate merges its
     own once CI passes.
-  - Of the 780 pull requests merged into `main` since `90652c08`, 646
-    are the maintainer's and 134 Renovate's. Only #55 has an approval,
-    from the maintainer.
-  - Of the 708 merged since 3.11.0, #174 to #1058, 588 are the
-    maintainer's and 120 Renovate's, 44 of those merged by Renovate
-    itself. None has an approval. The only reviews are CodeQL's
-    comments on nine of them.
-  - The 289 release commits reach `main` with no pull request, from the
+  - Of the 942 pull requests merged into `main` since `90652c08`, 712
+    are the maintainer's, 229 Renovate's and one the taxonomy app's.
+    Only #55 has an approval, from the maintainer.
+  - Of the 170 merged since 8.5.7, 70 are the maintainer's, 99
+    Renovate's and one the taxonomy app's. None has a review. Renovate
+    merged six of its own, and the maintainer the rest.
+  - The 347 release commits reach `main` with no pull request, from the
     `release` environment, holding only what semantic-release writes
     from commits already merged. One advisory's fix reached `main` from
     its private fork with no pull request (`05078e24`).
@@ -488,9 +480,12 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   reviewed a change yet. A decided gap.
 - MUST, met — a written reason for every declined contribution,
   required by GOVERNANCE.md and CONTRIBUTING.md, public by decision 13.
-  Since 2026-10-18, two pull requests were closed without a merge, each
-  with its reason (#229, #925), and Renovate closed one of its own as
-  no longer needed (#702).
+  - No pull request from outside the project exists to decline.
+  - Since 8.5.7 the maintainer closed two of Renovate's pull requests
+    (#1236, #1246). Neither says why: the same updates were merged in
+    #1240 and #1247
+    ([Small fixes](#small-fixes-this-assessment-found)).
+  - Renovate closed one of its own as no longer needed (#1113).
 - SHOULD, met — review checks the standards, the architecture and the
   decisions: CONTRIBUTING.md's review checklist for the reviewer.
   `npm run check:boundaries` enforces the import rules, and CI runs
@@ -539,14 +534,18 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
     ([onboarding.md](onboarding.md)), Linked Web Storage
     ([lws.md](lws.md)) and the Client ID Document
     ([authentication.md](authentication.md)).
-  - Two cosmetic changes are in no page: the question's text shrinks
-    with its length, which [theme.md](theme.md) contradicts, and the
-    logo comes in one color at a time.
+  - What came since 8.5.7 is described too, such as the suggested cram,
+    letting a leech go and the one menu at the top. The logo for a
+    holiday and the line shown while a server asks the app to wait are
+    only in the developers' pages, [theme.md](theme.md) and
+    `architecture.md`.
+  - One cosmetic change is in no page: the logo comes in one color at a
+    time.
   - The site serves these docs at `/docs/`, and the about page, the
     site's page without script and `publiccode.yml` link to them.
 - MUST, met — how to install and run, in the README.
 - MUST, met — examples of the key functionality: the user guide and the
-  28 journeys of the
+  29 journeys of the
   [user journeys](https://journeys.solid-memo.com/) report.
 - SHOULD, met — an overview for a wide audience: the README's "About"
   and the about page.
@@ -561,20 +560,27 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   - Journeys show most features since 3.11.0: the FSRS-6 switch,
     palettes, a card's and a course's language, the course preview, a
     release's link to try it, the Graph, pausing a deck and attaching
-    an instance by its address. The user guide's table of journeys
-    leaves out nine of the 28.
+    an instance by its address. The user guide's table names
+    all 29.
+  - Since 8.5.7, journeys also cram a leech, finish a day, run the app
+    in Swedish, Korean and German, and browse a library deck's cards
+    before it's imported.
   - Neither a journey nor a worked example shows these:
     - a release's themes, the message of the day and the highlights
       of what's new;
-    - the gold rows and stars of a finished day or course;
-    - zooming a picture and cramming a leech;
+    - the gold rows and stars of a learned deck or a finished course;
+    - the suggested cram, and letting a leech go;
+    - the logo for a holiday, and the wait a server asks for;
+    - zooming a picture;
     - choosing a type index and removing old registrations;
     - remembering the WebID, the advisory link of a stopped login and
       a folded sources list.
   - No journey shows text written right to left.
 - SHOULD, met — the components and their relations, in
   [architecture.md](architecture.md), which follows the packages'
-  groups by role (#1020).
+  groups by role (#1020). Its table is right, but its diagram of the
+  packages' dependencies leaves out the Solid clients' two packages
+  ([Small fixes](#small-fixes-this-assessment-found)).
 - SHOULD, met — CI checks the docs: markdownlint, cspell, lychee, the
   prose check (`npm run lint:prose`), the docs' diagrams drawn at build
   time, and the docs' index, [docs.ttl](docs.ttl), which `check:docs`
@@ -594,8 +600,9 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
     Solid client ([authentication.md](authentication.md)), Linked Web
     Storage, the Storybook ([storybook.md](storybook.md)) and the
     courses' languages.
-  - A few pages are behind, the user guide's sign-up and sign-in steps
-    among them ([Small fixes](#small-fixes-this-assessment-found)).
+  - A few passages are behind, such as the glossary's count of GitHub
+    environments and what vendor-code.md says of Mermaid
+    ([Small fixes](#small-fixes-this-assessment-found)).
 - MUST, met — the source code is in English.
 - MUST, met — the bundled policy is in English.
 - SHOULD, met — terms explained.
@@ -607,9 +614,9 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   - Other terms are explained or linked where they're used, such as the
     merge queue ([testing.md](testing.md#the-merge-queue)), Linked Web
     Storage (`lws.md`), the Client ID Document (`authentication.md`)
-    and Mermaid ([markdown.md](markdown.md)). Linked Web Storage and the
-    Client ID Document are used on several pages each and have no
-    glossary entry.
+    and Mermaid ([markdown.md](markdown.md)). The glossary explains Linked
+    Web Storage and the Client ID Document too. CORS, used in two
+    pages, is explained in neither.
 - SHOULD, met — a plain reading level. Long pages open with a plain
   summary. style.md's writing rules ask for short sentences and
   everyday words, and `npm run lint:prose` checks them on every page
@@ -635,15 +642,17 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
     Zenodo's metadata (#232), `dcterms:subject`, Linked Web Storage,
     RFC 8693 and RFC 9728, CommonMark and GFM's tables, the Client ID
     Document, IndexedDB and Web Locks.
-  - The app's own Solid client implements PKCE (RFC 7636), OpenID
-    Connect Discovery 1.0, dynamic client registration (RFC 7591), the
-    `iss` response parameter (RFC 9207) and RFC 8414's well-known path.
-    standards.md's OpenID Connect row says only "under Solid-OIDC".
-  - Not listed either: the reference data `dcterms:subject` points to
-    (Wikidata, the JobTech taxonomy and the Rijksmuseum's IRIs),
-    Wikidata's entity data, JPEG and the IIIF Image API for card
-    pictures, and the `prefers-contrast` and `forced-colors` media
-    features.
+  - Since 8.5.7 it has added all that assessment found missing. That is
+    the sign-in specifications of the app's own Solid client, such as
+    PKCE and OpenID Connect Discovery 1.0, the subject reference data,
+    card pictures' formats and the contrast media features.
+  - Four that the code uses aren't listed:
+    - N-Triples, the format the guest's pod is kept in;
+    - RDF 1.2's base direction, which the app keeps on text and writes
+      back;
+    - WAI-ARIA, which the screens' roles and states follow;
+    - Controlled Identifiers, the documents Linked Web Storage sign-in
+      reads.
 - MUST, met — the drafts and de facto ones don't hinder reuse
   (standards.md), Linked Web Storage and the Markdown extensions among
   them.
@@ -684,6 +693,9 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
     Its push run on `main` was its first CI, and it passed before the
     release. Every advisory's fix since went through a pull request, and
     the ruleset's bypass list no longer lets such a merge past.
+  - Since 8.5.7, 170 pull requests and 58 release commits reached
+    `main`. Each merge passed CI in the merge queue, and each release
+    commit after its push.
   - The interop workflow's advisory servers don't gate, by design
     (`testing.md`), nor does CodeQL, which scans pull requests from the
     repository's own branches, not forks
@@ -691,7 +703,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
 - MUST, met — guidelines for structuring contributions in
   CONTRIBUTING.md and the pull request template.
 - MUST, met — an active contributor who reviews contributions: the
-  maintainer, with 289 releases since 2026-10-13, 263 since 3.11.0, a
+  maintainer, with 347 releases since 2026-10-13, 58 since 8.5.7, a
   thin margin (criterion 7).
 - SHOULD, met — test results are public, a fork's pull request's too.
 - SHOULD, met — one issue per pull request, as CONTRIBUTING.md asks;
@@ -736,9 +748,9 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   agreement ([CONTRIBUTING.md](../CONTRIBUTING.md#licensing)).
 - SHOULD, met — machine-readable notices in every file, by REUSE. The
   `docs` job, which `ci-ok` needs, runs `reuse lint`
-  ([style.md](style.md#licenses)) over the 2,638 files REUSE reads,
+  ([style.md](style.md#licenses)) over the 2,689 files REUSE reads,
   `semver-public-api-declaration/` included. It passed in the merge
-  queue's run of `feb78041`'s parent. `npm run check:reuse` checks that
+  queue's run of `97b7f196`. `npm run check:reuse` checks that
   each deck is listed under the license it states.
 - OPTIONAL, met — several licenses: MIT for the code and the docs,
   each deck's own license, and Apache-2.0 and CC-BY-4.0 for the
@@ -758,22 +770,24 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   readers: [solid-memo.com/about](https://solid-memo.com/about/), for
   learners, deck authors, technologists and decision makers.
 - SHOULD, not met — findable by name in a search engine. A web search
-  for "Solid Memo" on 2026-11-26 didn't find the project, and the site
-  isn't registered with any search engine.
+  for "Solid Memo flashcards" on 2026-12-30 didn't find the project. One
+  that also named Solid Pods found the GitHub releases and
+  solidproject.org's listing, but not the site. The site isn't
+  registered with any search engine.
 - SHOULD, not met — findable by the problem it solves: a web search for
-  spaced-repetition flashcards kept in a Solid pod, on 2026-11-26,
-  didn't find it.
+  an open source flashcard app that leaves learners their own data, on
+  2026-12-30, didn't find it.
 - SHOULD, met — a persistent identifier whose entry names the major
   contributors, the repository and the website.
   - Zenodo gives each GitHub release a DOI. The concept DOI,
     [10.5281/zenodo.23351087](https://doi.org/10.5281/zenodo.23351087),
-    is in `CITATION.cff` and the README, and resolves to 8.5.7.
+    is in `CITATION.cff` and the README, and resolves to 8.21.1.
   - Zenodo doesn't take `CITATION.cff`'s `url`, so `.zenodo.json` lists
     the website (#165). Every entry since 3.11.0 names the author, the
     repository and solid-memo.com
     ([releasing.md](releasing.md#what-a-release-does)).
   - Software Heritage's copy of the code (#131) names the repository
-    alone, and was last visited on 2026-11-26.
+    alone, and was last visited on 2026-12-27.
 - SHOULD, met — machine-readable metadata: `publiccode.yml`, checked in
   CI, whose `documentation` is the docs on the site; `CITATION.cff`; and
   `.zenodo.json`, which Zenodo reads from each release.
@@ -795,7 +809,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
   markdownlint, cspell and the prose check, in `npm run check` and CI.
   - Biome's lint fails on modules that import each other in a circle,
     and on a function with a cognitive complexity above 30, lowered
-    from 75 in three steps (#183, #243, #526).
+    from 87 in three steps (#183, #243, #526).
   - A Biome plugin of the project's own refuses spreading a large array
     into `push` (#766).
   - A rule is turned off only for the files its reason names
@@ -824,6 +838,7 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
     - 7.0.0, the type index no longer registers each data class;
     - 8.0.0, the app no longer repairs or removes data that doesn't fit
       the shapes.
+  - No version since 8.0.0 breaks anything.
 - MUST, met — maturity stated. The README, the about page and
   `publiccode.yml` (`developmentStatus: stable`) say the app is stable
   from 1.0.0, its first version, and the releases page lists each
@@ -840,9 +855,10 @@ state on 2026-11-26, read from GitHub's and Zenodo's public APIs:
       `@inrupt/solid-client` 4;
     - `process` 0.11, final at 0.11 by its maintainer's choice.
   - The check covers the app's own Solid client too, which adds none.
-  - Mermaid, which draws the docs' diagrams at build time, brings
-    packages before 1.0.0 too, none of them shipped; vendor-code.md
-    names them.
+  - Development tools bring packages before 1.0.0 too, none of them
+    shipped. vendor-code.md names Mermaid as the only such tool, but
+    Mermaid 13 brings none, and markdownlint-cli2 is itself one
+    ([Small fixes](#small-fixes-this-assessment-found)).
   - While the app was in beta, no version was declared ready, and this
     held.
 - SHOULD, met — a summary of changes, in [CHANGELOG.md](../CHANGELOG.md).
@@ -1029,46 +1045,43 @@ Only an admin of the repository can change these. All are done, as
   2026-10-18, with CSS Color, GraphQL and JSON (#232). *(11)*
 - **Done.** **The five gaps of the pass at 5.3.1** in the docs and the
   release notes (#281, #287).
+- **Done.** **The eleven small fixes of the assessment of 2026-11-26**
+  in standards.md, ROADMAP.md, the user guide, theme.md, the glossary,
+  reuse.md, releasing.md, GOVERNANCE.md and a test's fixture (#1072).
+  *(1, 3, 4, 7, 9, 10, 11, 12)*
 
 ### Small fixes this assessment found
 
-Found on 2026-11-26, and made since. The scores above are still the
-assessment's; the next one counts what these change.
+Found on 2026-12-30, and not made yet.
 
-- **Done.** **standards.md's sign-in specifications.** The OpenID
-  Connect row names neither PKCE (RFC 7636), OpenID Connect Discovery
-  1.0, dynamic client registration (RFC 7591), RFC 9207 nor RFC 8414's
-  well-known path, which `solid-memo-client` implements. *(11)*
-- **Done.** **standards.md's other gaps:** the reference data
-  `dcterms:subject` points to, Wikidata's entity data, JPEG and the
-  IIIF Image API for card pictures, and the `prefers-contrast` and
-  `forced-colors` media features. *(11)*
-- **Done.** **ROADMAP.md.** "Done recently" stops at 6.4.0, and names
-  none of the work outside parties asked for. *(3, 4)*
-- **Done.** **The user guide's journeys.** Its table leaves out nine of
-  the 28 journeys, among them `pause-deck` and `pod-safety`, which show
-  features the guide describes. *(9)*
-- **Done.** **The user guide's sign-in.** It says "Create a Pod" opens
-  a provider's sign-up page, where there's now one button per provider
-  (#283), and doesn't mention the box that remembers the WebID. *(10)*
-- **Done.** **theme.md's question size.** It says the window's width
-  alone sizes the question, which shrinks with its length too. *(9,
-  10)*
-- **Done.** **The glossary**, without Linked Web Storage and the Client
-  ID Document, each used on several pages. *(10)*
-- **Done.** **reuse.md's list of what to edit**, without the
-  Storybook's job, which names its repository and host. *(3)*
-- **Done.** **privacy.md**, which names the deck versions and the code
-  of conduct as where the maintainer's address is published, not the
-  test fixture in `importedAuthors.test.ts` (`ccc7e0e8`). The fixture
-  could use an `example.invalid` address instead. *(1)*
-- **Done.** **releasing.md's skipped queue.** It says a change can
-  reach `main` through a ruleset bypass, such as a merge from an
-  advisory's private fork. The bypass list names only "Deploy keys",
-  so such a merge needs a bypass added first. *(12)*
-- **Done.** **GOVERNANCE.md's merging.** It says every change reaches
-  `main` through a pull request that passes CI, and names neither the
-  release commits nor `05078e24`. *(7, 12)*
+- **Open.** **standards.md's four gaps:** N-Triples, RDF 1.2's base
+  direction, WAI-ARIA and Controlled Identifiers. Its IndexedDB row says
+  "W3C specification", where the page it links is a Working Draft. *(11)*
+- **Open.** **The email address in Famous paintings 4 to 6.** privacy.md
+  says that versions after the first 205 have none. The next version can
+  leave it out, and the library's check can refuse an address in any
+  text, not only in `foaf:mbox`. *(1)*
+- **Open.** **vendor-code.md's Mermaid.** Mermaid 13 no longer brings
+  the packages it names, and other development tools do bring packages
+  before 1.0.0. The license exception for `elkjs` in `ci.yml` is no
+  longer needed. *(16)*
+- **Open.** **architecture.md's diagram** of the packages' dependencies
+  leaves out `solid-client` and `inrupt-client`, and calls `build-tools`
+  "site". *(9)*
+- **Open.** **The glossary**, which counts three GitHub environments
+  where there are five, and has no entry for CORS. *(10)*
+- **Open.** **reuse.md's list of what to edit**, without the contact
+  `LIBRARY_CONTACT` makes every new library deck name, `CITATION.cff`,
+  `.zenodo.json`, `CODEOWNERS`, `FUNDING.yml` and the issue forms'
+  links. `apps/web/.env.example` names an old path for the Pod
+  providers' list, and configuration.md's counts of sentences and links
+  are out of date. *(3, 10)*
+- **Open.** **The user guide**, without the logo for a holiday and the
+  line shown while a server asks the app to wait. theme.md doesn't say
+  that the logo comes in one color at a time. *(9)*
+- **Open.** **ROADMAP.md.** "Done recently" stops at 8.5. *(4)*
+- **Open.** **#1236 and #1246**, closed with no comment. Each needs a
+  line naming the pull request that replaced it. *(7)*
 
 ### Gaps that remain
 
@@ -1092,14 +1105,14 @@ These aren't met, and the settings and actions above don't close them:
   an option. The requirement applies from 1.x (decision 12). Since,
   only merge commits, which name their pull request, and release
   commits have no body, and CI refuses any other commit with none.
-- **Criterion 6, links to issues.** 350 commits since 1.0.0, most of
+- **Criterion 6, links to issues.** 506 commits since 1.0.0, most of
   them release commits and Renovate's, and most older ones, link no
   issue. The requirement applies from 1.x (decision 12), and CI
   refuses a new commit that names no issue or advisory.
 - **Criterion 9, examples for all functionality**, for the features
   and the text direction criterion 9 names.
 - **Criterion 11, every standard listed**, until standards.md has the
-  specifications the small fixes above name.
+  four specifications the small fixes above name.
 - **Criterion 12, the docs' coverage**: READMEs and export comments.
 - **Criterion 16, dependencies ready to use.** A decided gap (decision
   14), closed when each of the four
