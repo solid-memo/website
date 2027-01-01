@@ -1010,7 +1010,8 @@ graph LR
   focus moving on or a scroll puts it back
   ([ZoomableImage](../packages/ui/src/ui/ZoomableImage.tsx)). In
   study, Space on a picture's button doesn't reveal the answer; a
-  grade's key still answers.
+  grade's key still answers. An SVG that states no width or height, only
+  its shape (`viewBox`), is shown as tall as a picture may be.
 - **Direction**: a deck's `sm:studyDirection` is a concept of
   `sm:StudyDirections`: `sm:frontToBack`, `sm:backToFront` or
   `sm:bidirectional` (every card asked both ways). Formats 1 and 2 used

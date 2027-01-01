@@ -2909,8 +2909,9 @@ form.card-edit {
 
 .card-image {
   display: block;
+  --picture-height: 14rem;
   max-width: 100%;
-  max-height: 14rem;
+  max-height: var(--picture-height);
   height: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -2918,7 +2919,14 @@ form.card-edit {
 }
 
 .card-back .card-image {
-  max-height: 10rem;
+  --picture-height: 10rem;
+}
+
+/* A picture that states no size, as some SVGs: its place is fitted to it
+   (.picture-zoom), so it would have no width. It is as wide as its shape
+   makes it at full height, down to what the card has room for. */
+.card-image.sizeless {
+  width: calc(var(--picture-height) * var(--picture-shape));
 }
 
 /* A card's picture with a button laid over it that enlarges it
