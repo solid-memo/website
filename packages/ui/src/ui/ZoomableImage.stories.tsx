@@ -22,6 +22,16 @@ type Story = StoryObj<typeof meta>;
 /** A card's picture: a tap or Enter enlarges it over the dimmed page; a pinch or a double tap zooms it. */
 export const CardPicture: Story = {};
 
+/** A picture that states no size, only its shape: as tall as one that does. */
+export const WithoutASize: Story = {
+  args: {
+    src: `data:image/svg+xml,${encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="#006a4e" d="M0 0h10v6H0z"/><circle cx="4.5" cy="3" r="2" fill="#f42a41"/></svg>',
+    )}`,
+    alt: "Flag of Bangladesh",
+  },
+};
+
 /** Its description in another language than the page's, marked so. */
 export const DescriptionInSwedish: Story = { args: { alt: "Sveriges flagga", lang: "sv" } };
 

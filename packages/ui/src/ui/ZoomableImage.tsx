@@ -113,6 +113,19 @@ function pictureBox(image: HTMLImageElement): Box {
 }
 
 /**
+ * The shape (width over height) of a loaded picture that takes no room,
+ * or null for one that does. An SVG that states no width or height has a
+ * shape but no size, so a page that fits the picture's place to the
+ * picture leaves it none, only its border. One that did not load has no
+ * shape either.
+ */
+function shapeWithoutSize(image: HTMLImageElement): number | null {
+  const { clientWidth, naturalWidth, naturalHeight } = image;
+  if (clientWidth > 0 || naturalWidth === 0 || naturalHeight === 0) return null;
+  return naturalWidth / naturalHeight;
+}
+
+/**
  * A box of the given box's shape as large as the viewport allows, centered
  * in it: the viewport's full width or full height, whichever it reaches
  * first. The viewport is the root's client area, so a scrollbar is not
@@ -214,6 +227,10 @@ const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b
  * scrolling is done looking, and a copy shrinking back could not follow
  * a page still moving. A resize, such as turning a phone, fits it to the
  * new viewport.
+ *
+ * A picture that states no size of its own gets one from its shape once
+ * it has loaded (the `sizeless` class and `--picture-shape`), as tall as
+ * the page lets a picture be.
  */
 export function ZoomableImage({
   class: className,
@@ -233,6 +250,9 @@ export function ZoomableImage({
 }) {
   const { t } = useI18n();
   const [zoom, setZoom] = useState<Zoom | null>(null);
+  // With the address it is the shape of, so another picture's is measured anew.
+  const [sizeless, setSizeless] = useState<{ src: string; shape: number } | null>(null);
+  const shape = sizeless?.src === src ? sizeless.shape : null;
   const imageRef = useRef<HTMLImageElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const copyRef = useRef<HTMLImageElement>(null);
@@ -534,11 +554,16 @@ export function ZoomableImage({
     <div class="picture-zoom">
       <img
         ref={imageRef}
-        class={`${className}${onScreen ? " zoomed-away" : ""}`}
+        class={`${className}${shape !== null ? " sizeless" : ""}${onScreen ? " zoomed-away" : ""}`}
+        style={shape !== null ? { "--picture-shape": String(shape) } : undefined}
         src={src}
         alt={alt}
         lang={lang}
         referrerpolicy="no-referrer"
+        onLoad={(event) => {
+          const found = shapeWithoutSize(event.currentTarget);
+          if (found !== null) setSizeless({ src, shape: found });
+        }}
       />
       <button
         ref={buttonRef}

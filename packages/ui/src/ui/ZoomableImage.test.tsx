@@ -181,6 +181,46 @@ describe("ZoomableImage", () => {
     expect(layer()).toBeNull();
   });
 
+  describe("a picture that has loaded", () => {
+    /** The picture as the browser has it once loaded: how wide it is laid out, and its own size. */
+    function load(clientWidth: number, naturalWidth: number, naturalHeight: number) {
+      const image = screen.getByRole("img") as HTMLImageElement;
+      for (const [name, value] of Object.entries({ clientWidth, naturalWidth, naturalHeight })) {
+        Object.defineProperty(image, name, { configurable: true, value });
+      }
+      fireEvent.load(image);
+      return image;
+    }
+
+    it("gets a size from its shape when it takes no room, as an SVG that states none", () => {
+      render(<ZoomableImage class="card-image" src={FLAG} alt="Flag" />);
+      const image = load(0, 250, 150);
+      expect(image).toHaveClass("card-image", "sizeless");
+      expect(Number(image.style.getPropertyValue("--picture-shape"))).toBeCloseTo(5 / 3);
+    });
+
+    it("is left as it is when it takes room, or when it has no shape", () => {
+      render(<ZoomableImage class="card-image" src={FLAG} alt="Flag" />);
+      const sizes: [laidOut: number, width: number, height: number][] = [
+        [335, 900, 600],
+        [0, 0, 150],
+        [0, 250, 0],
+      ];
+      for (const [laidOut, width, height] of sizes) {
+        const image = load(laidOut, width, height);
+        expect(image).not.toHaveClass("sizeless");
+        expect(image).not.toHaveAttribute("style");
+      }
+    });
+
+    it("does not keep the shape for another picture that takes its place", () => {
+      const { rerender } = render(<ZoomableImage class="card-image" src={FLAG} alt="Flag" />);
+      expect(load(0, 250, 150)).toHaveClass("sizeless");
+      rerender(<ZoomableImage class="card-image" src="https://flagcdn.com/jp.svg" alt="Flag" />);
+      expect(screen.getByRole("img")).not.toHaveClass("sizeless");
+    });
+  });
+
   it("shrinks back into its place on a tap, when its transition ends", () => {
     const button = renderPicture();
     fireEvent.click(button);
