@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.21.5](https://github.com/solid-memo/website/compare/v8.21.4...v8.21.5) (2027-01-01)
+
+### Fixes
+
+* **ui:** show a card's picture that states no size ([11b0d95](https://github.com/solid-memo/website/commit/11b0d9542659b4782df645dcf4a8447bd2518a39)), closes [#1279](https://github.com/solid-memo/website/issues/1279)
+
 ## [8.21.4](https://github.com/solid-memo/website/compare/v8.21.3...v8.21.4) (2026-12-31)
 
 ### Fixes
