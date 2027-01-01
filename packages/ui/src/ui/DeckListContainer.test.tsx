@@ -87,6 +87,16 @@ describe("DeckListContainer", () => {
   });
 
   describe("pausing a deck", () => {
+    /** Noon, nine days after a deck resumed: the tests hold on any day, and before the study day starts too. */
+    function soonAfterResuming() {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-04-10T12:00:00"));
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     const menuItem = async (name: string, item: string) => {
       fireEvent.click(await screen.findByRole("button", { name: `Actions for ${name}` }));
       fireEvent.click(screen.getByRole("menuitem", { name: item }));
@@ -160,9 +170,11 @@ describe("DeckListContainer", () => {
     });
 
     it("welcomes a deck back from a pause above the list, while its backlog lasts", async () => {
-      const today = new Date();
-      const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-01`;
-      const resumed = { ...deck, pause: { pausedAt: "2000-01-01T00:00:00.000Z", resumesOn: day } };
+      soonAfterResuming();
+      const resumed = {
+        ...deck,
+        pause: { pausedAt: "2026-03-01T10:00:00.000Z", resumesOn: "2026-04-01" },
+      };
       const long = {
         ...deck,
         id: "deck-2",
@@ -184,9 +196,11 @@ describe("DeckListContainer", () => {
     });
 
     it("says no days when a deck's limit takes no reviews, and nothing once its backlog is done", async () => {
-      const today = new Date();
-      const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-01`;
-      const resumed = { ...deck, pause: { pausedAt: "2000-01-01T00:00:00.000Z", resumesOn: day } };
+      soonAfterResuming();
+      const resumed = {
+        ...deck,
+        pause: { pausedAt: "2026-03-01T10:00:00.000Z", resumesOn: "2026-04-01" },
+      };
       const other = { ...resumed, id: "deck-2", url: `${instance.url}catalog.ttl#deck-2` };
       const useCases = makeUseCasesFake({
         listDecks: vi.fn(async () => [resumed, other]),
