@@ -246,7 +246,9 @@ The Solid app at commit
 lockfile pins `pdsinterop/solid-crud` 0.9.0, where most of these causes
 are, and `pdsinterop/solid-auth` 0.15.0. The test pod is
 `apps/solid/~alice/storage/`, with a root ACL that gives anyone full
-access.
+access. The tests have since moved to commit `8e572d1`, with solid-crud
+0.10.0 and solid-auth 0.17.1. They no longer hit a problem described
+last, under [Access rules not checked](#access-rules-not-checked-fixed).
 
 | Id | Cause | Requirement |
 |---|---|---|
@@ -257,7 +259,6 @@ access.
 | [`nc-head-204`](#nc-head-204) | HEAD answers 204 where GET answers 404 | MUST (HEAD) |
 | [`nc-concurrent-patch`](#nc-concurrent-patch) | Concurrent PATCHes lose inserts answered 201 | None (HTTP semantics) |
 | [`nc-put-type`](#nc-put-type) | PUT ignores `Content-Type`, so a Turtle document without an extension can't be read as Turtle | MUST |
-| [`nc-reported-privately`](#nc-reported-privately) | Reported in private | Held back |
 
 ### nc-delete-all-values
 
@@ -553,10 +554,29 @@ Accept: text/turtle
 
 The same PUT to `card.ttl` is served as sent.
 
-### nc-reported-privately
+### Access rules not checked (fixed)
 
-**Reported to the maintainers in private.** It gets an entry like the
-others once a fixed release is out.
+**The server didn't check a document's access rules for some edits.**
+Someone with no right to change a document could still change it, so a
+document shared for reading only wasn't protected from being written to.
+Web Access Control asks the server to refuse such an edit.
+
+- **Where:** `pdsinterop/solid-auth`, the library that decides whether a
+  request is allowed, not Nextcloud itself. Solid Memo's tests found it
+  in 0.15.0.
+- **Reported:** 2026-11-09, to the maintainers in private.
+- **Fixed:** 2026-11-12, when
+  [pdsinterop/php-solid-auth#69](https://github.com/pdsinterop/php-solid-auth/pull/69)
+  was merged, as commit
+  [`dd21cb2`](https://github.com/pdsinterop/php-solid-auth/commit/dd21cb298e0572a678c6a84ebefe7ca0b3df986e).
+- **Released:** 2026-12-03, in solid-auth
+  [0.17.0](https://github.com/pdsinterop/php-solid-auth/releases/tag/v0.17.0).
+  With 0.17.1, the tests that make a document read-only see an edit to
+  it refused. A server is fixed once its Solid app includes solid-auth
+  0.17.0 or later.
+- **No advisory from this project.** The code is pdsinterop's, so an
+  advisory is for its maintainers to publish. They name the problem in
+  the notes of 0.17.0.
 
 ## Community Solid Server with Linked Web Storage
 
