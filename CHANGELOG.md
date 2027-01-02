@@ -21,6 +21,12 @@ changed: see [docs/vocab.md](docs/vocab.md),
 <!-- markdownlint-disable -->
 <!-- cspell:disable -->
 
+## [8.21.8](https://github.com/solid-memo/website/compare/v8.21.7...v8.21.8) (2027-01-02)
+
+### Fixes
+
+* **deps:** update dependency markdown-it to ^15.3.0 ([2ca6f47](https://github.com/solid-memo/website/commit/2ca6f476072a34cfe7a75dd6231faf03b00efc82))
+
 ## [8.21.7](https://github.com/solid-memo/website/compare/v8.21.6...v8.21.7) (2027-01-01)
 
 ### Fixes
